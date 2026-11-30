@@ -140,28 +140,79 @@ public static class Tema
     abas.ItemSize = new Size(abas.ItemSize.Width, 32);
     foreach (TabPage p in abas.TabPages) p.BackColor = Fundo;
     abas.ControlAdded += (_, e) => { if (e.Control is TabPage p) p.BackColor = Fundo; };
-    abas.DrawItem += (_, e) =>
+    abas.DrawItem += (_, e) => DesenharAba(abas, e.Graphics, e.Index, e.Bounds);
+
+    // o Windows ainda pinta a faixa do cabeçalho, as divisórias entre abas e a borda 3D do conteúdo;
+    // depois de cada WM_PAINT essas áreas são repintadas no estilo plano
+    var pintor = new PintorAbas(abas);
+    if (abas.IsHandleCreated) pintor.AssignHandle(abas.Handle);
+    abas.HandleCreated += (_, _) => pintor.AssignHandle(abas.Handle);
+    abas.HandleDestroyed += (_, _) => pintor.ReleaseHandle();
+  }
+
+  private static void DesenharAba(TabControl abas, Graphics g, int indice, Rectangle limites)
+  {
+    if (indice < 0 || indice >= abas.TabPages.Count) return;
+    var ativa = indice == abas.SelectedIndex;
+    using (var fundo = new SolidBrush(Fundo)) g.FillRectangle(fundo, limites);
+    var pagina = abas.TabPages[indice];
+    var area = limites;
+    if (abas.ImageList is { } imagens && !string.IsNullOrEmpty(pagina.ImageKey) && imagens.Images.ContainsKey(pagina.ImageKey))
     {
-      if (e.Index < 0 || e.Index >= abas.TabPages.Count) return;
-      var ativa = e.Index == abas.SelectedIndex;
-      using (var fundo = new SolidBrush(Fundo)) e.Graphics.FillRectangle(fundo, e.Bounds);
-      var texto = ativa ? Primaria : TextoSecundario;
-      var pagina = abas.TabPages[e.Index];
-      var area = e.Bounds;
-      if (abas.ImageList is { } imagens && !string.IsNullOrEmpty(pagina.ImageKey) && imagens.Images.ContainsKey(pagina.ImageKey))
+      var img = imagens.Images[pagina.ImageKey]!;
+      g.DrawImage(img, area.Left + 8, area.Top + (area.Height - img.Height) / 2, img.Width, img.Height);
+      area = new Rectangle(area.Left + 8 + img.Width, area.Top, area.Width - 8 - img.Width, area.Height);
+    }
+    TextRenderer.DrawText(g, pagina.Text, ativa ? FonteSemibold : Fonte, area, ativa ? Primaria : TextoSecundario,
+      TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+    if (ativa)
+    {
+      using var barra = new SolidBrush(Primaria);
+      g.FillRectangle(barra, limites.Left + 4, limites.Bottom - 3, limites.Width - 8, 3);
+    }
+  }
+
+  /// <summary>Repinta, depois do desenho nativo, a faixa do cabeçalho e a moldura do TabControl em estilo plano.</summary>
+  private sealed class PintorAbas : NativeWindow
+  {
+    private const int WM_PAINT = 0x000F;
+    private const int WM_PRINT = 0x0317;
+    private const int WM_PRINTCLIENT = 0x0318;
+    private readonly TabControl _abas;
+
+    public PintorAbas(TabControl abas) { _abas = abas; }
+
+    protected override void WndProc(ref Message m)
+    {
+      base.WndProc(ref m);
+      // WM_PRINT/WM_PRINTCLIENT: captura da janela (DrawToBitmap, PrintWindow), que não passa pelo WM_PAINT
+      if (m.Msg is not (WM_PAINT or WM_PRINT or WM_PRINTCLIENT) || _abas.TabCount == 0 || _abas.IsDisposed) return;
+      try
       {
-        var img = imagens.Images[pagina.ImageKey]!;
-        e.Graphics.DrawImage(img, area.Left + 8, area.Top + (area.Height - img.Height) / 2, img.Width, img.Height);
-        area = new Rectangle(area.Left + 8 + img.Width, area.Top, area.Width - 8 - img.Width, area.Height);
+        if (m.Msg == WM_PAINT)
+        {
+          using var g = _abas.CreateGraphics();
+          Repintar(g);
+        }
+        else if (m.WParam != IntPtr.Zero)
+        {
+          using var g = Graphics.FromHdc(m.WParam);
+          Repintar(g);
+        }
       }
-      TextRenderer.DrawText(e.Graphics, pagina.Text, ativa ? FonteSemibold : Fonte, area, texto,
-        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-      if (ativa)
-      {
-        using var barra = new SolidBrush(Primaria);
-        e.Graphics.FillRectangle(barra, e.Bounds.Left + 4, e.Bounds.Bottom - 3, e.Bounds.Width - 8, 3);
-      }
-    };
+      catch (Exception) { /* pintura cosmética: nunca derruba a tela */ }
+    }
+
+    private void Repintar(Graphics g)
+    {
+      var limiteAbas = 0;
+      for (var i = 0; i < _abas.TabCount; i++) limiteAbas = Math.Max(limiteAbas, _abas.GetTabRect(i).Bottom);
+      g.SetClip(_abas.DisplayRectangle, System.Drawing.Drawing2D.CombineMode.Exclude);
+      using (var fundo = new SolidBrush(Fundo)) g.FillRectangle(fundo, _abas.ClientRectangle);
+      g.ResetClip();
+      using (var linha = new Pen(Borda)) g.DrawLine(linha, 0, limiteAbas, _abas.ClientSize.Width, limiteAbas);
+      for (var i = 0; i < _abas.TabCount; i++) DesenharAba(_abas, g, i, _abas.GetTabRect(i));
+    }
   }
 
   /// <summary>Menu ou barra de menus com a paleta do tema.</summary>
@@ -249,6 +300,8 @@ public static class Tema
     lista.Resize += (_, _) => Esticar();
     lista.HandleCreated += (_, _) =>
     {
+      // tema "Explorer": seleção e hover do Windows. Efeito colateral conhecido: divisores de coluna finos
+      // na área vazia abaixo da última linha (aceito; owner-draw completo perderia hover e foco nativos)
       SetWindowTheme(lista.Handle, "Explorer", null);
       Esticar();
     };

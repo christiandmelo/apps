@@ -24,7 +24,7 @@ public sealed class LegendaForm : Form
     StartPosition = FormStartPosition.Manual;
     TopMost = true;
     ShowInTaskbar = false;
-    ClientSize = new Size(600, 190);
+    ClientSize = new Size(640, 190);
     Tema.Aplicar(this);
 
     var miniatura = new PictureBox
@@ -46,6 +46,8 @@ public sealed class LegendaForm : Form
     {
       Dock = DockStyle.Bottom,
       Height = 40,
+      // fonte menor só nesta dica: a frase completa precisa caber numa linha ao lado dos botões
+      Font = new Font(Tema.Fonte.FontFamily, 8.5f),
       ForeColor = Tema.TextoSecundario,
       Text = "Enter salva • Shift+Enter quebra linha • Esc salva sem legenda"
     };

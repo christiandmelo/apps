@@ -39,6 +39,10 @@ public partial class MainForm : Form
     Tema.EstilizarAbas(tabControl);
     Tema.EstilizarCampo(cboPerfil);
     Tema.EstilizarLista(lvErros);
+    // grade e larguras do Designer não combinam com o tema: sem grade e colunas curtas com espaço para o título
+    lvErros.GridLines = false;
+    colOnda.Width = 80;
+    colLinha.Width = 80;
     Tema.ComoPrimario(btnExecutarTudo, tamanhoFixo: true);
     foreach (var b in new[] { btnSoSincronizar, btnSoCompilar, btnConfiguracoes, btnAtualizarPonteiros, btnCopiarResumo })
       Tema.ComoSecundario(b, tamanhoFixo: true);

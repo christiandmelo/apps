@@ -86,7 +86,8 @@ Os apps rodam reparenteados nas abas do shell (`TopLevel = false`, sem borda). O
 
 - **DPI:** o shell roda em modo SystemAware e os forms são montados em código, com tamanhos em pixels. Conferir as telas com 125% e 150% de escala: botões com `AutoSize`, e nada de altura fixa em label de texto.
 - **Altura da linha da lista:** vem da `SmallImageList` (truque nativo do ListView). Se uma lista já usa ícones, a imagem precisa ter 32 px de altura, ou ajustar a constante.
-- **Cabeçalho da lista:** é owner-draw; itens e subitens continuam com o desenho nativo (`DrawDefault = true`). Não trocar para owner-draw completo sem necessidade: perde a seleção do Explorer.
+- **Cabeçalho da lista:** é owner-draw; itens e subitens continuam com o desenho nativo (`DrawDefault = true`). Não trocar para owner-draw completo sem necessidade: perde a seleção do Explorer. O tema "Explorer" desenha divisores finos de coluna na área vazia abaixo da última linha; isso é aceito de propósito (já se tentou tirar com owner-draw completo, e perdia o hover e o foco nativos).
+- **Abas:** `EstilizarAbas` usa uma subclasse `NativeWindow` (`PintorAbas`) que repinta a faixa e a moldura do `TabControl` depois do `WM_PAINT`/`WM_PRINT`, para tirar a borda 3D e a faixa cinza do Windows.
 - **Cores com significado** (verde/vermelho/âmbar) só para status. Nunca para decoração.
 - **Fontes:** as `Font` do `Tema` são estáticas e compartilhadas. Nunca chamar `Dispose()` nelas.
 
