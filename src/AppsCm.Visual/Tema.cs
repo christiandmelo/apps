@@ -68,6 +68,8 @@ public static class Tema
       b.AutoSize = false;
       b.MinimumSize = Size.Empty;
       b.Padding = Padding.Empty;
+      // o texto GDI (TextRenderer) do botão Flat fica ~2 px abaixo do centro em alturas de 25 a 33 px (ascent da Segoe UI); o GDI+ centraliza
+      b.UseCompatibleTextRendering = true;
       b.Margin = Padding.Empty;
       b.Size = tamanho;
     }

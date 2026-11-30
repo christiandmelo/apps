@@ -24,7 +24,7 @@ public sealed class ConfigForm : Form
     StartPosition = FormStartPosition.CenterParent;
     MaximizeBox = MinimizeBox = false;
     ShowInTaskbar = false;
-    ClientSize = new Size(640, 430);
+    ClientSize = new Size(720, 430);
 
     _atalhoEvidenciar.Text = config.AtalhoEvidenciar;
     _atalhoRepetir.Text = config.AtalhoRepetirRegiao;
@@ -45,9 +45,9 @@ public sealed class ConfigForm : Form
     };
 
     var grade = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 3, AutoSize = true, Padding = Padding.Empty };
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
     grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));
+    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
 
     void Linha(string rotulo, Control campo, Control? extra, int altura = 28)
     {
@@ -59,7 +59,8 @@ public sealed class ConfigForm : Form
       Tema.EstilizarCampo(campo);
       grade.Controls.Add(lbl);
       grade.Controls.Add(campo);
-      grade.Controls.Add(extra ?? new Label());
+      if (campo is CheckBox && extra is null) grade.SetColumnSpan(campo, 2);   // texto longo da caixa usa também a 3ª coluna
+      else grade.Controls.Add(extra ?? new Label());
     }
 
     Linha("Atalho evidenciar", _atalhoEvidenciar, testar);

@@ -82,6 +82,9 @@ public partial class ConfigForm : Form
     Linha(txtNome, lblNome);
     Linha(txtPastaRaiz, lblPastaRaiz, btnProcurar);
     Linha(txtBranchBase, lblBranchBase, btnLerProjetos);
+    // "Ler projetos" não cabe em 103 px com a fonte do tema: alarga os dois botões da coluna para a esquerda
+    foreach (var b in new[] { btnProcurar, btnLerProjetos }) { b.Left -= 16; b.Width += 16; }
+    txtPastaRaiz.Width -= 16;
     Linha(numParalelismoGit, lblParalelismoGit);
     Linha(numParalelismoBuild, lblParalelismoBuild);
 
