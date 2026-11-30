@@ -1,0 +1,9 @@
+{
+  "key": "DEMO-T9",
+  "name": "Caso sem tarefa vinculada",
+  "status": "Draft",
+  "objective": null,
+  "precondition": null,
+  "issueLinks": [],
+  "testScript": { "type": "PLAIN_TEXT", "text": "Executar o fluxo." }
+}

@@ -8,4 +8,4 @@ Orientações para agentes neste repositório. Especificação completa em `IMPL
 - Inicialização no `MainForm` (idempotente), não no `Program.Main`: sob o shell o `Main` não roda.
 - A barra flutuante é `Form` top-level sem owner. Captura e overlay rodam com DPI per-monitor v2 na thread (`ContextoDpi`).
 - `AppId` em `CaminhoConfig` tem que ser igual ao `Id` do módulo no shell (`test-evidence`).
-- Build: `dotnet build TestEvidence.sln`. Sem projetos de teste no MVP.
+- Build: `dotnet build TestEvidence.sln`. Testes: `dotnet test TestEvidence.sln`.

@@ -17,6 +17,7 @@ public sealed class ConfiguracaoApp
   public bool AgruparLista { get; set; } = true;
   public FiltroLista Filtro { get; set; } = new();
   public string UltimoClienteId { get; set; } = "";
+  public OpcoesJiraEvidencia Jira { get; set; } = new();
 
   private static readonly JsonSerializerOptions Opcoes = new() { WriteIndented = true };
 
@@ -35,6 +36,7 @@ public sealed class ConfiguracaoApp
         {
           if (cfg.EtapasPadrao.Count == 0) cfg.EtapasPadrao = new() { "Antes", "Execução", "Resultado" };
           cfg.Filtro ??= new();
+          cfg.Jira ??= new();
           return cfg;
         }
       }

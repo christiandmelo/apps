@@ -23,4 +23,9 @@ public sealed class SessaoEvidencia
   public List<Evidencia> Evidencias { get; set; } = new();
   public RegiaoTela? UltimaRegiao { get; set; }
   public string? UltimoDocumentoGerado { get; set; }
+  public string JiraChave { get; set; } = "";         // tarefa, ex.: CESBHPLATSEGE-2295
+  public string JiraUrlIssue { get; set; } = "";      // {Url}/browse/{chave}
+  public string CasoTesteChave { get; set; } = "";    // Zephyr, ex.: CESBHPLATSEGE-T45
+  public List<PassoCasoTeste> Passos { get; set; } = new();
+  public DateTime? JiraImportadoEm { get; set; }
 }

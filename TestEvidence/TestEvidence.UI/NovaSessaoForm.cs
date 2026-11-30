@@ -32,6 +32,7 @@ public sealed class NovaSessaoForm : Form
     Dados.Ambiente = config.UltimoAmbiente;
     Dados.Etapas = new List<string>(config.EtapasPadrao);
     Dados.EtapaAtual = Dados.Etapas.FirstOrDefault() ?? "Antes";
+    _cabecalho.UsarPassosComoEtapas = config.Jira.UsarPassosComoEtapas;
     _cabecalho.Carregar(Dados, config.AmbientesUsados);
 
     var iniciar = Tema.BotaoPrimario("Iniciar");

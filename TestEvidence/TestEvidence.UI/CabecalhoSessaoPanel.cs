@@ -1,6 +1,7 @@
 using AppsCm.Compartilhado;
 using AppsCm.Visual;
 using TestEvidence.Models;
+using TestEvidence.Services.Jira;
 
 namespace TestEvidence.UI;
 
@@ -20,6 +21,26 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   private readonly TextBox? _etapas;
   private CatalogoClientes _catalogo = CatalogoClientes.Carregar();
 
+  // ---------- Jira (só a UI; a conexão é a do shell, relida a cada novo painel) ----------
+  private const int LimiteRequisito = 2000;
+  private readonly Button _btnJira = Tema.ComoSecundario(new Button { Text = "Buscar no Jira", Size = new Size(124, 30) }, tamanhoFixo: true);
+  private readonly Panel _espacoJira = new() { Dock = DockStyle.Right, Width = 8 };
+  private CancellationTokenSource? _cts;
+  private bool _buscando;
+  private string _jiraProjetoChave = "";   // chave do projeto do Jira importado: vai para o catálogo ao confirmar
+  private string _jiraProjetoNome = "";    // nome do projeto preenchido pela importação (a chave só vale se a QA o manteve)
+  private string _jiraChave = "";
+  private string _jiraUrl = "";
+  private string _casoChave = "";
+  private List<PassoCasoTeste> _passos = new();
+  private DateTime? _jiraImportadoEm;
+
+  /// <summary>Se verdadeiro, ao importar um caso as etapas viram "Passo 1..N" + "Resultado".</summary>
+  public bool UsarPassosComoEtapas { get; set; } = true;
+
+  /// <summary>Chave da tarefa importada do Jira (vazia se a sessão não veio do Jira).</summary>
+  public string JiraChave => _jiraChave;
+
   public CabecalhoSessaoPanel(bool comEtapas)
   {
     ColumnCount = 2;
@@ -29,7 +50,7 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
     ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-    Linha("Tarefa *", _tarefa, 26);
+    Linha("Tarefa *", CriarCampoTarefa(), 26, estilizar: false);
     Linha("Cliente", ComDica(_cliente, _dicaCliente), 44, estilizar: false);
     Linha("Projeto", ComDica(_projeto, _dicaProjeto), 44, estilizar: false);
     Linha("Título", _titulo, 26);
@@ -50,8 +71,35 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
 
   protected override void Dispose(bool disposing)
   {
-    if (disposing) CatalogoClientes.Alterado -= AoAlterarCatalogo;
+    if (disposing)
+    {
+      CatalogoClientes.Alterado -= AoAlterarCatalogo;
+      try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
+      _cts?.Dispose();
+    }
     base.Dispose(disposing);
+  }
+
+  /// <summary>Campo Tarefa com o botão "Buscar no Jira" à direita (visível só com o Jira configurado).</summary>
+  private Control CriarCampoTarefa()
+  {
+    Tema.EstilizarCampo(_tarefa);
+    _btnJira.Dock = DockStyle.Right;
+    _btnJira.Visible = _espacoJira.Visible = ConexaoJira.Carregar().Configurada;
+    _btnJira.Click += async (_, _) => await BuscarAsync(atualizar: false);
+    _tarefa.KeyDown += (_, e) =>
+    {
+      if (e.KeyCode != Keys.Enter || !_btnJira.Visible) return;
+      e.SuppressKeyPress = true;
+      e.Handled = true;
+      _ = BuscarAsync(atualizar: false);
+    };
+
+    var painel = new Panel { Dock = DockStyle.Fill, Height = 28 };
+    painel.Controls.Add(_tarefa);
+    painel.Controls.Add(_espacoJira);
+    painel.Controls.Add(_btnJira);
+    return painel;
   }
 
   private static ComboBox ComboCatalogo()
@@ -185,13 +233,20 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     _ambiente.Text = s.Ambiente;
     _testador.Text = s.Testador;
     if (_etapas != null) _etapas.Text = string.Join(Environment.NewLine, s.Etapas);
+    _jiraChave = s.JiraChave;
+    _jiraUrl = s.JiraUrlIssue;
+    _casoChave = s.CasoTesteChave;
+    _passos = s.Passos.Select(Copiar).ToList();
+    _jiraImportadoEm = s.JiraImportadoEm;
   }
 
   /// <summary>Copia os campos para a sessão; cliente e projeto novos são criados no catálogo agora (nunca ao sair do campo).</summary>
   public void Aplicar(SessaoEvidencia s)
   {
     s.Tarefa = _tarefa.Text.Trim();
-    if (!VinculoCatalogo.Vincular(s, _cliente.Text, _projeto.Text))
+    // se a QA trocou o projeto sugerido pela importação, a chave do Jira não é dela: não vincula
+    var chaveJira = _jiraProjetoNome.Length > 0 && VinculoCatalogo.NomeIgual(_projeto.Text.Trim(), _jiraProjetoNome) ? _jiraProjetoChave : null;
+    if (!VinculoCatalogo.Vincular(s, _cliente.Text, _projeto.Text, chaveJira))
     {
       MessageBox.Show(FindForm(),
         "Não foi possível gravar o cliente/projeto no catálogo compartilhado. A evidência será salva só com os nomes e o vínculo será refeito na próxima gravação.",
@@ -208,5 +263,169 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
       if (s.Etapas.Count == 0) s.Etapas.Add("Evidências");
       if (!s.Etapas.Contains(s.EtapaAtual)) s.EtapaAtual = s.Etapas[0];
     }
+    s.JiraChave = _jiraChave;
+    s.JiraUrlIssue = _jiraUrl;
+    s.CasoTesteChave = _casoChave;
+    s.Passos = _passos.Select(Copiar).ToList();
+    s.JiraImportadoEm = _jiraImportadoEm;
+  }
+
+  private static PassoCasoTeste Copiar(PassoCasoTeste p) => new()
+  {
+    Ordem = p.Ordem, Descricao = p.Descricao, DadosTeste = p.DadosTeste, ResultadoEsperado = p.ResultadoEsperado
+  };
+
+  // ---------- importação do Jira ----------
+
+  /// <summary>Rebusca título e caso de teste da tarefa já vinculada (botão "Atualizar do Jira" da Revisão).
+  /// Não toca em cliente, projeto, etapas nem evidências.</summary>
+  public Task AtualizarDoJiraAsync() => BuscarAsync(atualizar: true);
+
+  private void Ocupado(bool ocupado)
+  {
+    _btnJira.Enabled = !ocupado;
+    _tarefa.Enabled = !ocupado;
+    (FindForm() ?? (Control)this).UseWaitCursor = ocupado;
+  }
+
+  /// <summary>Nunca lança: qualquer falha vira mensagem e a evidência segue manual.</summary>
+  private async Task BuscarAsync(bool atualizar)
+  {
+    if (_buscando || IsDisposed) return;
+    var chave = atualizar ? _jiraChave : _tarefa.Text.Trim();
+    if (chave.Length == 0)
+    {
+      MessageBox.Show(FindForm(), "Informe a tarefa para buscar no Jira.", "Buscar no Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
+      return;
+    }
+
+    _buscando = true;
+    _cts?.Dispose();
+    _cts = new CancellationTokenSource();
+    var ct = _cts.Token;
+    Ocupado(true);
+    try
+    {
+      var importador = new ImportadorTarefa(JiraClient.De(ConexaoJira.Carregar()));
+      var tarefa = await importador.ImportarAsync(chave, ct);
+
+      CasoTeste? caso = null;
+      var semCasos = false;
+      if (atualizar && _casoChave.Length > 0) caso = await importador.DetalharCasoAsync(_casoChave, ct);
+      else if (tarefa.CasoDigitado != null) caso = tarefa.CasoDigitado;
+      else if (tarefa.Casos.Count == 1) caso = await importador.DetalharCasoAsync(tarefa.Casos[0].Chave, ct);
+      else if (tarefa.Casos.Count == 0) semCasos = true;
+      else
+      {
+        Ocupado(false);   // o diálogo é modal: cursor normal
+        using var escolher = new EscolherCasoTesteForm(tarefa.Casos, importador.DetalharCasoAsync);
+        if (escolher.ShowDialog(FindForm()) == DialogResult.OK) caso = escolher.CasoEscolhido;
+        if (IsDisposed) return;
+        Ocupado(true);
+      }
+
+      if (IsDisposed || ct.IsCancellationRequested) return;
+      AplicarImportacao(tarefa, caso, atualizar);
+      if (semCasos)
+        MessageBox.Show(FindForm(), "Nenhum caso de teste do Zephyr vinculado a esta tarefa. Preencha o cenário e as etapas manualmente.",
+          "Buscar no Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+    catch (OperationCanceledException) when (IsDisposed || ct.IsCancellationRequested)
+    {
+      // a tela foi fechada durante a busca
+    }
+    catch (JiraException ex)
+    {
+      if (!IsDisposed) MessageBox.Show(FindForm(), ex.Mensagem, "Buscar no Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+    catch (Exception)
+    {
+      // fronteira da UI: nada vindo da rede pode derrubar o app
+      if (!IsDisposed)
+        MessageBox.Show(FindForm(), "Não foi possível consultar o Jira. A evidência segue manual.", "Buscar no Jira", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+    finally
+    {
+      _buscando = false;
+      if (!IsDisposed)
+      {
+        Ocupado(false);
+        _tarefa.Focus();
+      }
+    }
+  }
+
+  private static string ParaCaixa(string texto) => texto.Replace("\r", "").Replace("\n", Environment.NewLine);
+
+  private static string MontarCenario(CasoTeste caso)
+  {
+    var partes = new List<string> { $"{caso.Chave} - {caso.Nome}".Trim() };
+    if (!string.IsNullOrWhiteSpace(caso.Objetivo)) partes.Add(caso.Objetivo.Trim());
+    if (!string.IsNullOrWhiteSpace(caso.PreCondicao)) partes.Add("Pré-condição: " + caso.PreCondicao.Trim());
+    return string.Join("\n", partes);
+  }
+
+  private void AplicarImportacao(TarefaImportada t, CasoTeste? caso, bool atualizar)
+  {
+    var titulo = ParaCaixa(t.Titulo.Trim());
+    var requisito = t.Descricao.Trim();
+    if (requisito.Length > LimiteRequisito) requisito = requisito[..(LimiteRequisito - 1)].TrimEnd() + "…";
+    requisito = ParaCaixa(requisito);
+    var cenario = caso == null ? "" : ParaCaixa(MontarCenario(caso));
+
+    bool Conflito(TextBox campo, string novo) =>
+      novo.Length > 0 && campo.Text.Trim().Length > 0 && campo.Text.Trim() != novo;
+    var substituir = true;
+    if (Conflito(_titulo, titulo) || Conflito(_requisito, requisito) || Conflito(_cenario, cenario))
+    {
+      substituir = MessageBox.Show(FindForm(), "Substituir os campos já preenchidos pelos do Jira?", "Buscar no Jira",
+        MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+    }
+    void Definir(TextBox campo, string novo)
+    {
+      if (novo.Length > 0 && (substituir || campo.Text.Trim().Length == 0)) campo.Text = novo;
+    }
+    Definir(_titulo, titulo);
+    Definir(_requisito, requisito);
+    Definir(_cenario, cenario);
+
+    if (t.Chave.Length > 0) _tarefa.Text = t.Chave;
+    _jiraChave = t.Chave;
+    _jiraUrl = t.Url;
+    _jiraImportadoEm = DateTime.Now;
+
+    if (!atualizar) PreencherClienteProjeto(t);
+
+    if (caso != null)
+    {
+      _casoChave = caso.Chave;
+      _passos = caso.Passos.Select(Copiar).ToList();
+      if (!atualizar && substituir && UsarPassosComoEtapas && _passos.Count > 0 && _etapas != null)
+      {
+        var etapas = _passos.Select((_, i) => $"Passo {i + 1}").Append("Resultado");
+        _etapas.Text = string.Join(Environment.NewLine, etapas);
+      }
+    }
+  }
+
+  private void PreencherClienteProjeto(TarefaImportada t)
+  {
+    _jiraProjetoChave = t.ProjetoChave;
+    _jiraProjetoNome = "";
+    _catalogo = CatalogoClientes.Carregar();
+    if (t.ProjetoChave.Length > 0 && _catalogo.PorChaveJira(t.ProjetoChave) is { } achado)
+    {
+      var (cliente, projeto) = achado;
+      _cliente.Text = cliente.Nome;   // AoMudarCliente recarrega a lista de projetos
+      _projeto.Text = projeto.Nome;
+      _jiraProjetoNome = projeto.Nome;
+    }
+    else if (t.ProjetoNome.Length > 0 && _projeto.Text.Trim().Length == 0)
+    {
+      // sugestão: o projeto será criado no catálogo, já com a chave, quando a evidência for confirmada
+      _projeto.Text = t.ProjetoNome;
+      _jiraProjetoNome = t.ProjetoNome;
+    }
+    AtualizarDicas();
   }
 }

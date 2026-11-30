@@ -22,8 +22,10 @@ public static class VinculoCatalogo
   /// <summary>
   /// Grava cliente e projeto na sessão, criando no catálogo o que ainda não existe.
   /// Se o catálogo estiver indisponível, guarda só os nomes (Ids vazios) e retorna false.
+  /// jiraProjetoChave: chave do projeto no Jira. Projeto novo já nasce com ela; projeto existente sem chave passa a tê-la;
+  /// projeto existente com outra chave não é alterado (regra do ObterOuCriarProjeto).
   /// </summary>
-  public static bool Vincular(SessaoEvidencia s, string cliente, string projeto)
+  public static bool Vincular(SessaoEvidencia s, string cliente, string projeto, string? jiraProjetoChave = null)
   {
     cliente = cliente.Trim();
     projeto = projeto.Trim();
@@ -39,7 +41,7 @@ public static class VinculoCatalogo
       s.Cliente = c.Nome;
       if (projeto.Length > 0)
       {
-        var p = CatalogoClientes.ObterOuCriarProjeto(c.Id, projeto, Origem);
+        var p = CatalogoClientes.ObterOuCriarProjeto(c.Id, projeto, Origem, jiraProjetoChave);
         s.ProjetoId = p.Id;
         s.Projeto = p.Nome;
       }

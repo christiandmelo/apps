@@ -1,0 +1,27 @@
+{
+  "key": "DEMO-T1",
+  "name": "Aplicar desconto em pedido acima de 100",
+  "project": { "id": "10001", "self": "https://jira.exemplo.invalid/rest/api/2/project/10001" },
+  "status": "Approved",
+  "priority": "Normal",
+  "objective": "<p>Validar o <strong>desconto</strong> de 10%.</p>",
+  "precondition": "<ul><li>Usuário logado</li><li>Produto cadastrado</li></ul>",
+  "issueLinks": ["DEMO-101"],
+  "testScript": {
+    "type": "STEP_BY_STEP",
+    "steps": [
+      {
+        "index": 0,
+        "description": "<p>Abrir a tela de pedido</p><p>Informar o cliente&nbsp;&amp; produto</p>",
+        "testData": "Cliente: <b>ACME</b><br/>Valor: 150",
+        "expectedResult": "<p>Tela exibida sem erros</p>"
+      },
+      {
+        "index": 1,
+        "description": "<ul><li>Clicar em Calcular</li><li>Conferir o total</li></ul>",
+        "testData": null,
+        "expectedResult": "Total com 10% de desconto"
+      }
+    ]
+  }
+}

@@ -2,6 +2,24 @@
 
 Segunda fase do [plano de evolução](../PLANO-EVOLUCAO.md). Depende da [fase 1](FASE-1-AGRUPAR-FILTRAR.md) (cliente/projeto) e da [configuração compartilhada](../../docs/CONFIGURACAO-COMPARTILHADA.md) do shell (conexão com o Jira). Sem Jira configurado, o app continua 100% manual.
 
+## Situação
+
+Implementada, **exceto a etapa 0**. Ainda não havia Jira configurado na máquina, então nenhuma chamada real foi feita.
+- As rotas do Zephyr seguem a documentação (`/rest/atm/1.0/testcase/search`, com fallback `/rest/tests/1.0/issuelink/{id}/testcases`). Elas estão marcadas como pendentes no comentário do `JiraClient`.
+- As respostas em `docs/exemplos-jira/` são sintéticas.
+
+Para fechar a fase:
+1. Configurar o Jira no shell.
+2. Rodar a etapa 0 com uma tarefa real que tenha casos vinculados.
+3. Trocar as fixtures pelas respostas reais e ajustar o parser e os testes se o formato diferir. Os pontos mais incertos são `issueLinks` do caso, `status` e a resposta do fallback.
+4. Conferir os itens do Aceite que dependem do Jira.
+
+Comportamentos escolhidos na implementação:
+- **Busca na nova evidência:**
+  - Se a QA responder "Não" à confirmação de substituir, só os campos vazios são preenchidos e as etapas não viram "Passo N".
+  - A chave do projeto do Jira só vai para o catálogo se a QA mantiver o projeto que a importação preencheu.
+- **Atualizar do Jira na revisão:** não muda etapas, cliente nem projeto. Se a sessão ainda não tem caso, só atualiza quando a tarefa tem exatamente um caso.
+
 Regras do `CLAUDE.md` valem: camadas UI → Services → Models, pt-BR, 2 espaços, services sem `MessageBox`, falha de rede nunca derruba o app nem perde a sessão.
 
 ## Decisões

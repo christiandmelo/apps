@@ -1,0 +1,12 @@
+{
+  "expand": "renderedFields,names,schema",
+  "id": "1234567",
+  "key": "DEMO-101",
+  "fields": {
+    "summary": "Calcular o desconto na tela de pedido",
+    "description": "h2. Requisito\r\nO sistema deve *calcular* o desconto conforme a regra _vigente_.\r\n\r\n* Desconto de 10% acima de 100\r\n* Ver [documentação|https://exemplo.invalid/doc]\r\n\r\n||Faixa||Desconto||\r\n|0-100|0%|\r\n|acima de 100|10%|\r\n!tela.png!",
+    "status": { "name": "Em teste" },
+    "issuetype": { "name": "Story" },
+    "project": { "id": "10001", "key": "DEMO", "name": "Projeto Demonstração" }
+  }
+}

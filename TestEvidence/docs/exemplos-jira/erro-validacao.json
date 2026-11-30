@@ -1,0 +1,4 @@
+{
+  "errorMessages": ["Consulta inválida."],
+  "errors": { "query": "Campo 'issueKeys' desconhecido." }
+}

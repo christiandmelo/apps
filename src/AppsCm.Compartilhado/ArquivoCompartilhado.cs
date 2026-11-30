@@ -4,8 +4,13 @@ namespace AppsCm.Compartilhado;
 
 public static class PastaCompartilhada
 {
-  public static string Caminho => Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "apps-cm", "compartilhado");
+  /// <summary>Variável de ambiente que desvia a pasta (usada pelos testes automatizados para não tocar a pasta real).</summary>
+  public const string VariavelPasta = "APPSCM_PASTA_COMPARTILHADA";
+
+  public static string Caminho =>
+    Environment.GetEnvironmentVariable(VariavelPasta) is { Length: > 0 } desvio
+      ? desvio
+      : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "apps-cm", "compartilhado");
 }
 
 /// <summary>Falha ao ler ou gravar a configuração compartilhada (lock não obtido, versão mais nova etc.).

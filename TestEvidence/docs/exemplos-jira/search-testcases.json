@@ -1,0 +1,46 @@
+[
+  {
+    "key": "DEMO-T1",
+    "name": "Aplicar desconto em pedido acima de 100",
+    "status": "Approved",
+    "objective": "<p>Validar o <strong>desconto</strong> de 10%.</p>",
+    "precondition": "<ul><li>Usuário logado</li><li>Produto cadastrado</li></ul>",
+    "testScript": {
+      "type": "STEP_BY_STEP",
+      "steps": [
+        {
+          "index": 0,
+          "description": "<p>Abrir a tela de pedido</p><p>Informar o cliente&nbsp;&amp; produto</p>",
+          "testData": "Cliente: <b>ACME</b><br/>Valor: 150",
+          "expectedResult": "<p>Tela exibida sem erros</p>"
+        },
+        {
+          "index": 1,
+          "description": "<ul><li>Clicar em Calcular</li><li>Conferir o total</li></ul>",
+          "testData": null,
+          "expectedResult": "Total com 10% de desconto"
+        }
+      ]
+    }
+  },
+  {
+    "key": "DEMO-T2",
+    "name": "Desconto em texto livre",
+    "status": "Draft",
+    "objective": null,
+    "precondition": null,
+    "testScript": {
+      "type": "PLAIN_TEXT",
+      "text": "<p>Abrir o pedido.</p><p>Conferir que o desconto aparece.</p>"
+    }
+  },
+  {
+    "key": "DEMO-T3",
+    "name": "Desconto em BDD",
+    "status": "Approved",
+    "testScript": {
+      "type": "BDD",
+      "text": "Feature: Desconto\nScenario: Pedido acima de 100\nGiven um pedido de 150\nAnd o cliente ACME\nWhen calcular o total\nThen o desconto e de 10%\nvisto na tela"
+    }
+  }
+]

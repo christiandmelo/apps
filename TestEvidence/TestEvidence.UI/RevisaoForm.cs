@@ -86,6 +86,18 @@ public sealed class RevisaoForm : Form
     botoesDireita.Controls.AddRange(new Control[] { btnSalvar, btnGerar });
     var botoesEsquerda = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Tema.Superficie };
     botoesEsquerda.Controls.Add(btnVoltar);
+    if (sessao.JiraChave.Length > 0)
+    {
+      // rebusca título e caso no Jira; não mexe nas evidências
+      var btnAtualizar = Tema.BotaoSecundario("Atualizar do Jira");
+      btnAtualizar.Click += async (_, _) =>
+      {
+        btnAtualizar.Enabled = false;
+        try { await _cabecalho.AtualizarDoJiraAsync(); }
+        finally { if (!IsDisposed) btnAtualizar.Enabled = true; }
+      };
+      botoesEsquerda.Controls.Add(btnAtualizar);
+    }
     rodape.Controls.Add(botoesEsquerda);
     rodape.Controls.Add(botoesDireita);
 

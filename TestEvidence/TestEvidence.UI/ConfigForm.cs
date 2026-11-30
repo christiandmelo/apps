@@ -1,6 +1,8 @@
-﻿using AppsCm.Visual;
+﻿using AppsCm.Compartilhado;
+using AppsCm.Visual;
 using TestEvidence.Models;
 using TestEvidence.Services;
+using TestEvidence.Services.Jira;
 using TestEvidence.Services.Nativo;
 
 namespace TestEvidence.UI;
@@ -13,6 +15,11 @@ public sealed class ConfigForm : Form
   private readonly CheckBox _chkLegenda = new() { Text = "Pedir legenda após cada captura", AutoSize = true };
   private readonly CheckBox _chkMinimizar = new() { Text = "Minimizar o apps-cm ao iniciar uma evidência", AutoSize = true };
   private readonly TextBox _pasta = new() { Dock = DockStyle.Fill };
+  private readonly CheckBox _chkPassos = new() { Text = "Usar passos do caso de teste como etapas", AutoSize = true };
+  private readonly Label _lblJira = new() { Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
+  private readonly Label _lblTesteJira = new() { Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
+  private readonly Button _btnTestarJira = Tema.ComoSecundario(new Button { Text = "Testar conexão", Size = new Size(120, 34) }, tamanhoFixo: true);
+  private CancellationTokenSource? _ctsJira;
   private readonly TextBox _etapas = new() { Multiline = true, Dock = DockStyle.Fill, AcceptsReturn = true };
 
   public ConfigForm(ConfiguracaoApp config)
@@ -24,7 +31,7 @@ public sealed class ConfigForm : Form
     StartPosition = FormStartPosition.CenterParent;
     MaximizeBox = MinimizeBox = false;
     ShowInTaskbar = false;
-    ClientSize = new Size(720, 430);
+    ClientSize = new Size(760, 520);
 
     _atalhoEvidenciar.Text = config.AtalhoEvidenciar;
     _atalhoRepetir.Text = config.AtalhoRepetirRegiao;
@@ -32,6 +39,15 @@ public sealed class ConfigForm : Form
     _chkMinimizar.Checked = config.MinimizarShellAoIniciar;
     _pasta.Text = config.PastaSaidaDocumentos;
     _etapas.Text = string.Join(Environment.NewLine, config.EtapasPadrao);
+    _chkPassos.Checked = config.Jira.UsarPassosComoEtapas;
+    var conexao = ConexaoJira.Carregar();
+    _lblJira.Text = conexao.Configurada
+      ? $"Conectado a {conexao.Url.Trim()}"
+      : "Jira não configurado. Configure em apps-cm → Configurações.";
+    _btnTestarJira.Enabled = conexao.Configurada;
+    _btnTestarJira.Dock = DockStyle.Fill;
+    _btnTestarJira.Margin = new Padding(0, 0, 8, 0);
+    _btnTestarJira.Click += async (_, _) => await TestarJiraAsync();
 
     var testar = Tema.BotaoSecundario("Testar");
     testar.Dock = DockStyle.Fill;
@@ -47,7 +63,7 @@ public sealed class ConfigForm : Form
     var grade = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 3, AutoSize = true, Padding = Padding.Empty };
     grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
     grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
+    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
 
     void Linha(string rotulo, Control campo, Control? extra, int altura = 28)
     {
@@ -59,7 +75,7 @@ public sealed class ConfigForm : Form
       Tema.EstilizarCampo(campo);
       grade.Controls.Add(lbl);
       grade.Controls.Add(campo);
-      if (campo is CheckBox && extra is null) grade.SetColumnSpan(campo, 2);   // texto longo da caixa usa também a 3ª coluna
+      if ((campo is CheckBox || campo == _lblJira) && extra is null) grade.SetColumnSpan(campo, 2);   // texto longo da caixa usa também a 3ª coluna
       else grade.Controls.Add(extra ?? new Label());
     }
 
@@ -69,11 +85,16 @@ public sealed class ConfigForm : Form
     Linha("Etapas padrão (uma por linha)", _etapas, null, 80);
     Linha("", _chkLegenda, null);
     Linha("", _chkMinimizar, null);
+    Linha("Jira", _lblJira, null);
+    Linha("", _lblTesteJira, _btnTestarJira);
+    Linha("", _chkPassos, null);
 
     var salvar = Tema.BotaoPrimario("Salvar");
     var cancelar = Tema.BotaoSecundario("Cancelar");
     cancelar.DialogResult = DialogResult.Cancel;
     salvar.Click += (_, _) => Salvar();
+
+    FormClosed += (_, _) => { _ctsJira?.Cancel(); _ctsJira?.Dispose(); };
 
     var corpo = new Panel();
     corpo.Controls.Add(grade);
@@ -114,6 +135,44 @@ public sealed class ConfigForm : Form
     MessageBox.Show(this, msg, "Testar atalhos", MessageBoxButtons.OK, ok1 && ok2 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
   }
 
+  private async Task TestarJiraAsync()
+  {
+    _btnTestarJira.Enabled = false;
+    _lblTesteJira.Text = "Testando…";
+    _lblTesteJira.ForeColor = Tema.TextoSecundario;
+    _ctsJira?.Dispose();
+    _ctsJira = new CancellationTokenSource();
+    var ct = _ctsJira.Token;
+    try
+    {
+      var usuario = await JiraClient.De(ConexaoJira.Carregar()).MyselfAsync(ct);
+      if (IsDisposed) return;
+      var nome = string.IsNullOrWhiteSpace(usuario.NomeExibicao) ? usuario.Nome : usuario.NomeExibicao;
+      _lblTesteJira.Text = $"Conectado como {nome}";
+      _lblTesteJira.ForeColor = Tema.Sucesso;
+    }
+    catch (OperationCanceledException) when (IsDisposed || ct.IsCancellationRequested)
+    {
+      return;
+    }
+    catch (JiraException ex)
+    {
+      if (IsDisposed) return;
+      _lblTesteJira.Text = ex.Mensagem;
+      _lblTesteJira.ForeColor = Tema.Perigo;
+    }
+    catch (Exception)
+    {
+      if (IsDisposed) return;
+      _lblTesteJira.Text = "Não foi possível consultar o Jira.";
+      _lblTesteJira.ForeColor = Tema.Perigo;
+    }
+    finally
+    {
+      if (!IsDisposed) _btnTestarJira.Enabled = ConexaoJira.Carregar().Configurada;
+    }
+  }
+
   private void Salvar()
   {
     if (!Validar()) return;
@@ -122,6 +181,7 @@ public sealed class ConfigForm : Form
     _config.PedirLegendaAposCaptura = _chkLegenda.Checked;
     _config.MinimizarShellAoIniciar = _chkMinimizar.Checked;
     _config.PastaSaidaDocumentos = _pasta.Text.Trim();
+    _config.Jira.UsarPassosComoEtapas = _chkPassos.Checked;
     var etapas = _etapas.Lines.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToList();
     if (etapas.Count > 0) _config.EtapasPadrao = etapas;
     _config.Salvar();

@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml;
+﻿using System.Text.RegularExpressions;
+using DocumentFormat.OpenXml;
 using AppsCm.Compartilhado;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -48,7 +49,7 @@ public sealed class DocumentoWordService
   private void LayoutPadraoDocumento(MainDocumentPart main, Body body, SessaoEvidencia sessao, string pastaSessao)
   {
     body.AppendChild(Paragrafo("EVIDÊNCIA DE TESTE", "Title"));
-    body.AppendChild(CriarTabelaCabecalho(sessao));
+    body.AppendChild(CriarTabelaCabecalho(main, sessao));
 
     var etapasComEvidencia = EtapasEmOrdem(sessao)
       .Where(et => sessao.Evidencias.Any(e => e.Etapa == et))
@@ -57,6 +58,7 @@ public sealed class DocumentoWordService
     var titulos = etapasComEvidencia.Select((et, i) => $"{i + 1}. {et}").ToList();
     if (temObservacoes) titulos.Add("Observações");
     if (titulos.Count > 0) AdicionarIndice(body, titulos);
+    if (sessao.Passos.Count > 0) AdicionarTabelaPassos(body, sessao.Passos);
 
     var numero = 0;
     var indiceEtapa = 0;
@@ -66,6 +68,7 @@ public sealed class DocumentoWordService
       if (itens.Count == 0) continue;
       indiceEtapa++;
       body.AppendChild(ParagrafoComMarcador($"{indiceEtapa}. {etapa}", "Heading1", NomeMarcador(indiceEtapa - 1)));
+      if (PassoDaEtapa(sessao, etapa) is { } passo) AdicionarResumoDoPasso(body, passo);
 
       foreach (var ev in itens)
       {
@@ -101,7 +104,79 @@ public sealed class DocumentoWordService
       yield return e;
   }
 
-  private static Table CriarTabelaCabecalho(SessaoEvidencia sessao)
+  /// <summary>Passo do caso de teste que corresponde à etapa "Passo N" (Passos[N-1]); null para as demais etapas.</summary>
+  private static PassoCasoTeste? PassoDaEtapa(SessaoEvidencia sessao, string etapa)
+  {
+    var m = Regex.Match(etapa ?? "", @"^Passo (\d+)$");
+    if (!m.Success || !int.TryParse(m.Groups[1].Value, out var n)) return null;
+    return n >= 1 && n <= sessao.Passos.Count ? sessao.Passos[n - 1] : null;
+  }
+
+  // descrição e resultado esperado do passo, logo abaixo do título da etapa e antes dos prints
+  private static void AdicionarResumoDoPasso(Body body, PassoCasoTeste passo)
+  {
+    foreach (var linha in QuebrarLinhas(passo.Descricao))
+      body.AppendChild(Paragrafo(linha, null, keepNext: true, espacoApos: 40));
+    if (!string.IsNullOrWhiteSpace(passo.ResultadoEsperado))
+    {
+      var linhas = QuebrarLinhas(passo.ResultadoEsperado).ToList();
+      body.AppendChild(Paragrafo("Resultado esperado: " + linhas[0], null, cor: "595959", keepNext: true, espacoApos: 40));
+      foreach (var linha in linhas.Skip(1))
+        body.AppendChild(Paragrafo(linha, null, cor: "595959", keepNext: true, espacoApos: 40));
+    }
+  }
+
+  private static IEnumerable<string> QuebrarLinhas(string? texto) =>
+    string.IsNullOrWhiteSpace(texto) ? new[] { "-" } : texto.Replace("\r", "").Split('\n');
+
+  private static void AdicionarTabelaPassos(Body body, IReadOnlyList<PassoCasoTeste> passos)
+  {
+    body.AppendChild(Paragrafo("Passos do caso de teste", null, negrito: true, tamanhoMeiosPonto: 28, keepNext: true, cor: "1F3864"));
+
+    var borda = new EnumValue<BorderValues>(BorderValues.Single);
+    int[] larguras = { 600, 3400, 2400, 3200 };
+    var tabela = new Table(
+      new TableProperties(
+        new TableWidth { Width = "5000", Type = TableWidthUnitValues.Pct },
+        new TableBorders(
+          new TopBorder { Val = borda, Size = 4, Color = "BFBFBF" },
+          new LeftBorder { Val = borda, Size = 4, Color = "BFBFBF" },
+          new BottomBorder { Val = borda, Size = 4, Color = "BFBFBF" },
+          new RightBorder { Val = borda, Size = 4, Color = "BFBFBF" },
+          new InsideHorizontalBorder { Val = borda, Size = 4, Color = "BFBFBF" },
+          new InsideVerticalBorder { Val = borda, Size = 4, Color = "BFBFBF" }),
+        new TableCellMarginDefault(
+          new TopMargin { Width = "40", Type = TableWidthUnitValues.Dxa },
+          new BottomMargin { Width = "40", Type = TableWidthUnitValues.Dxa })),
+      new TableGrid(larguras.Select(l => new GridColumn { Width = l.ToString() })));
+
+    TableRow Linha(string[] textos, bool cabecalho)
+    {
+      var linha = new TableRow();
+      if (cabecalho) linha.AppendChild(new TableRowProperties(new TableHeader()));
+      for (var i = 0; i < textos.Length; i++)
+      {
+        var props = new TableCellProperties(new TableCellWidth { Width = larguras[i].ToString(), Type = TableWidthUnitValues.Dxa });
+        if (cabecalho) props.AppendChild(new Shading { Val = ShadingPatternValues.Clear, Fill = "F2F2F2", Color = "auto" });
+        var celula = new TableCell(props);
+        foreach (var l in QuebrarLinhas(textos[i]))
+          celula.AppendChild(Paragrafo(l, null, negrito: cabecalho, espacoApos: 0));
+        linha.AppendChild(celula);
+      }
+      return linha;
+    }
+
+    tabela.AppendChild(Linha(new[] { "Nº", "Descrição", "Dados", "Resultado esperado" }, cabecalho: true));
+    for (var i = 0; i < passos.Count; i++)
+    {
+      var p = passos[i];
+      tabela.AppendChild(Linha(new[] { (i + 1).ToString(), p.Descricao, p.DadosTeste, p.ResultadoEsperado }, cabecalho: false));
+    }
+    body.AppendChild(tabela);
+    body.AppendChild(Paragrafo("", null, espacoApos: 120));
+  }
+
+  private static Table CriarTabelaCabecalho(MainDocumentPart main, SessaoEvidencia sessao)
   {
     var fim = sessao.Fim ?? DateTime.Now;
     var periodo = sessao.Inicio.Date == fim.Date
@@ -132,12 +207,18 @@ public sealed class DocumentoWordService
           new BottomMargin { Width = "40", Type = TableWidthUnitValues.Dxa })),
       new TableGrid(new GridColumn { Width = "1900" }, new GridColumn { Width = "7700" }));
 
-    void Linha(string rotulo, string valor, bool resultado = false)
+    void Linha(string rotulo, string valor, bool resultado = false, string? url = null)
     {
       var celulaValor = new TableCell(new TableCellProperties(new TableCellWidth { Width = "7700", Type = TableWidthUnitValues.Dxa }));
       var linhas = (string.IsNullOrEmpty(valor) ? "-" : valor).Replace("\r", "").Split('\n');
       foreach (var l in linhas)
-        celulaValor.AppendChild(Paragrafo(l, null, negrito: resultado, cor: resultado ? corResultado : null, espacoApos: 0));
+      {
+        // só links http(s) válidos viram hyperlink; o resto fica como texto
+        if (url != null && Uri.TryCreate(url, UriKind.Absolute, out var destino) && destino.Scheme is "http" or "https")
+          celulaValor.AppendChild(ParagrafoComLink(main, l, destino));
+        else
+          celulaValor.AppendChild(Paragrafo(l, null, negrito: resultado, cor: resultado ? corResultado : null, espacoApos: 0));
+      }
 
       var celulaRotulo = new TableCell(
         new TableCellProperties(
@@ -148,7 +229,8 @@ public sealed class DocumentoWordService
       tabela.AppendChild(new TableRow(celulaRotulo, celulaValor));
     }
 
-    Linha("Tarefa", sessao.Tarefa);
+    Linha("Tarefa", sessao.Tarefa, url: string.IsNullOrWhiteSpace(sessao.JiraUrlIssue) ? null : sessao.JiraUrlIssue.Trim());
+    if (!string.IsNullOrWhiteSpace(sessao.CasoTesteChave)) Linha("Caso de teste", sessao.CasoTesteChave);
     var (cliente, projeto) = VinculoCatalogo.Nomes(sessao, CatalogoClientes.Carregar());
     if (cliente.Length > 0) Linha("Cliente", cliente);
     if (projeto.Length > 0) Linha("Projeto", projeto);
@@ -160,6 +242,17 @@ public sealed class DocumentoWordService
     Linha("Data/Hora", periodo);
     Linha("Resultado", textoResultado, resultado: true);
     return tabela;
+  }
+
+  private static Paragraph ParagrafoComLink(MainDocumentPart main, string texto, Uri destino)
+  {
+    var relacao = main.AddHyperlinkRelationship(destino, true);
+    var run = new Run(
+      new RunProperties(new Color { Val = "0563C1" }, new Underline { Val = UnderlineValues.Single }),
+      new Text(texto) { Space = SpaceProcessingModeValues.Preserve });
+    return new Paragraph(
+      new ParagraphProperties(new SpacingBetweenLines { After = "0" }),
+      new Hyperlink(run) { Id = relacao.Id, History = true });
   }
 
   private Paragraph CriarParagrafoImagem(MainDocumentPart main, string arquivo)

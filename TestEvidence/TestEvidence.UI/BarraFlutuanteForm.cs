@@ -25,6 +25,7 @@ public sealed class BarraFlutuanteForm : Form
   private readonly Label _lblAviso = new() { AutoSize = true, ForeColor = Color.LightSalmon, Margin = new Padding(4, 7, 4, 0), Visible = false };
   private readonly Button _btnPausar = Botao("Pausar");
   private readonly System.Windows.Forms.Timer _timerFlash = new() { Interval = 300 };
+  private readonly ToolTip _dicaEtapa = new() { AutoPopDelay = 30000, InitialDelay = 400 };
   private readonly Color _corNormal = Color.FromArgb(28, 28, 28);
   private static readonly Color CorBorda = Color.FromArgb(110, 110, 110);
   private const double OpacidadeNormal = 0.92;
@@ -177,6 +178,39 @@ public sealed class BarraFlutuanteForm : Form
     _cboEtapa.Items.Add(NovaEtapa);
     _cboEtapa.SelectedItem = _ctl.Sessao.EtapaAtual;
     _atualizandoEtapas = false;
+    AtualizarDicaEtapa();
+  }
+
+  /// <summary>Etapa "Passo N" com o passo N do caso de teste importado: o tooltip mostra a descrição e o resultado esperado.</summary>
+  private void AtualizarDicaEtapa()
+  {
+    var texto = "";
+    var m = System.Text.RegularExpressions.Regex.Match(_ctl.Sessao.EtapaAtual ?? "", @"^Passo (\d+)$");
+    if (m.Success && int.TryParse(m.Groups[1].Value, out var n) && n >= 1 && n <= _ctl.Sessao.Passos.Count)
+    {
+      var passo = _ctl.Sessao.Passos[n - 1];
+      texto = Quebrar(passo.Descricao);
+      if (!string.IsNullOrWhiteSpace(passo.ResultadoEsperado))
+        texto += $"{Environment.NewLine}{Environment.NewLine}Resultado esperado:{Environment.NewLine}{Quebrar(passo.ResultadoEsperado)}";
+    }
+    _dicaEtapa.SetToolTip(_cboEtapa, texto);
+  }
+
+  // o ToolTip não quebra linha sozinho: texto longo viraria uma faixa larga demais
+  private static string Quebrar(string texto, int largura = 70)
+  {
+    var linhas = new List<string>();
+    foreach (var original in (texto ?? "").Replace("\r", "").Split('\n'))
+    {
+      var atual = "";
+      foreach (var palavra in original.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+      {
+        if (atual.Length > 0 && atual.Length + 1 + palavra.Length > largura) { linhas.Add(atual); atual = palavra; }
+        else atual = atual.Length == 0 ? palavra : atual + " " + palavra;
+      }
+      linhas.Add(atual);
+    }
+    return string.Join(Environment.NewLine, linhas);
   }
 
   private void AoTrocarEtapa(object? sender, EventArgs e)
@@ -249,6 +283,7 @@ public sealed class BarraFlutuanteForm : Form
     _ctl.SessaoAlterada -= AoSessaoAlterada;
     _atalhos.Dispose();
     _timerFlash.Dispose();
+    _dicaEtapa.Dispose();
     _ctl.SalvarPosicaoBarra(Location);
     base.OnFormClosed(e);
   }
