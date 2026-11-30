@@ -26,6 +26,7 @@ public sealed class ConfiguracoesGeraisForm : Form
   // Clientes e projetos
   private readonly TreeView _arvore = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, HideSelection = false, ItemHeight = 26, ShowLines = false };
   private readonly CheckBox _mostrarInativos = new() { Text = "Mostrar inativos", AutoSize = true };
+  private readonly TextBox _filtroCliente = new() { PlaceholderText = "Filtrar por cliente", Width = 260 };
   private readonly Label _avisoCatalogo = new() { Dock = DockStyle.Top, AutoSize = true, ForeColor = Tema.Alerta, MaximumSize = new Size(700, 0), Visible = false };
   private readonly Button _novoCliente = Tema.BotaoPrimario("Novo cliente");
   private readonly Button _novoProjeto = Tema.BotaoSecundario("Novo projeto");
@@ -45,8 +46,9 @@ public sealed class ConfiguracoesGeraisForm : Form
     var abaClientes = new TabPage("Clientes e projetos");
     abaJira.Controls.Add(ConstruirJira());
     abaClientes.Controls.Add(ConstruirClientes());
-    abas.TabPages.Add(abaJira);
+    // clientes é a aba principal (a mais usada); o Jira se configura uma vez
     abas.TabPages.Add(abaClientes);
+    abas.TabPages.Add(abaJira);
     Tema.EstilizarAbas(abas);
 
     var salvar = Tema.BotaoPrimario("Salvar Jira");
@@ -55,6 +57,10 @@ public sealed class ConfiguracoesGeraisForm : Form
     salvar.Click += (_, _) => SalvarJira();
     Tema.Dialogo(this, abas, salvar, fechar);
     AcceptButton = null;
+    // o rodapé acompanha a aba: "Salvar Jira" só faz sentido na aba Jira (o catálogo grava a cada ação)
+    void AtualizarRodape() => salvar.Visible = abas.SelectedTab == abaJira;
+    abas.SelectedIndexChanged += (_, _) => AtualizarRodape();
+    AtualizarRodape();
     StartPosition = FormStartPosition.CenterParent;
 
     CarregarJira();
@@ -66,6 +72,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     _alternarAtivo.Click += (_, _) => AlternarAtivo();
     _chaveJira.Click += (_, _) => DefinirChaveJira();
     _mostrarInativos.CheckedChanged += (_, _) => Recarregar();
+    _filtroCliente.TextChanged += (_, _) => Recarregar();
     _arvore.AfterSelect += (_, _) => AtualizarBotoes();
     _testar.Click += async (_, _) => await TestarConexaoAsync();
     _token.TextChanged += (_, _) => _tokenAlterado = true;
@@ -264,8 +271,11 @@ public sealed class ConfiguracoesGeraisForm : Form
     var botoes = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, Padding = new Padding(0, 10, 0, 0) };
     botoes.Controls.AddRange(new Control[] { _novoCliente, _novoProjeto, _renomear, _chaveJira, _alternarAtivo });
 
-    var topo = new Panel { Dock = DockStyle.Top, Height = 30 };
-    _mostrarInativos.Location = new Point(0, 4);
+    var topo = new Panel { Dock = DockStyle.Top, Height = 40 };
+    Tema.EstilizarCampo(_filtroCliente);
+    _filtroCliente.Location = new Point(0, 2);
+    _mostrarInativos.Location = new Point(_filtroCliente.Right + 20, 6);
+    topo.Controls.Add(_filtroCliente);
     topo.Controls.Add(_mostrarInativos);
 
     var painel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8) };
@@ -278,7 +288,8 @@ public sealed class ConfiguracoesGeraisForm : Form
 
   private void AoAlterarCatalogo(object? sender, EventArgs e)
   {
-    if (IsHandleCreated && !IsDisposed) BeginInvoke(Recarregar);
+    // lambda: o grupo de métodos viraria um delegate de 2 parâmetros (os opcionais) e o BeginInvoke sem argumentos quebraria
+    if (IsHandleCreated && !IsDisposed) BeginInvoke(() => Recarregar());
   }
 
   private NoCatalogo? Selecao => _arvore.SelectedNode?.Tag as NoCatalogo;
@@ -288,6 +299,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     var anterior = selecionarCliente != null ? new NoCatalogo(selecionarCliente, selecionarProjeto) : Selecao;
     var catalogo = CatalogoClientes.Carregar();
     var inativos = _mostrarInativos.Checked;
+    var filtro = _filtroCliente.Text.Trim();
 
     _avisoCatalogo.Text = catalogo.Aviso ?? "";
     _avisoCatalogo.Visible = catalogo.Aviso != null;
@@ -295,7 +307,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     _arvore.BeginUpdate();
     _arvore.Nodes.Clear();
     TreeNode? escolhido = null;
-    foreach (var cliente in catalogo.Clientes.Where(c => inativos || c.Ativo).OrderBy(c => c.Nome, StringComparer.CurrentCultureIgnoreCase))
+    foreach (var cliente in catalogo.Clientes.Where(c => (inativos || c.Ativo) && ContemTexto(c.Nome, filtro)).OrderBy(c => c.Nome, StringComparer.CurrentCultureIgnoreCase))
     {
       var no = CriarNo(cliente.Nome, cliente.CriadoPor, cliente.Ativo, new NoCatalogo(cliente.Id, null));
       _arvore.Nodes.Add(no);
@@ -314,6 +326,11 @@ public sealed class ConfiguracoesGeraisForm : Form
     if (escolhido != null) _arvore.SelectedNode = escolhido;
     AtualizarBotoes();
   }
+
+  /// <summary>Contém o trecho, sem diferenciar maiúsculas nem acentos (filtro vazio aceita tudo).</summary>
+  private static bool ContemTexto(string texto, string trecho) =>
+    trecho.Length == 0 || System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(texto, trecho,
+      System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
 
   private static TreeNode CriarNo(string nome, string criadoPor, bool ativo, NoCatalogo tag)
   {

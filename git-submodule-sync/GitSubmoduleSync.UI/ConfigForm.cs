@@ -79,12 +79,17 @@ public partial class ConfigForm : Form
     }
     foreach (var t in new TextBox[] { txtNome, txtPastaRaiz, txtBranchBase }) { t.AutoSize = false; t.MinimumSize = Size.Empty; }
     Linha(cboPerfil, btnNovo, btnDuplicar, btnExcluir);
+    // os botões podem ter sido alargados pelo tema: encadeia um depois do outro para não sobrepor
+    btnDuplicar.Left = btnNovo.Right + 6;
+    btnExcluir.Left = btnDuplicar.Right + 6;
     Linha(txtNome, lblNome);
     Linha(txtPastaRaiz, lblPastaRaiz, btnProcurar);
     Linha(txtBranchBase, lblBranchBase, btnLerProjetos);
-    // "Ler projetos" não cabe em 103 px com a fonte do tema: alarga os dois botões da coluna para a esquerda
-    foreach (var b in new[] { btnProcurar, btnLerProjetos }) { b.Left -= 16; b.Width += 16; }
-    txtPastaRaiz.Width -= 16;
+    // os dois botões da coluna direita ficam com a mesma largura (a maior, já ajustada ao texto pelo tema),
+    // encostados na borda direita da grade; o campo da pasta encolhe para dar lugar
+    var largura = Math.Max(btnProcurar.Width, btnLerProjetos.Width);
+    foreach (var b in new[] { btnProcurar, btnLerProjetos }) { b.Width = largura; b.Left = grid.Right - largura; }
+    txtPastaRaiz.Width = btnProcurar.Left - 6 - txtPastaRaiz.Left;
     Linha(numParalelismoGit, lblParalelismoGit);
     Linha(numParalelismoBuild, lblParalelismoBuild);
 

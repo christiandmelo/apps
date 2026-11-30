@@ -29,10 +29,6 @@ public sealed class MainForm : Form
   private readonly Button _btnLimpar = Tema.BotaoSecundario("Limpar");
   private readonly Label _lblMostrando = new() { AutoSize = true, ForeColor = Tema.TextoSecundario, Margin = new Padding(14, 6, 0, 0) };
 
-  private readonly Aviso _faixa = new() { Dock = DockStyle.Top, Height = 52, Visible = false };
-  private readonly Panel _espacoFaixa = new() { Dock = DockStyle.Top, Height = 12, Visible = false };
-  private readonly Label _lblFaixa = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Tema.Alerta, Font = Tema.FonteSemibold };
-  private readonly Button _btnRetomarFaixa = Tema.BotaoPrimario("Retomar");
   private readonly ListView _lista = new()
   {
     Dock = DockStyle.Fill,
@@ -59,7 +55,6 @@ public sealed class MainForm : Form
   private readonly Button _btnAbrirDoc = Tema.BotaoSecundario("Abrir documento");
   private readonly Button _btnAbrirPasta = Tema.BotaoSecundario("Abrir pasta");
   private readonly Button _btnExcluir = Tema.BotaoPerigo("Excluir");
-  private SessaoEvidencia? _sessaoEmAndamento;
 
   /// <summary>True enquanto existe uma evidência ativa (barra flutuante aberta) — usado pelo shell ao fechar a aba.</summary>
   public bool EmSessaoAtiva => ControladorSessao.Ativo != null;
@@ -111,11 +106,7 @@ public sealed class MainForm : Form
     cabecalho.Controls.Add(_lblSubtitulo);
     cabecalho.Controls.Add(botoesTopo);
 
-    // corpo: aviso de evidência em andamento + cartão com a lista
-    _btnRetomarFaixa.Dock = DockStyle.Right;
-    _btnRetomarFaixa.Margin = Padding.Empty;
-    _faixa.Controls.Add(_lblFaixa);
-    _faixa.Controls.Add(_btnRetomarFaixa);
+    // corpo: cartão com a lista
 
     var cartao = new Cartao { Dock = DockStyle.Fill };
     cartao.Controls.Add(_lista);
@@ -143,8 +134,6 @@ public sealed class MainForm : Form
     var corpo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 16, 20, 16) };
     corpo.Controls.Add(cartao);
     corpo.Controls.Add(barraFiltros);
-    corpo.Controls.Add(_espacoFaixa);
-    corpo.Controls.Add(_faixa);
 
     // rodapé: ações da evidência selecionada; Excluir separado à direita
     var rodape = new FaixaComBorda { BordaEmCima = true, Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 14, 20, 0) };
@@ -171,7 +160,6 @@ public sealed class MainForm : Form
 
     _btnNova.Click += (_, _) => NovaEvidencia();
     _btnConfig.Click += (_, _) => { using var f = new ConfigForm(_config); f.ShowDialog(Dono); };
-    _btnRetomarFaixa.Click += (_, _) => Retomar(_sessaoEmAndamento);
     _btnRevisao.Click += (_, _) => AbrirRevisao();
     _btnRetomar.Click += (_, _) => Retomar(Selecionada);
     _btnGerar.Click += (_, _) => GerarDocumento();
@@ -430,13 +418,6 @@ public sealed class MainForm : Form
     var abertas = todas.Count(x => x.Status != StatusSessao.Finalizada);
     _lblSubtitulo.Text = todas.Count == 0 ? "Nenhuma evidência registrada"
       : $"{todas.Count} {(todas.Count == 1 ? "evidência" : "evidências")}" + (abertas > 0 ? $" · {abertas} em aberto" : "");
-
-    _sessaoEmAndamento = ControladorSessao.Ativo == null
-      ? todas.FirstOrDefault(s => s.Status != StatusSessao.Finalizada)
-      : null;
-    _faixa.Visible = _espacoFaixa.Visible = _sessaoEmAndamento != null;
-    if (_sessaoEmAndamento != null)
-      _lblFaixa.Text = $"Evidência em andamento: {_sessaoEmAndamento.Tarefa} — {_sessaoEmAndamento.Titulo}";
     AtualizarBotoes();
   }
 

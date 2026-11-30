@@ -72,6 +72,11 @@ public static class Tema
       b.UseCompatibleTextRendering = true;
       b.Margin = Padding.Empty;
       b.Size = tamanho;
+      // o tamanho do Designer foi pensado para a fonte antiga: se o texto não couber numa linha, alarga o botão
+      // (medido em GDI+, que é como o texto é desenhado acima; folga de 24 px para borda e respiro)
+      using var g = b.CreateGraphics();
+      var largura = (int)Math.Ceiling(g.MeasureString(b.Text, b.Font).Width) + 24;
+      if (b.Width < largura) b.Width = largura;
     }
 
     // o WinForms desenha botão Flat desabilitado com o texto cinza sobre a cor original

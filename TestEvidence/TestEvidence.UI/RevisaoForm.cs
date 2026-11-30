@@ -234,7 +234,8 @@ public sealed class RevisaoForm : Form
     var btnSobe = PequenoSecundario("↑", 196, 42); btnSobe.Enabled = idx > 0;
     var btnDesce = PequenoSecundario("↓", 236, 42); btnDesce.Enabled = idx < grupo.Count - 1;
     var btnExcluir = Tema.BotaoPerigo("Excluir");
-    btnExcluir.AutoSize = false; btnExcluir.Size = new Size(76, 30); btnExcluir.MinimumSize = Size.Empty;
+    // largura fixa sem o padding do tema: com ele, "Excluir" em semibold quebrava em duas linhas
+    btnExcluir.AutoSize = false; btnExcluir.Size = new Size(84, 30); btnExcluir.MinimumSize = Size.Empty; btnExcluir.Padding = Padding.Empty;
     btnExcluir.Location = new Point(280, 42);
     btnSobe.Click += (_, _) => Mover(grupo, idx, -1);
     btnDesce.Click += (_, _) => Mover(grupo, idx, +1);
