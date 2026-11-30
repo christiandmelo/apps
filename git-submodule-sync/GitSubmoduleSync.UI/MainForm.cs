@@ -45,7 +45,10 @@ public partial class MainForm : Form
     Tema.ComoPerigo(btnCancelar, tamanhoFixo: true);
     foreach (var l in new[] { lblPasta, lblBranchBase, lblBinCustom, lblProgressoGit, lblProgressoBuild, lblDependencias })
       l.ForeColor = Tema.TextoSecundario;
-  }
+
+    // combo de perfil e botão "Configurações..." na mesma linha, com a mesma altura
+    var h = Math.Max(cboPerfil.Height, 30);
+    btnConfiguracoes.SetBounds(btnConfiguracoes.Left, cboPerfil.Top, btnConfiguracoes.Width, h);  }
 
   /// <summary>Dono a usar em ShowDialog/MessageBox: o próprio Form quando top-level,
   /// ou o Form que o hospeda quando reparenteado (TopLevel=false) por um shell.</summary>

@@ -56,7 +56,7 @@ public static class Tema
     b.FlatAppearance.BorderSize = 1;
     b.FlatAppearance.MouseOverBackColor = hover;
     b.FlatAppearance.MouseDownBackColor = hover;
-    b.Font = FonteSemibold;
+    b.Font = tamanhoFixo ? Fonte : FonteSemibold;
     b.AutoSize = true;
     b.AutoSizeMode = AutoSizeMode.GrowOnly;
     b.MinimumSize = new Size(0, 34);
@@ -100,7 +100,8 @@ public static class Tema
         t.BackColor = t.ReadOnly ? Fundo : Superficie;
         break;
       case ComboBox c:
-        c.FlatStyle = FlatStyle.Flat;
+        // o ComboBox Flat não desenha borda e some sobre o fundo claro: o estilo Standard mantém a borda nativa
+        c.FlatStyle = FlatStyle.Standard;
         c.BackColor = Superficie;
         break;
       case NumericUpDown n:
@@ -108,7 +109,9 @@ public static class Tema
         n.BackColor = Superficie;
         break;
     }
+    // altura mínima igual para TextBox e ComboBox (multilinha mantém a altura que o layout definir)
     campo.MinimumSize = new Size(0, 28);
+    if (campo is ComboBox cb) { cb.IntegralHeight = false; cb.ItemHeight = 20; }
   }
 
   /// <summary>Rótulo de campo de formulário, em cor secundária.</summary>
@@ -147,7 +150,7 @@ public static class Tema
       var area = e.Bounds;
       if (abas.ImageList is { } imagens && !string.IsNullOrEmpty(pagina.ImageKey) && imagens.Images.ContainsKey(pagina.ImageKey))
       {
-        var img = imagens.Images[pagina.ImageKey];
+        var img = imagens.Images[pagina.ImageKey]!;
         e.Graphics.DrawImage(img, area.Left + 8, area.Top + (area.Height - img.Height) / 2, img.Width, img.Height);
         area = new Rectangle(area.Left + 8 + img.Width, area.Top, area.Width - 8 - img.Width, area.Height);
       }

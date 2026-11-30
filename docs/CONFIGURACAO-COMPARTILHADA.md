@@ -24,7 +24,7 @@ Fase 0 do [plano de evolução do TestEvidence](../TestEvidence/PLANO-EVOLUCAO.m
 ```
 - `Url` começa **vazia** (Jira desligado) e é preenchida pela QA. Nenhum código tem o host escrito à mão; o `jiraproducao` é só o placeholder da tela.
 - O header `origin` (anti-WAF do jiraproducao) **não** é gravado: quem chama o Jira calcula a partir da `Url` (`new Uri(Url).GetLeftPart(UriPartial.Authority)`). Um `origin` informado em `HeadersExtras` prevalece.
-- `HeadersExtras` usa pares `k=v` separados por `;` (o User-Agent tem vírgulas).
+- `HeadersExtras` usa pares `k=v`, um por linha (`\n`). O `;` não serve de separador porque o User-Agent do Chrome tem `;`. Arquivos antigos separados por `;` continuam sendo lidos: `ConexaoJira.ListarHeaders` só quebra no `;` quando o trecho seguinte começa com `Chave=`.
 - `TokenProtegido` = `ProtectedData.Protect(UTF8(token), entropia, DataProtectionScope.CurrentUser)` em base64, com a entropia fixa `UTF8("apps-cm/jira/v1")`. Qualquer app do mesmo usuário do Windows decifra; outro usuário ou outra máquina, não. Falha ao decifrar = "token não configurado", nunca exceção.
 
 ### `compartilhado\clientes.json`

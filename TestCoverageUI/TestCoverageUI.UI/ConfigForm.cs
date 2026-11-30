@@ -45,6 +45,13 @@ namespace TestCoverageUI.UI
         Tema.ComoSecundario(b, tamanhoFixo: true);
       foreach (var l in new[] { label1, label2, label3, label4, label5, label6, label7 })
         l.ForeColor = Tema.TextoSecundario;
+
+      // botões "Selecionar" com a mesma altura e linha dos campos; a caixa de ferramentas embutidas sem corte
+      var alturaCampo = txtOpenCover.Height;
+      foreach (var (b, t) in new[] { (btnBrowseOpenCover, txtOpenCover), (btnBrowseReportGen, txtReportGen), (btnBrowseVSTest, txtVSTest), (btnBrowseBin, txtBinPath) })
+        b.SetBounds(b.Left, t.Top, b.Width, alturaCampo);
+      chkUseEmbedded.AutoSize = true;
+      chkUseEmbedded.Top = txtProfileName.Top + (alturaCampo - chkUseEmbedded.Height) / 2;
     }
 
     private void PreencherCampos(CoverageProfile profile)

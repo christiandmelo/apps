@@ -43,6 +43,9 @@ public sealed class NovaSessaoForm : Form
     corpo.Controls.Add(_cabecalho);
     Tema.Dialogo(this, corpo, iniciar, cancelar);
     AcceptButton = null;   // campos multilinha usam Enter
+
+    // altura ajustada ao conteúdo: cabeçalho + padding do corpo (16+16) + rodapé (62)
+    ClientSize = new Size(640, _cabecalho.GetPreferredSize(new Size(600, 0)).Height + 32 + 62);
   }
 
   private void Confirmar()

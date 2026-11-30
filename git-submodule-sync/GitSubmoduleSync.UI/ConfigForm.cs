@@ -61,6 +61,34 @@ public partial class ConfigForm : Form
     Tema.ComoPerigo(btnExcluir, tamanhoFixo: true);
     foreach (var l in new[] { lblNome, lblPastaRaiz, lblBranchBase, lblParalelismoGit, lblParalelismoBuild })
       l.ForeColor = Tema.TextoSecundario;
+    AlinharLinhas();
+  }
+
+  /// <summary>Campos e botões de cada linha com a mesma altura e o mesmo topo; rótulos centralizados no campo.</summary>
+  private void AlinharLinhas()
+  {
+    var h = Math.Max(cboPerfil.Height, 30);
+    void Linha(Control campo, params Control[] outros)
+    {
+      campo.Height = campo is ComboBox ? campo.Height : h;
+      foreach (var o in outros)
+      {
+        if (o is Label l) l.Top = campo.Top + (campo.Height - l.Height) / 2;
+        else o.SetBounds(o.Left, campo.Top, o.Width, h);
+      }
+    }
+    foreach (var t in new TextBox[] { txtNome, txtPastaRaiz, txtBranchBase }) { t.AutoSize = false; t.MinimumSize = Size.Empty; }
+    Linha(cboPerfil, btnNovo, btnDuplicar, btnExcluir);
+    Linha(txtNome, lblNome);
+    Linha(txtPastaRaiz, lblPastaRaiz, btnProcurar);
+    Linha(txtBranchBase, lblBranchBase, btnLerProjetos);
+    Linha(numParalelismoGit, lblParalelismoGit);
+    Linha(numParalelismoBuild, lblParalelismoBuild);
+
+    // caixas de seleção com largura do texto, uma ao lado da outra sem sobrepor
+    chkAtualizarPai.AutoSize = chkIgnorarTestes.AutoSize = chkBuildIncremental.AutoSize = true;
+    chkIgnorarTestes.Left = chkAtualizarPai.Right + 24;
+    chkBuildIncremental.Left = chkIgnorarTestes.Right + 24;
   }
 
   // ==================== Perfis ====================

@@ -16,14 +16,15 @@ public sealed class RevisaoForm : Form
   private readonly RadioButton _rbAprovado = new() { Text = "Aprovado", AutoSize = true };
   private readonly RadioButton _rbReprovado = new() { Text = "Reprovado", AutoSize = true };
   private readonly RadioButton _rbRessalvas = new() { Text = "Com ressalvas", AutoSize = true };
-  private readonly TextBox _observacoes = new() { Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, AcceptsReturn = true };
+  private readonly TextBox _observacoes = new() { Multiline = true, ScrollBars = ScrollBars.None, Dock = DockStyle.Fill, AcceptsReturn = true };
   private readonly FlowLayoutPanel _lista = new()
   {
     Dock = DockStyle.Fill,
     FlowDirection = FlowDirection.TopDown,
     WrapContents = false,
     AutoScroll = true,
-    Padding = new Padding(0, 8, 20, 8)
+    Padding = new Padding(8, 4, 8, 4),
+    BackColor = Tema.Superficie
   };
   private readonly List<Image> _miniaturas = new();
   private bool _reconstruindo;
@@ -38,7 +39,7 @@ public sealed class RevisaoForm : Form
     Text = $"Revisão — {sessao.Tarefa}";
     Icon = IconeApp.Obter();
     StartPosition = FormStartPosition.CenterScreen;
-    ClientSize = new Size(1100, 720);
+    ClientSize = new Size(1100, 800);
     MinimumSize = new Size(900, 520);
     Tema.Aplicar(this);
 
@@ -48,20 +49,30 @@ public sealed class RevisaoForm : Form
     _rbRessalvas.Checked = sessao.Resultado == ResultadoTeste.ComRessalvas;
     _observacoes.Text = sessao.Observacoes;
 
-    var resultado = new GroupBox { Text = "Resultado", Dock = DockStyle.Top, Height = 56 };
-    var fluxo = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(6, 2, 0, 0) };
+    var resultado = new GroupBox { Text = "Resultado", Dock = DockStyle.Top, Height = 62, Padding = new Padding(8, 4, 8, 8) };
+    var fluxo = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(4, 2, 0, 0), WrapContents = false };
+    foreach (var rb in new[] { _rbAprovado, _rbReprovado, _rbRessalvas }) rb.Margin = new Padding(0, 3, 18, 3);
     fluxo.Controls.AddRange(new Control[] { _rbAprovado, _rbReprovado, _rbRessalvas });
     resultado.Controls.Add(fluxo);
 
-    var obs = new GroupBox { Text = "Observações", Dock = DockStyle.Fill, Padding = new Padding(6) };
+    var obs = new GroupBox { Text = "Observações", Dock = DockStyle.Fill, Padding = new Padding(10, 6, 10, 10) };
     obs.Controls.Add(_observacoes);
 
     var esquerda = new Panel { Dock = DockStyle.Left, Width = 520, Padding = new Padding(20, 16, 8, 16) };
-    var topoEsquerda = new Panel { Dock = DockStyle.Top, Height = 512 };
+    // largura útil do cabeçalho = 520 - padding (20 + 8); a altura segue o conteúdo
+    var topoEsquerda = new Panel { Dock = DockStyle.Top, Height = _cabecalho.GetPreferredSize(new Size(492, 0)).Height };
     topoEsquerda.Controls.Add(_cabecalho);
     esquerda.Controls.Add(obs);
+    esquerda.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12 });
     esquerda.Controls.Add(resultado);
+    esquerda.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 12 });
     esquerda.Controls.Add(topoEsquerda);
+
+    // lista de evidências dentro de um cartão com respiro
+    var cartaoLista = new Cartao { Dock = DockStyle.Fill };
+    cartaoLista.Controls.Add(_lista);
+    var direita = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8, 16, 20, 16) };
+    direita.Controls.Add(cartaoLista);
 
     var btnVoltar = Tema.BotaoSecundario("Voltar a evidenciar");
     var btnSalvar = Tema.BotaoSecundario("Salvar");
@@ -78,7 +89,7 @@ public sealed class RevisaoForm : Form
     rodape.Controls.Add(botoesEsquerda);
     rodape.Controls.Add(botoesDireita);
 
-    Controls.Add(_lista);
+    Controls.Add(direita);
     Controls.Add(esquerda);
     Controls.Add(rodape);
 
@@ -220,7 +231,7 @@ public sealed class RevisaoForm : Form
     var txtLegenda = new TextBox
     {
       Left = 196, Top = 78, Height = 42,
-      Multiline = true, ScrollBars = ScrollBars.Vertical, AcceptsReturn = true,
+      Multiline = true, ScrollBars = ScrollBars.None, AcceptsReturn = true,
       Text = ev.Legenda,
       Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
     };

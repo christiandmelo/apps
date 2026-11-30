@@ -30,8 +30,8 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
     Linha("Tarefa *", _tarefa, 26);
-    Linha("Cliente", ComDica(_cliente, _dicaCliente), 26, estilizar: false);
-    Linha("Projeto", ComDica(_projeto, _dicaProjeto), 26, estilizar: false);
+    Linha("Cliente", ComDica(_cliente, _dicaCliente), 44, estilizar: false);
+    Linha("Projeto", ComDica(_projeto, _dicaProjeto), 44, estilizar: false);
     Linha("Título", _titulo, 26);
     Linha("Requisito", _requisito, 66);
     Linha("Cenário / Pré-condições", _cenario, 66);
@@ -67,16 +67,18 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   {
     Text = "(novo, será criado)",
     AutoSize = true,
-    Dock = DockStyle.Right,
+    Dock = DockStyle.Bottom,
     TextAlign = ContentAlignment.MiddleLeft,
     ForeColor = Tema.TextoSecundario,
-    Padding = new Padding(8, 0, 0, 0),
+    Padding = new Padding(0, 2, 0, 0),
     Visible = false
   };
 
   private static Panel ComDica(ComboBox combo, Label dica)
   {
+    // a dica fica abaixo do combo, que mantém a mesma largura dos demais campos
     var painel = new Panel { Dock = DockStyle.Fill, Height = 28 };
+    combo.Dock = DockStyle.Top;
     painel.Controls.Add(combo);
     painel.Controls.Add(dica);
     return painel;
@@ -86,7 +88,7 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   {
     Multiline = true,
     AcceptsReturn = true,
-    ScrollBars = ScrollBars.Vertical,
+    ScrollBars = ScrollBars.None,
     Dock = DockStyle.Fill,
     Height = altura
   };
@@ -97,7 +99,9 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     var lbl = Tema.Rotulo(rotulo);
     lbl.AutoSize = false;
     lbl.Dock = DockStyle.Fill;
-    lbl.TextAlign = ContentAlignment.MiddleLeft;
+    // em linhas altas (multilinha ou com dica) o rótulo fica alinhado ao topo do campo
+    lbl.TextAlign = altura > 40 ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft;
+    if (altura > 40) lbl.Padding = new Padding(0, 8, 0, 0);
     if (estilizar) Tema.EstilizarCampo(campo);
     Controls.Add(lbl);
     Controls.Add(campo);
@@ -157,6 +161,10 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     _dicaCliente.Visible = textoCliente.Length > 0 && cliente == null;
     _dicaProjeto.Visible = textoCliente.Length > 0 && textoProjeto.Length > 0 &&
       (cliente == null || !cliente.Projetos.Any(p => VinculoCatalogo.NomeIgual(p.Nome, textoProjeto)));
+
+    // a linha só reserva espaço para a dica quando ela aparece (linhas 1 e 2: Cliente e Projeto)
+    RowStyles[1].Height = _dicaCliente.Visible ? 54 : 36;
+    RowStyles[2].Height = _dicaProjeto.Visible ? 54 : 36;
   }
 
   public void Carregar(SessaoEvidencia s, IEnumerable<string> ambientes)

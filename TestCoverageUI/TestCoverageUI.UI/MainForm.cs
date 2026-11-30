@@ -28,6 +28,14 @@ namespace TestCoverageUI.UI
       Tema.EstilizarCampo(comboProfiles);
       Tema.EstilizarCampo(txtBinPath);
       Tema.ComoPrimario(btnGerarRelatorio, tamanhoFixo: true);
+
+      // combo, caminho e botão na mesma linha, com a mesma altura e espaçamento de 8 px
+      var altura = Math.Max(comboProfiles.Height, 30);
+      var topo = comboProfiles.Top;
+      txtBinPath.AutoSize = false;
+      txtBinPath.MinimumSize = Size.Empty;
+      txtBinPath.SetBounds(comboProfiles.Right + 8, topo, 486, altura);
+      btnGerarRelatorio.SetBounds(txtBinPath.Right + 8, topo, 150, altura);
     }
 
     private void LoadConfig()

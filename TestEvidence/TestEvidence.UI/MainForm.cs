@@ -76,14 +76,23 @@ public sealed class MainForm : Form
     Tema.Aplicar(this);
 
     _lista.Columns.Add("Tarefa", 110);
-    _lista.Columns.Add("Cliente", 130);
-    _lista.Columns.Add("Projeto", 130);
-    _lista.Columns.Add("Título", 260);
-    _lista.Columns.Add("Início", 130);
-    _lista.Columns.Add("Prints", 70);
-    _lista.Columns.Add("Resultado", 120);
-    _lista.Columns.Add("Status", 110);
+    _lista.Columns.Add("Cliente", 100);
+    _lista.Columns.Add("Projeto", 100);
+    _lista.Columns.Add("Título", 200);
+    _lista.Columns.Add("Início", 150);
+    _lista.Columns.Add("Prints", 90);
+    _lista.Columns.Add("Resultado", 125);
+    _lista.Columns.Add("Status", 100);
+    _lista.GridLines = false;
     Tema.EstilizarLista(_lista);
+    // o Título absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
+    _lista.Resize += (_, _) =>
+    {
+      var outras = 0;
+      for (var i = 0; i < _lista.Columns.Count; i++) if (i != 3) outras += _lista.Columns[i].Width;
+      var livre = _lista.ClientSize.Width - outras;
+      if (livre >= 160) _lista.Columns[3].Width = livre;
+    };
 
     // cabeçalho: título + resumo à esquerda, ações principais à direita
     var cabecalho = new FaixaComBorda { Dock = DockStyle.Top, Height = 76, Padding = new Padding(20, 0, 20, 0) };
@@ -113,15 +122,23 @@ public sealed class MainForm : Form
     cartao.Controls.Add(_vazio);
     _vazio.BringToFront();
 
-    var barraFiltros = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, WrapContents = false, Padding = new Padding(0, 4, 0, 0) };
-    barraFiltros.Controls.AddRange(new Control[]
+    // filtros em duas linhas (combos; busca + agrupar + limpar + contagem), alinhados à margem do cartão
+    var linhaCombos = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty };
+    linhaCombos.Controls.AddRange(new Control[]
     {
       RotuloFiltro("Cliente"), _filtroCliente, RotuloFiltro("Projeto"), _filtroProjeto,
-      RotuloFiltro("Status"), _filtroStatus, RotuloFiltro("Resultado"), _filtroResultado,
-      _filtroTexto, _agrupar, _btnLimpar, _lblMostrando
+      RotuloFiltro("Status"), _filtroStatus, RotuloFiltro("Resultado"), _filtroResultado
     });
+    var linhaBusca = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty };
+    linhaBusca.Controls.AddRange(new Control[] { _filtroTexto, _agrupar, _btnLimpar, _lblMostrando });
     Tema.EstilizarCampo(_filtroTexto);
+    _filtroTexto.Margin = new Padding(0, 0, 14, 0);
+    _agrupar.Margin = new Padding(0, 4, 14, 0);
     _btnLimpar.Margin = Padding.Empty;
+    _lblMostrando.Margin = new Padding(14, 6, 0, 0);
+    var barraFiltros = new Panel { Dock = DockStyle.Top, Height = 76 };
+    barraFiltros.Controls.Add(linhaBusca);
+    barraFiltros.Controls.Add(linhaCombos);
 
     var corpo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 16, 20, 16) };
     corpo.Controls.Add(cartao);
@@ -342,8 +359,9 @@ public sealed class MainForm : Form
     // memoriza os grupos recolhidos antes de recriá-los, para não reabrirem a cada print capturado
     foreach (ListViewGroup g in _lista.Groups)
     {
-      if (g.CollapsedState == ListViewGroupCollapsedState.Collapsed) _gruposRecolhidos.Add(g.Name);
-      else _gruposRecolhidos.Remove(g.Name);
+      if (g.Name is not { } nome) continue;
+      if (g.CollapsedState == ListViewGroupCollapsedState.Collapsed) _gruposRecolhidos.Add(nome);
+      else _gruposRecolhidos.Remove(nome);
     }
 
     var todas = _repo.Listar();

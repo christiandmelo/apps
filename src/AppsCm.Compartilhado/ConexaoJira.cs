@@ -48,20 +48,45 @@ public sealed class ConexaoJira
       : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), Entropia, DataProtectionScope.CurrentUser));
   }
 
-  /// <summary>HeadersExtras (pares k=v separados por ';') mais o origin derivado da Url, que um origin explícito sobrepõe.</summary>
+  /// <summary>HeadersExtras (pares k=v, um por linha) mais o origin derivado da Url, que um origin explícito sobrepõe.</summary>
   public IReadOnlyDictionary<string, string> Headers()
   {
     var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    foreach (var par in HeadersExtras.Split(';', StringSplitOptions.RemoveEmptyEntries))
+    foreach (var par in ListarHeaders(HeadersExtras))
     {
       var i = par.IndexOf('=');
-      if (i <= 0) continue;
-      var chave = par[..i].Trim();
-      if (chave.Length > 0) headers[chave] = par[(i + 1)..].Trim();
+      headers[par[..i].Trim()] = par[(i + 1)..].Trim();
     }
     if (!headers.ContainsKey("origin") && UrlValida(Url))
       headers["origin"] = new Uri(Url).GetLeftPart(UriPartial.Authority);
     return headers;
+  }
+
+  /// <summary>Separa HeadersExtras em entradas "Chave=valor". O separador é a quebra de linha. Valores podem conter ';'
+  /// (o User-Agent do Chrome tem), então o ';' só separa entradas no formato antigo, quando o trecho seguinte começa
+  /// com "Chave=" (nome de header sem espaço); senão o trecho continua o valor anterior.</summary>
+  public static IReadOnlyList<string> ListarHeaders(string texto)
+  {
+    var entradas = new List<string>();
+    foreach (var linha in texto.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+      var atual = "";
+      foreach (var trecho in linha.Split(';'))
+      {
+        if (atual.Length > 0 && !PareceInicioDeHeader(trecho)) { atual += ";" + trecho; continue; }
+        if (atual.Trim().Length > 0) entradas.Add(atual.Trim());
+        atual = trecho;
+      }
+      if (atual.Trim().Length > 0) entradas.Add(atual.Trim());
+    }
+    return entradas.Where(e => e.IndexOf('=') > 0).ToList();
+  }
+
+  private static bool PareceInicioDeHeader(string trecho)
+  {
+    var t = trecho.TrimStart();
+    var i = t.IndexOf('=');
+    return i > 0 && t[..i].Trim().All(c => char.IsLetterOrDigit(c) || c is '-' or '_');
   }
 
   public static bool UrlValida(string? url) =>

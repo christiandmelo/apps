@@ -15,7 +15,7 @@ public sealed class ConfiguracoesGeraisForm : Form
   // Jira
   private readonly TextBox _url = new() { PlaceholderText = "ex.: https://jiraproducao.totvs.com.br" };
   private readonly TextBox _token = new() { UseSystemPasswordChar = true };
-  private readonly TextBox _headers = new() { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, WordWrap = false };
+  private readonly TextBox _headers = new() { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Horizontal, WordWrap = false };
   private readonly CheckBox _verificarSsl = new() { Text = "Verificar certificado SSL", AutoSize = true };
   private readonly NumericUpDown _timeout = new() { Minimum = 5, Maximum = 300, Width = 80 };
   private readonly Button _testar = Tema.BotaoSecundario("Testar conexão");
@@ -38,7 +38,7 @@ public sealed class ConfiguracoesGeraisForm : Form
   public ConfiguracoesGeraisForm()
   {
     Text = "Configurações gerais";
-    ClientSize = new Size(780, 600);
+    ClientSize = new Size(780, 540);
 
     var abas = new TabControl { Dock = DockStyle.Fill };
     var abaJira = new TabPage("Jira");
@@ -123,7 +123,7 @@ public sealed class ConfiguracoesGeraisForm : Form
   private void CarregarJira()
   {
     _url.Text = _jira.Url;
-    _headers.Text = string.Join(Environment.NewLine, _jira.HeadersExtras.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(h => h.Trim()));
+    _headers.Text = string.Join(Environment.NewLine, ConexaoJira.ListarHeaders(_jira.HeadersExtras));
     _verificarSsl.Checked = _jira.VerificarSsl;
     _timeout.Value = Math.Clamp(_jira.TimeoutSegundos, (int)_timeout.Minimum, (int)_timeout.Maximum);
     _token.PlaceholderText = _jira.Token() != null ? "(token salvo, digite para trocar)" : "";
@@ -153,7 +153,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     {
       Url = url,
       TokenProtegido = _jira.TokenProtegido,
-      HeadersExtras = string.Join(";", _headers.Lines.Select(l => l.Trim()).Where(l => l.Length > 0)),
+      HeadersExtras = string.Join("\n", _headers.Lines.Select(l => l.Trim()).Where(l => l.Length > 0)),
       VerificarSsl = _verificarSsl.Checked,
       TimeoutSegundos = (int)_timeout.Value,
     };
