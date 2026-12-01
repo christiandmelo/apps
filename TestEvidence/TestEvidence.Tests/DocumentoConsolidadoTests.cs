@@ -105,9 +105,10 @@ public sealed class DocumentoConsolidadoTests : IDisposable
     var xml = Gerar(Cenario("a", "Um", ResultadoTeste.Aprovado, 1), Cenario("b", "Dois", ResultadoTeste.Aprovado, 1));
 
     Assert.Contains("TOC \\o \"1-1\"", xml);
-    Assert.Contains("PAGEREF _Toc100000", xml);
-    Assert.Contains("PAGEREF _Toc100001", xml);
-    Assert.DoesNotContain("PAGEREF _Toc100002", xml);
+    Assert.Contains("w:anchor=\"_Toc100000\"", xml);
+    Assert.Contains("w:anchor=\"_Toc100001\"", xml);
+    Assert.DoesNotContain("w:anchor=\"_Toc100002\"", xml);
+    Assert.DoesNotContain("PAGEREF", xml);   // índice sem número de página: o Word não pede para atualizar campos
     Assert.Equal(1, Contagem(xml, "EVIDÊNCIA DE TESTE"));
     Assert.Equal(1, Contagem(xml, ">Tarefa<"));
     Assert.Contains("APROVADO", xml);

@@ -45,7 +45,8 @@ public sealed class DocumentoWordService
 
       CriarEstilos(main, comHeading2);
       var settings = main.AddNewPart<DocumentSettingsPart>();
-      settings.Settings = new Settings(new UpdateFieldsOnOpen { Val = true });
+      // sem updateFields: com ele o Word pergunta "Deseja atualizar os campos deste documento?" ao abrir
+      settings.Settings = new Settings();
       settings.Settings.Save();
       layout(main, body);
       body.AppendChild(CriarSecao(main));
@@ -454,8 +455,8 @@ public sealed class DocumentoWordService
     return p;
   }
 
-  // Campo TOC real do Word (clicável). As entradas já vêm preenchidas e os números de página
-  // são atualizados pelo Word ao abrir o documento (updateFields).
+  // Campo TOC real do Word, sem números de página (\n): as entradas já vêm preenchidas e clicáveis,
+  // então o documento não precisa pedir ao Word para atualizar campos ao abrir.
   private static void AdicionarIndice(Body body, List<string> titulos)
   {
     const string corIndice = "1F3864";
@@ -466,26 +467,18 @@ public sealed class DocumentoWordService
     for (var i = 0; i < titulos.Count; i++)
     {
       var marcador = NomeMarcador(i);
-      var pPr = new ParagraphProperties(
-        new Tabs(new TabStop { Val = TabStopValues.Right, Leader = TabStopLeaderCharValues.Dot, Position = 9638 }),
-        new SpacingBetweenLines { After = "60" });
+      var pPr = new ParagraphProperties(new SpacingBetweenLines { After = "60" });
       var p = new Paragraph(pPr);
 
       if (i == 0)
       {
         p.AppendChild(Fld(FieldCharValues.Begin));
-        p.AppendChild(new Run(new FieldCode(" TOC \\o \"1-1\" \\h \\z \\u ") { Space = SpaceProcessingModeValues.Preserve }));
+        p.AppendChild(new Run(new FieldCode(" TOC \\o \"1-1\" \\h \\z \\u \\n ") { Space = SpaceProcessingModeValues.Preserve }));
         p.AppendChild(Fld(FieldCharValues.Separate));
       }
 
       p.AppendChild(new Hyperlink(
-        new Run(new Text(titulos[i]) { Space = SpaceProcessingModeValues.Preserve }),
-        new Run(new TabChar()),
-        Fld(FieldCharValues.Begin),
-        new Run(new FieldCode($" PAGEREF {marcador} \\h ") { Space = SpaceProcessingModeValues.Preserve }),
-        Fld(FieldCharValues.Separate),
-        new Run(new Text("1")),
-        Fld(FieldCharValues.End))
+        new Run(new Text(titulos[i]) { Space = SpaceProcessingModeValues.Preserve }))
       { Anchor = marcador, History = true });
 
       if (i == titulos.Count - 1) p.AppendChild(Fld(FieldCharValues.End));
