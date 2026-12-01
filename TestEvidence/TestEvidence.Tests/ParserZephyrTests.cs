@@ -110,6 +110,45 @@ public class ParserZephyrTests
     Assert.DoesNotContain("tela.png", texto);
   }
 
+  // ---------- respostas reais (etapa 0, CESBHPLATSEGE-658) ----------
+
+  [Fact]
+  public void Real_BuscaTrazOsSeisCasosComResumo()
+  {
+    var casos = Fixture("real-search-CESBHPLATSEGE-658.json").EnumerateArray().Select(ParserZephyr.Resumo).ToList();
+    Assert.Equal(6, casos.Count);
+    Assert.Equal("CESBHPLATSEGE-T77", casos[0].Chave);
+    Assert.StartsWith("CT01", casos[0].Nome);
+    Assert.All(casos, c => Assert.Equal("Approved", c.Status));
+  }
+
+  [Fact]
+  public void Real_CasoStepByStepComLinkDaTarefa()
+  {
+    var caso = ParserZephyr.Caso(Fixture("real-testcase-CESBHPLATSEGE-T77.json"));
+    Assert.Equal("CESBHPLATSEGE-T77", caso.Chave);
+    Assert.Equal(new[] { "CESBHPLATSEGE-658" }, caso.IssueLinks);
+    Assert.StartsWith("Garantir que", caso.Objetivo);
+    Assert.Equal("", caso.PreCondicao);
+    Assert.Equal(4, caso.Passos.Count);
+    Assert.Equal(1, caso.Passos[0].Ordem);
+    Assert.StartsWith("Acessar a tela", caso.Passos[0].Descricao);
+    Assert.Equal("", caso.Passos[0].DadosTeste);   // testData não vem quando está vazio
+    Assert.StartsWith("A tela é carregada", caso.Passos[0].ResultadoEsperado);
+  }
+
+  [Fact]
+  public void Real_DescricaoDaIssueViraTexto()
+  {
+    var issue = Fixture("real-issue-CESBHPLATSEGE-658.json");
+    var texto = TextoJira.WikiParaTexto(issue.GetProperty("fields").GetProperty("description").GetString());
+    Assert.Contains("INFORMAÇÕES BÁSICAS", texto);
+    Assert.Contains("Versão RM | 12.1.2602", texto);
+    Assert.DoesNotContain("h3.", texto);
+    Assert.DoesNotContain("||", texto);
+    Assert.DoesNotContain("docs.google.com", texto);   // [texto|url] vira só o texto
+  }
+
   [Theory]
   [InlineData("CESBHPLATSEGE-T45", true)]
   [InlineData("cesbh-t7", true)]

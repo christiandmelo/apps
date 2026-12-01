@@ -12,12 +12,11 @@ namespace TestEvidence.Services.Jira;
 /// Cliente do Jira Data Center + Zephyr Scale Server. A conexão (URL, token, headers) é do apps-cm (ConexaoJira);
 /// aqui só se lê. O token nunca vai para mensagem, log, ToString ou exceção.
 ///
-/// ETAPA 0 PENDENTE (docs/FASE-2-JIRA-ZEPHYR.md): as rotas do Zephyr abaixo seguem a documentação da API
-/// atm 1.0 e do painel interno da issue, mas AINDA NÃO foram confirmadas contra uma tarefa real (não havia Jira
-/// configurado ao implementar). Confirmar e registrar aqui qual rota funcionou:
-///   principal: GET /rest/atm/1.0/testcase/search?query=issueKeys IN ("{chave}")&amp;fields=...
+/// ETAPA 0 (docs/FASE-2-JIRA-ZEPHYR.md), feita em 01/12/2026 no jiraproducao com a CESBHPLATSEGE-658:
+///   principal: GET /rest/atm/1.0/testcase/search?query=issueKeys IN ("{chave}")&amp;fields=...  → FUNCIONA (200, array de casos)
 ///   fallback : GET /rest/tests/1.0/issuelink/{issueId}/testcases  + GET /rest/atm/1.0/testcase/{key} para cada caso
-///              (o formato da resposta do fallback é presumido; o parser tolera array de strings ou de objetos).
+///              → não foi preciso nem testado; fica para outra versão do plugin (formato da resposta presumido).
+/// Respostas reais em docs/exemplos-jira/real-*.json.
 /// </summary>
 public sealed class JiraClient
 {

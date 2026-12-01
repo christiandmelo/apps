@@ -1,0 +1,51 @@
+{
+  "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+  "id": "6488971",
+  "self": "https://jiraproducao.totvs.com.br/rest/api/2/issue/6488971",
+  "key": "CESBHPLATSEGE-658",
+  "fields": {
+    "summary": "FS009842 - DATAPREV - ID_549 Folga TRE - HU.01 – Interface de Parametrização de Regras TRE (RM)",
+    "issuetype": {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10001",
+      "id": "10001",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10315&avatarType=issuetype",
+      "name": "História",
+      "subtask": false
+    },
+    "description": "h3. (i) INFORMAÇÕES BÁSICAS\n|| Propriedade || Detalhe ||\n| *Versão RM* | 12.1.2602 |\n| *Banco de Dados* | Oracle |\n| *Especificação* | [Acessar Documento|https://docs.google.com/document/d/1LNfX9uVwiH5erIK3XasF7eEU2KVgikUtKtWJbAx_mE8/edit?tab=t.0#heading=h.gjdgxs] |\n| *Plano de Testes* | [Abrir Documento Oficial no Drive|https://docs.google.com/open?id=18yfylHQwl51aU2qOvvrTOB_txCwjDrIbbEB2QF9qVh8] |\n\nh3. (/) CRITÉRIOS DE ACEITAÇÃO\n{panel:bgColor=#F4F5F7}\nCenário 1 – Configuração de Parâmetros\nDado que o administrador acessa a interface\rQuando configurar os parâmetros obrigatórios\rEntão o sistema deve armazenar e disponibilizar as regras para os demais processos\nCenário 2 – Controle de Validade\nDado que um saldo TRE foi gerado\rQuando o prazo de 5 anos for atingido\rEntão o sistema deve considerar o saldo expirado para utilização nas solicitações de folga\n\nCenário 3 – Controle de Solicitação Retroativa\nDado que a solicitação de folga foi realizada após o dia anterior ao início da ausência\rQuando o usuário não possuir perfil Gestor I ou Gestor II\rEntão o sistema deve bloquear a solicitação\n{panel}\n\nh3. (*) PARECER TÉCNICO IA\n|| Critério || Avaliação ||\n| *Complexidade* | Baixa (Peso 3) |\n| *Justificativa* | Trata-se do desenvolvimento de uma tela de cadastro (CRUD) para parâmetros no TOTVS RM. A complexidade é baixa, pois envolve a criação de uma tabela e uma interface para gerenciar configurações, sem regras de negócio complexas na própria tela. |\n\nh3. (!) ORÇAMENTO DE HORAS CONTRATADO\n|| Disciplina || Esforço Estimado ||\n| *Desenvolvimento* | *17h* |\n| *Testes* | *3h* |",
+    "project": {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/project/55501",
+      "id": "55501",
+      "key": "CESBHPLATSEGE",
+      "name": "CES - Caos Evo",
+      "projectTypeKey": "software",
+      "avatarUrls": {
+        "48x48": "https://jiraproducao.totvs.com.br/secure/projectavatar?pid=55501&avatarId=81838",
+        "24x24": "https://jiraproducao.totvs.com.br/secure/projectavatar?size=small&pid=55501&avatarId=81838",
+        "16x16": "https://jiraproducao.totvs.com.br/secure/projectavatar?size=xsmall&pid=55501&avatarId=81838",
+        "32x32": "https://jiraproducao.totvs.com.br/secure/projectavatar?size=medium&pid=55501&avatarId=81838"
+      },
+      "projectCategory": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/projectCategory/10500",
+        "id": "10500",
+        "description": "Modelo Desenvolvimento - Ágil",
+        "name": "Desenvolvimento"
+      }
+    },
+    "status": {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/status/10011",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/statuses/generic.png",
+      "name": "Concluído",
+      "id": "10011",
+      "statusCategory": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/statuscategory/3",
+        "id": 3,
+        "key": "done",
+        "colorName": "green",
+        "name": "Concluído"
+      }
+    }
+  }
+}

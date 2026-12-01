@@ -4,15 +4,13 @@ Segunda fase do [plano de evolução](../PLANO-EVOLUCAO.md). Depende da [fase 1]
 
 ## Situação
 
-Implementada, **exceto a etapa 0**. Ainda não havia Jira configurado na máquina, então nenhuma chamada real foi feita.
-- As rotas do Zephyr seguem a documentação (`/rest/atm/1.0/testcase/search`, com fallback `/rest/tests/1.0/issuelink/{id}/testcases`). Elas estão marcadas como pendentes no comentário do `JiraClient`.
-- As respostas em `docs/exemplos-jira/` são sintéticas.
+Implementada. A **etapa 0** foi feita em 01/12/2026 no `jiraproducao`, com a tarefa `CESBHPLATSEGE-658` (6 casos de teste vinculados):
+- A rota principal `/rest/atm/1.0/testcase/search` funciona. O fallback `/rest/tests/1.0/issuelink/{id}/testcases` não foi preciso e continua não testado.
+- O formato real bate com o parser: `status` e `issueLinks` vêm como texto, os passos `STEP_BY_STEP` vêm com `description` e `expectedResult`, e o `testData` some quando está vazio.
+- A importação completa rodou com o `ImportadorTarefa`, tanto pela tarefa quanto pela chave do caso (`CESBHPLATSEGE-T78`).
+- As respostas reais estão em `docs/exemplos-jira/real-*.json` e têm testes. As sintéticas continuam para os formatos que a tarefa real não tem: HTML, PLAIN_TEXT, BDD e erro 400.
 
-Para fechar a fase:
-1. Configurar o Jira no shell.
-2. Rodar a etapa 0 com uma tarefa real que tenha casos vinculados.
-3. Trocar as fixtures pelas respostas reais e ajustar o parser e os testes se o formato diferir. Os pontos mais incertos são `issueLinks` do caso, `status` e a resposta do fallback.
-4. Conferir os itens do Aceite que dependem do Jira.
+Falta conferir na tela, com a QA, os itens do Aceite que dependem do uso: Buscar no Jira, escolha do caso, etapas "Passo N", documento com link e tabela de passos, e o comportamento sem rede/VPN.
 
 Comportamentos escolhidos na implementação:
 - **Busca na nova evidência:**
@@ -153,7 +151,7 @@ Grupo **Jira**, só leitura para a conexão:
 Criar `TestEvidence.Tests` (xUnit, `net8.0-windows`) só para as funções puras: `TextoJira.HtmlParaTexto`, `TextoJira.WikiParaTexto`, o parser de `testScript` (STEP_BY_STEP, PLAIN_TEXT, BDD) usando os JSONs reais de `docs/exemplos-jira/`, e o vínculo projeto do Jira → catálogo (`PorChaveJira`) com um catálogo em pasta temporária. Incluir no `TestEvidence.sln`, **não** no `AppsCm.sln`. Atualizar a linha "Sem projetos de teste no MVP" do `CLAUDE.md` para `dotnet test TestEvidence.sln`.
 
 ## Aceite
-- [ ] Etapa 0 documentada no código (qual rota do Zephyr funcionou).
+- [x] Etapa 0 documentada no código (qual rota do Zephyr funcionou).
 - [ ] `grep -i jiraproducao` no código C# não encontra nada (só no placeholder da tela e nos docs); trocar a URL na configuração muda todas as chamadas, links e o `origin`.
 - [ ] Testar conexão (no TestEvidence) com token válido mostra o nome; com token inválido mostra "token inválido ou sem permissão" sem vazar o token.
 - [ ] O TestEvidence não grava URL nem token em nenhum arquivo próprio; configurar o Jira no shell com o TestEvidence aberto faz o botão Buscar no Jira aparecer na próxima nova evidência.

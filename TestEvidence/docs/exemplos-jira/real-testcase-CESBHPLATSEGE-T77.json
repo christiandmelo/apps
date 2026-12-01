@@ -1,0 +1,49 @@
+{
+  "majorVersion": 1,
+  "priority": "Normal",
+  "createdOn": "2026-06-08T17:52:40.567Z",
+  "objective": "Garantir que, ao preencher todos os campos obrigatórios com dados válidos, a configuração da regra TRE seja salva e persistida pelo sistema.",
+  "projectKey": "CESBHPLATSEGE",
+  "latestVersion": true,
+  "testScript": {
+    "id": 332841,
+    "type": "STEP_BY_STEP",
+    "steps": [
+      {
+        "expectedResult": "A tela é carregada com os campos de configuração.",
+        "index": 0,
+        "description": "Acessar a tela 'Interface de Parametrização de Regras TRE'.",
+        "id": 985008
+      },
+      {
+        "expectedResult": "Os campos aceitam os valores inseridos.",
+        "index": 1,
+        "description": "Preencher todos os campos identificados como obrigatórios com valores válidos.",
+        "id": 985009
+      },
+      {
+        "expectedResult": "O sistema exibe uma mensagem de sucesso e a configuração é armazenada.",
+        "index": 2,
+        "description": "Clicar no botão 'Salvar'.",
+        "id": 985010
+      },
+      {
+        "expectedResult": "Os campos exibem os valores que foram salvos anteriormente.",
+        "index": 3,
+        "description": "Sair e acessar novamente a tela de parametrização.",
+        "id": 985011
+      }
+    ]
+  },
+  "issueLinks": [
+    "CESBHPLATSEGE-658"
+  ],
+  "lastTestResultStatus": "Pass",
+  "name": "CT01 - .1: Salvar com sucesso os parâmetros obrigatórios",
+  "parameters": {
+    "variables": [],
+    "entries": []
+  },
+  "key": "CESBHPLATSEGE-T77",
+  "status": "Approved"
+}
