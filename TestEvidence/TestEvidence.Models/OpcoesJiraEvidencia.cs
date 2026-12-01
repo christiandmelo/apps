@@ -15,13 +15,9 @@ public sealed class OpcoesJiraEvidencia
   public Dictionary<string, string> CamposSalvosDefeito { get; set; } = new();
 
   /// <summary>
-  /// Valores sugeridos para os campos obrigatórios que o Jira pedir: só pré-preenchem a tela, a QA confirma ou troca.
+  /// Sugestões próprias desta QA para os campos obrigatórios do defeito (sobrepõem as do arquivo de padrões
+  /// test-evidence.padroes.json, que vai no instalador). Vazio = usa só os padrões distribuídos.
   /// Chave = nome do campo no Jira; valor = texto da opção ("Pai > Filho" nos campos em cascata) ou texto livre.
-  /// Os padrões vêm do teste real no projeto CESBHPLATSEGE (01/12/2026).
   /// </summary>
-  public Dictionary<string, string> SugestoesCamposDefeito { get; set; } = new()
-  {
-    ["Identificador"] = "Teste Sistêmico",
-    ["Tipo do Defeito"] = "Funcionalidade > Defeito de regra de negócio"
-  };
+  public Dictionary<string, string> SugestoesCamposDefeito { get; set; } = new();
 }

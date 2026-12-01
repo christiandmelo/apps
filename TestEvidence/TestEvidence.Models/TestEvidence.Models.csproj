@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- padrões distribuídos com o app: copiados para a saída de quem referencia (UI, shell) e para o publish/instalador -->
+    <Content Include="test-evidence.padroes.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\AppsCm.Compartilhado\AppsCm.Compartilhado.csproj" />
   </ItemGroup>
 

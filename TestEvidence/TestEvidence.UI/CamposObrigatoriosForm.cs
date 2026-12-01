@@ -33,7 +33,7 @@ public sealed class CamposObrigatoriosForm : Form
 
   private readonly IReadOnlyDictionary<string, string> _sugestoes;
 
-  /// <param name="sugestoes">Nome do campo → valor sugerido (ver OpcoesJiraEvidencia.SugestoesCamposDefeito); só pré-preenche.</param>
+  /// <param name="sugestoes">Nome do campo → valor sugerido (PadroesTestEvidence.SugestoesDefeito: arquivo de padrões + configs.json); só pré-preenche.</param>
   public CamposObrigatoriosForm(string projeto, IReadOnlyList<CampoPedido> campos, IReadOnlyDictionary<string, string>? sugestoes = null)
   {
     _sugestoes = sugestoes ?? new Dictionary<string, string>();

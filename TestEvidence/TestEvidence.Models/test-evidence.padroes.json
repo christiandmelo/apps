@@ -1,0 +1,14 @@
+{
+  // Padrões do TestEvidence distribuídos com o instalador (todas as QAs recebem igual).
+  // As configurações de cada usuário ficam em %LOCALAPPDATA%\apps-cm\test-evidence\configs.json.
+  "Versao": 1,
+  "Defeito": {
+    // Valores que já vêm marcados na tela "Campos obrigatórios do Jira" ao registrar defeito.
+    // Chave = nome do campo no Jira; valor = texto da opção ("Pai > Filho" em campo de cascata).
+    // A QA só confirma ou troca. Se a opção não existir no projeto, o campo fica em branco.
+    "SugestoesCampos": {
+      "Identificador": "Teste Sistêmico",
+      "Tipo do Defeito": "Funcionalidade > Defeito de regra de negócio"
+    }
+  }
+}

@@ -19,6 +19,12 @@ Implementada e testada contra o `jiraproducao` em 01/12/2026, na tarefa `CESBHPL
 2. A segunda, com Identificador = Teste Sistêmico e Tipo do Defeito = Funcionalidade › Defeito de regra de negócio, criou a **CESBHPLATSEGE-2674**: subtarefa da 2571, tipo certo, label `TestEvidence`, 2 prints e o .docx anexados, prints inline na descrição.
 3. A 2674 é só de teste e deve ser cancelada no Jira.
 
+**Valores sugeridos para os campos obrigatórios**
+- A tela de campos obrigatórios já abre com Identificador = Teste Sistêmico e Tipo do Defeito = Funcionalidade › Defeito de regra de negócio. A QA só confirma ou troca.
+- Os valores vêm de `TestEvidence.Models/test-evidence.padroes.json`, que é copiado para a saída e para o publish e, portanto, vai no instalador. Mudar esse arquivo numa versão nova muda para todas as QAs.
+- Sem o arquivo, ou com o arquivo ilegível, valem os mesmos valores, embutidos no código (`PadroesTestEvidence.Embutidos`).
+- O `configs.json` de cada QA guarda só sugestões próprias (`SugestoesCamposDefeito`, vazio por padrão), que passam na frente do arquivo.
+
 **Ainda falta conferir na tela, com a QA**
 - o `DefeitoForm`;
 - o `CamposObrigatoriosForm`;

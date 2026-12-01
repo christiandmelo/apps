@@ -451,7 +451,7 @@ public sealed class DefeitoForm : Form
       pedidos.Add(new CampoPedido(meta?.Id ?? id, meta?.Nome ?? id, mensagem, meta));
     }
 
-    using var form = new CamposObrigatoriosForm(_projeto, pedidos, _config.Jira.SugestoesCamposDefeito);
+    using var form = new CamposObrigatoriosForm(_projeto, pedidos, PadroesTestEvidence.Carregar().SugestoesDefeito(_config.Jira));
     var resultado = form.ShowDialog(this);
     if (form.SomenteAviso)
     {
