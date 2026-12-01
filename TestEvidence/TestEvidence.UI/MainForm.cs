@@ -51,7 +51,9 @@ public sealed class MainForm : Form
   private readonly Button _btnConfig = Tema.BotaoSecundario("Configurações");
   private readonly Button _btnRevisao = Tema.BotaoSecundario("Abrir revisão");
   private readonly Button _btnRetomar = Tema.BotaoSecundario("Retomar");
-  private readonly Button _btnGerar = Tema.BotaoSecundario("Gerar documento");
+  private const int ColunaCenario = 4;
+  private readonly Button _btnNovoCenario = Tema.BotaoSecundario("Novo cenário");
+  private readonly Button _btnGerar = Tema.BotaoSecundario("Gerar documento ▾");
   private readonly Button _btnAbrirDoc = Tema.BotaoSecundario("Abrir documento");
   private readonly Button _btnAbrirPasta = Tema.BotaoSecundario("Abrir pasta");
   private readonly Button _btnExcluir = Tema.BotaoPerigo("Excluir");
@@ -65,7 +67,7 @@ public sealed class MainForm : Form
   {
     Text = "Evidência de Teste";
     Icon = IconeApp.Obter();
-    ClientSize = new Size(1000, 620);
+    ClientSize = new Size(1200, 620);
     MinimumSize = new Size(760, 440);
     StartPosition = FormStartPosition.CenterScreen;
     Tema.Aplicar(this);
@@ -73,20 +75,22 @@ public sealed class MainForm : Form
     _lista.Columns.Add("Tarefa", 110);
     _lista.Columns.Add("Cliente", 100);
     _lista.Columns.Add("Projeto", 100);
-    _lista.Columns.Add("Título", 200);
+    _lista.Columns.Add("Título", 180);
+    _lista.Columns.Add("Cenário", 200);
     _lista.Columns.Add("Início", 150);
     _lista.Columns.Add("Prints", 90);
     _lista.Columns.Add("Resultado", 125);
     _lista.Columns.Add("Status", 100);
     _lista.GridLines = false;
     Tema.EstilizarLista(_lista);
-    // o Título absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
+    // o Cenário absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
+    // (é a coluna que diferencia as várias evidências de uma mesma tarefa)
     _lista.Resize += (_, _) =>
     {
       var outras = 0;
-      for (var i = 0; i < _lista.Columns.Count; i++) if (i != 3) outras += _lista.Columns[i].Width;
+      for (var i = 0; i < _lista.Columns.Count; i++) if (i != ColunaCenario) outras += _lista.Columns[i].Width;
       var livre = _lista.ClientSize.Width - outras;
-      if (livre >= 160) _lista.Columns[3].Width = livre;
+      if (livre >= 160) _lista.Columns[ColunaCenario].Width = livre;
     };
 
     // cabeçalho: título + resumo à esquerda, ações principais à direita
@@ -138,7 +142,7 @@ public sealed class MainForm : Form
     // rodapé: ações da evidência selecionada; Excluir separado à direita
     var rodape = new FaixaComBorda { BordaEmCima = true, Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 14, 20, 0) };
     var acoes = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Tema.Superficie };
-    acoes.Controls.AddRange(new Control[] { _btnRevisao, _btnRetomar, _btnGerar, _btnAbrirDoc, _btnAbrirPasta });
+    acoes.Controls.AddRange(new Control[] { _btnRevisao, _btnRetomar, _btnNovoCenario, _btnGerar, _btnAbrirDoc, _btnAbrirPasta });
     var acoesPerigo = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, BackColor = Tema.Superficie };
     _btnExcluir.Margin = Padding.Empty;
     acoesPerigo.Controls.Add(_btnExcluir);
@@ -148,11 +152,18 @@ public sealed class MainForm : Form
     var menu = new ContextMenuStrip();
     menu.Items.Add("Abrir revisão", null, (_, _) => AbrirRevisao());
     menu.Items.Add("Retomar", null, (_, _) => Retomar(Selecionada));
+    menu.Items.Add("Novo cenário", null, (_, _) => NovoCenario());
     menu.Items.Add("Gerar documento", null, (_, _) => GerarDocumento());
+    menu.Items.Add("Gerar documento da tarefa", null, (_, _) => GerarDocumentoDaTarefa());
     menu.Items.Add("Abrir documento", null, (_, _) => AbrirDocumento());
     menu.Items.Add("Abrir pasta", null, (_, _) => AbrirPasta());
     menu.Items.Add("Excluir", null, (_, _) => Excluir());
     _lista.ContextMenuStrip = menu;
+
+    // o rodapé já tem muitos botões: "Gerar documento" abre um menu com as duas opções
+    var menuGerar = new ContextMenuStrip();
+    menuGerar.Items.Add("Documento desta evidência", null, (_, _) => GerarDocumento());
+    menuGerar.Items.Add("Documento da tarefa (vários cenários)...", null, (_, _) => GerarDocumentoDaTarefa());
 
     Controls.Add(corpo);
     Controls.Add(rodape);
@@ -162,7 +173,8 @@ public sealed class MainForm : Form
     _btnConfig.Click += (_, _) => { using var f = new ConfigForm(_config); f.ShowDialog(Dono); };
     _btnRevisao.Click += (_, _) => AbrirRevisao();
     _btnRetomar.Click += (_, _) => Retomar(Selecionada);
-    _btnGerar.Click += (_, _) => GerarDocumento();
+    _btnNovoCenario.Click += (_, _) => NovoCenario();
+    _btnGerar.Click += (_, _) => menuGerar.Show(_btnGerar, new Point(0, 0), ToolStripDropDownDirection.AboveRight);
     _btnAbrirDoc.Click += (_, _) => AbrirDocumento();
     _btnAbrirPasta.Click += (_, _) => AbrirPasta();
     _btnExcluir.Click += (_, _) => Excluir();
@@ -391,6 +403,7 @@ public sealed class MainForm : Form
       item.SubItems.Add(nomeCliente);
       item.SubItems.Add(nomeProjeto);
       item.SubItems.Add(s.Titulo);
+      item.SubItems.Add(CenariosDaTarefa.PrimeiraLinha(s.Cenario));
       item.SubItems.Add(s.Inicio.ToString("dd/MM/yyyy HH:mm"));
       item.SubItems.Add(s.Evidencias.Count.ToString());
       var (textoResultado, corResultado) = s.Resultado switch
@@ -429,6 +442,7 @@ public sealed class MainForm : Form
     _btnRevisao.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
     _btnRetomar.Enabled = temSelecao && semAtiva && s!.Status != StatusSessao.Finalizada;
     _btnGerar.Enabled = _btnRevisao.Enabled;
+    _btnNovoCenario.Enabled = temSelecao && semAtiva;
     _btnAbrirDoc.Enabled = temSelecao && !string.IsNullOrEmpty(s!.UltimoDocumentoGerado) && File.Exists(s.UltimoDocumentoGerado);
     _btnAbrirPasta.Enabled = temSelecao;
     _btnExcluir.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
@@ -439,17 +453,28 @@ public sealed class MainForm : Form
 
   private void NovaEvidencia()
   {
-    using var form = new NovaSessaoForm(_config);
+    FluxoNovaEvidencia.Executar(Dono, _config, _repo, FormularioDono ?? this);
+  }
+
+  /// <summary>Nova evidência da mesma tarefa da selecionada, com os dados dela e só o cenário a preencher.</summary>
+  private void NovoCenario()
+  {
+    if (Selecionada is not { } s || ControladorSessao.Ativo != null) return;
+    var modelo = CenariosDaTarefa.NovoCenarioDe(_repo.Carregar(s.Id) ?? s);
+    FluxoNovaEvidencia.Executar(Dono, _config, _repo, FormularioDono ?? this, modelo);
+  }
+
+  /// <summary>Documento único com os cenários (sessões) da tarefa da selecionada, na ordem e com a seleção escolhidas.</summary>
+  private void GerarDocumentoDaTarefa()
+  {
+    if (Selecionada is not { } s || ControladorSessao.Ativo?.Sessao.Id == s.Id) return;
+    var daTarefa = _repo.Listar()
+      .Where(x => CenariosDaTarefa.MesmaTarefa(x, s))
+      .OrderBy(x => x.Inicio)
+      .ToList();
+    using var form = new DocumentoTarefaForm(daTarefa, ControladorSessao.Ativo?.Sessao.Id);
     if (form.ShowDialog(Dono) != DialogResult.OK) return;
-    try
-    {
-      var sessao = _repo.Criar(form.Dados);
-      ControladorSessao.Iniciar(sessao, _config, _repo, FormularioDono ?? this);
-    }
-    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-    {
-      MessageBox.Show(Dono, $"Não foi possível criar a sessão: {ex.Message}", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-    }
+    GeradorDocumento.GerarConsolidado(Dono, form.Selecionadas, _repo, _config);
   }
 
   private void Retomar(SessaoEvidencia? sessao)

@@ -157,6 +157,9 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
 
   public string Tarefa => _tarefa.Text.Trim();
 
+  /// <summary>Leva o foco ao campo Cenário (novo cenário: é o único que a QA precisa preencher).</summary>
+  public void FocarCenario() => _cenario.Focus();
+
   // ---------- cliente e projeto (catálogo compartilhado) ----------
 
   private void AoAlterarCatalogo(object? sender, EventArgs e)

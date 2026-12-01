@@ -86,6 +86,8 @@ public sealed class RevisaoForm : Form
     botoesDireita.Controls.AddRange(new Control[] { btnSalvar, btnGerar });
     var botoesEsquerda = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Tema.Superficie };
     botoesEsquerda.Controls.Add(btnVoltar);
+    var btnNovoCenario = Tema.BotaoSecundario("Novo cenário");
+    btnNovoCenario.Click += (_, _) => NovoCenario();
     if (sessao.JiraChave.Length > 0)
     {
       // rebusca título e caso no Jira; não mexe nas evidências
@@ -98,6 +100,7 @@ public sealed class RevisaoForm : Form
       };
       botoesEsquerda.Controls.Add(btnAtualizar);
     }
+    botoesEsquerda.Controls.Add(btnNovoCenario);
     rodape.Controls.Add(botoesEsquerda);
     rodape.Controls.Add(botoesDireita);
 
@@ -334,5 +337,13 @@ public sealed class RevisaoForm : Form
   {
     if (!SalvarTudo()) return;
     GeradorDocumento.Gerar(this, _sessao, _repo, _config);
+  }
+
+  /// <summary>Nova evidência da mesma tarefa: salva esta revisão, abre o diálogo com os dados da tarefa e começa a capturar.</summary>
+  private void NovoCenario()
+  {
+    if (!SalvarTudo()) return;
+    var ctl = FluxoNovaEvidencia.Executar(this, _config, _repo, _shell, CenariosDaTarefa.NovoCenarioDe(_sessao));
+    if (ctl != null) Close();
   }
 }
