@@ -1,9 +1,24 @@
+using System.ComponentModel;
+
 namespace AppsCm.Visual;
 
 /// <summary>Painel com uma linha fina em cima ou embaixo (cabeçalho e rodapé das telas).</summary>
 public sealed class FaixaComBorda : Panel
 {
-  public bool BordaEmCima { get; init; }
+  private bool _bordaEmCima;
+
+  /// <summary>true: a linha fica em cima (rodapé); false: embaixo (cabeçalho).</summary>
+  [DefaultValue(false)]
+  public bool BordaEmCima
+  {
+    get => _bordaEmCima;
+    set
+    {
+      if (_bordaEmCima == value) return;
+      _bordaEmCima = value;
+      Invalidate();
+    }
+  }
 
   public FaixaComBorda()
   {
@@ -11,6 +26,10 @@ public sealed class FaixaComBorda : Panel
     DoubleBuffered = true;
     ResizeRedraw = true;
   }
+
+  public override Color BackColor { get => base.BackColor; set => base.BackColor = value; }
+  private bool ShouldSerializeBackColor() => BackColor != Tema.Superficie;
+  public override void ResetBackColor() => BackColor = Tema.Superficie;
 
   protected override void OnPaint(PaintEventArgs e)
   {

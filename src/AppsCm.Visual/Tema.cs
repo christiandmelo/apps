@@ -36,9 +36,10 @@ public static class Tema
 
   // ---------- botões ----------
 
-  public static Button BotaoPrimario(string texto) => ComoPrimario(new Button { Text = texto });
-  public static Button BotaoSecundario(string texto) => ComoSecundario(new Button { Text = texto });
-  public static Button BotaoPerigo(string texto) => ComoPerigo(new Button { Text = texto });
+  // as fábricas instanciam os controles do tema (os mesmos que aparecem na Toolbox do Visual Studio)
+  public static Button BotaoPrimario(string texto) => new BotaoPrimario { Text = texto };
+  public static Button BotaoSecundario(string texto) => new BotaoSecundario { Text = texto };
+  public static Button BotaoPerigo(string texto) => new BotaoPerigo { Text = texto };
 
   /// <summary>Estiliza um botão existente (por exemplo, criado pelo Designer) como ação principal.</summary>
   /// <param name="tamanhoFixo">Para telas do Designer com posições absolutas: mantém o tamanho definido no Designer.</param>
@@ -48,7 +49,7 @@ public static class Tema
 
   public static Button ComoPerigo(Button b, bool tamanhoFixo = false) => Estilizar(b, Superficie, Perigo, Borda, PerigoSuave, tamanhoFixo);
 
-  private static Button Estilizar(Button b, Color fundo, Color texto, Color borda, Color hover, bool tamanhoFixo = false)
+  internal static Button Estilizar(Button b, Color fundo, Color texto, Color borda, Color hover, bool tamanhoFixo = false)
   {
     var tamanho = b.Size;
     b.FlatStyle = FlatStyle.Flat;
@@ -122,9 +123,9 @@ public static class Tema
   }
 
   /// <summary>Rótulo de campo de formulário, em cor secundária.</summary>
-  public static Label Rotulo(string texto) => EstilizarRotulo(new Label { Text = texto }, TextoSecundario);
+  public static Label Rotulo(string texto) => new Rotulo { Text = texto };
 
-  public static Label RotuloSecundario(string texto) => EstilizarRotulo(new Label { Text = texto }, TextoSecundario);
+  public static Label RotuloSecundario(string texto) => new RotuloSecundario { Text = texto };
 
   /// <summary>Estiliza um rótulo existente como rótulo de formulário.</summary>
   public static Label EstilizarRotulo(Label l, Color? cor = null)
@@ -145,8 +146,9 @@ public static class Tema
     abas.Padding = new Point(18, 6);
     abas.SizeMode = TabSizeMode.Normal;
     abas.ItemSize = new Size(abas.ItemSize.Width, 32);
+    // em tempo de projeto (Designer) a cor da página não é aplicada: o Designer gravaria a cor no .Designer.cs de cada tela
     foreach (TabPage p in abas.TabPages) p.BackColor = Fundo;
-    abas.ControlAdded += (_, e) => { if (e.Control is TabPage p) p.BackColor = Fundo; };
+    abas.ControlAdded += (_, e) => { if (e.Control is TabPage p && abas.Site?.DesignMode != true) p.BackColor = Fundo; };
     abas.DrawItem += (_, e) => DesenharAba(abas, e.Graphics, e.Index, e.Bounds);
 
     // o Windows ainda pinta a faixa do cabeçalho, as divisórias entre abas e a borda 3D do conteúdo;
