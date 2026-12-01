@@ -7,127 +7,64 @@ using TestEvidence.Services.Nativo;
 
 namespace TestEvidence.UI;
 
-public sealed class ConfigForm : Form
+public sealed partial class ConfigForm : FormTema
 {
   private readonly ConfiguracaoApp _config;
-  private readonly TextBox _atalhoEvidenciar = new() { Dock = DockStyle.Fill };
-  private readonly TextBox _atalhoRepetir = new() { Dock = DockStyle.Fill };
-  private readonly CheckBox _chkLegenda = new() { Text = "Pedir legenda após cada captura", AutoSize = true };
-  private readonly CheckBox _chkMinimizar = new() { Text = "Minimizar o apps-cm ao iniciar uma evidência", AutoSize = true };
-  private readonly TextBox _pasta = new() { Dock = DockStyle.Fill };
-  private readonly CheckBox _chkPassos = new() { Text = "Usar passos do caso de teste como etapas", AutoSize = true };
-  private readonly Label _lblJira = new() { Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-  private readonly Label _lblTesteJira = new() { Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
-  private readonly Button _btnTestarJira = Tema.ComoSecundario(new Button { Text = "Testar conexão", Size = new Size(120, 34) }, tamanhoFixo: true);
   private CancellationTokenSource? _ctsJira;
-  private readonly ComboBox _cboTipoDefeito = new() { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill };
-  private readonly TextBox _labelsDefeito = new() { Dock = DockStyle.Fill };
-  private readonly CheckBox _chkDocxDefeito = new() { Text = "Anexar o documento Word ao defeito", AutoSize = true };
-  private readonly Label _lblCamposSalvos = new() { Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
-  private readonly Button _btnEsquecer = Tema.ComoSecundario(new Button { Text = "Esquecer campos salvos", Size = new Size(120, 34) }, tamanhoFixo: true);
-  private readonly Button _btnBuscarTipos = Tema.ComoSecundario(new Button { Text = "Buscar tipos", Size = new Size(120, 34) }, tamanhoFixo: true);
   private Dictionary<string, string> _camposSalvos = new();
-  private readonly TextBox _etapas = new() { Multiline = true, Dock = DockStyle.Fill, AcceptsReturn = true };
 
   public ConfigForm(ConfiguracaoApp config)
   {
+    InitializeComponent();
     _config = config;
-    Text = "Configurações";
     Icon = IconeApp.Obter();
-    FormBorderStyle = FormBorderStyle.FixedDialog;
-    StartPosition = FormStartPosition.CenterParent;
-    MaximizeBox = MinimizeBox = false;
-    ShowInTaskbar = false;
-    ClientSize = new Size(800, 680);
+    // AcceptButton fica vazio de propósito: o campo de etapas é multilinha (Enter insere linha)
 
-    _atalhoEvidenciar.Text = config.AtalhoEvidenciar;
-    _atalhoRepetir.Text = config.AtalhoRepetirRegiao;
-    _chkLegenda.Checked = config.PedirLegendaAposCaptura;
-    _chkMinimizar.Checked = config.MinimizarShellAoIniciar;
-    _pasta.Text = config.PastaSaidaDocumentos;
-    _etapas.Text = string.Join(Environment.NewLine, config.EtapasPadrao);
-    _chkPassos.Checked = config.Jira.UsarPassosComoEtapas;
-    _cboTipoDefeito.Text = config.Jira.TipoSubtarefaDefeito;
-    _labelsDefeito.Text = string.Join(", ", config.Jira.LabelsDefeito);
-    _chkDocxDefeito.Checked = config.Jira.AnexarDocumentoWord;
+    txtAtalhoEvidenciar.Text = config.AtalhoEvidenciar;
+    txtAtalhoRepetir.Text = config.AtalhoRepetirRegiao;
+    chkLegenda.Checked = config.PedirLegendaAposCaptura;
+    chkMinimizar.Checked = config.MinimizarShellAoIniciar;
+    txtPasta.Text = config.PastaSaidaDocumentos;
+    txtEtapas.Text = string.Join(Environment.NewLine, config.EtapasPadrao);
+    chkPassos.Checked = config.Jira.UsarPassosComoEtapas;
+    cboTipoDefeito.Text = config.Jira.TipoSubtarefaDefeito;
+    txtLabelsDefeito.Text = string.Join(", ", config.Jira.LabelsDefeito);
+    chkDocxDefeito.Checked = config.Jira.AnexarDocumentoWord;
     _camposSalvos = new Dictionary<string, string>(config.Jira.CamposSalvosDefeito);
     AtualizarCamposSalvos(alterado: false);
     var conexao = ConexaoJira.Carregar();
-    _lblJira.Text = conexao.Configurada
+    lblJira.Text = conexao.Configurada
       ? $"Conectado a {conexao.Url.Trim()}"
       : "Jira não configurado. Configure em apps-cm → Configurações.";
-    _btnTestarJira.Enabled = conexao.Configurada;
-    _btnTestarJira.Dock = DockStyle.Fill;
-    _btnTestarJira.Margin = new Padding(0, 0, 8, 0);
-    _btnTestarJira.Click += async (_, _) => await TestarJiraAsync();
-    _btnBuscarTipos.Dock = DockStyle.Fill;
-    _btnBuscarTipos.Margin = new Padding(0, 0, 8, 0);
-    _btnBuscarTipos.Enabled = conexao.Configurada;
-    _btnBuscarTipos.Click += async (_, _) => await BuscarTiposAsync();
-    _btnEsquecer.Dock = DockStyle.Fill;
-    _btnEsquecer.Margin = new Padding(0, 0, 8, 0);
-    _btnEsquecer.Click += (_, _) => EsquecerCampos();
+    btnTestarJira.Enabled = conexao.Configurada;
+    btnBuscarTipos.Enabled = conexao.Configurada;
+  }
 
-    var testar = Tema.BotaoSecundario("Testar");
-    testar.Dock = DockStyle.Fill;
-    testar.Click += (_, _) => TestarAtalhos();
-    var procurar = Tema.BotaoSecundario("...");
-    procurar.Dock = DockStyle.Fill;
-    procurar.Click += (_, _) =>
-    {
-      using var dlg = new FolderBrowserDialog { SelectedPath = _config.PastaSaidaEfetiva };
-      if (dlg.ShowDialog(this) == DialogResult.OK) _pasta.Text = dlg.SelectedPath;
-    };
+  private async void btnTestarJira_Click(object? sender, EventArgs e) => await TestarJiraAsync();
 
-    var grade = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 3, AutoSize = true, Padding = Padding.Empty };
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
+  private async void btnBuscarTipos_Click(object? sender, EventArgs e) => await BuscarTiposAsync();
 
-    void Linha(string rotulo, Control campo, Control? extra, int altura = 28)
-    {
-      grade.RowStyles.Add(new RowStyle(SizeType.Absolute, altura + 8));
-      var lbl = Tema.Rotulo(rotulo);
-      lbl.AutoSize = false;
-      lbl.Dock = DockStyle.Fill;
-      lbl.TextAlign = ContentAlignment.MiddleLeft;
-      Tema.EstilizarCampo(campo);
-      grade.Controls.Add(lbl);
-      grade.Controls.Add(campo);
-      if ((campo is CheckBox || campo == _lblJira) && extra is null) grade.SetColumnSpan(campo, 2);   // texto longo da caixa usa também a 3ª coluna
-      else grade.Controls.Add(extra ?? new Label());
-    }
+  private void btnEsquecer_Click(object? sender, EventArgs e) => EsquecerCampos();
 
-    Linha("Atalho evidenciar", _atalhoEvidenciar, testar);
-    Linha("Atalho repetir região", _atalhoRepetir, null);
-    Linha("Pasta dos documentos", _pasta, procurar);
-    Linha("Etapas padrão (uma por linha)", _etapas, null, 80);
-    Linha("", _chkLegenda, null);
-    Linha("", _chkMinimizar, null);
-    Linha("Jira", _lblJira, null);
-    Linha("", _lblTesteJira, _btnTestarJira);
-    Linha("", _chkPassos, null);
-    Linha("Tipo do defeito", _cboTipoDefeito, _btnBuscarTipos);
-    Linha("Labels do defeito", _labelsDefeito, null);
-    Linha("", _chkDocxDefeito, null);
-    Linha("Campos salvos", _lblCamposSalvos, _btnEsquecer);
+  private void btnTestarAtalhos_Click(object? sender, EventArgs e) => TestarAtalhos();
 
-    var salvar = Tema.BotaoPrimario("Salvar");
-    var cancelar = Tema.BotaoSecundario("Cancelar");
-    cancelar.DialogResult = DialogResult.Cancel;
-    salvar.Click += (_, _) => Salvar();
+  private void btnProcurarPasta_Click(object? sender, EventArgs e)
+  {
+    using var dlg = new FolderBrowserDialog { SelectedPath = _config.PastaSaidaEfetiva };
+    if (dlg.ShowDialog(this) == DialogResult.OK) txtPasta.Text = dlg.SelectedPath;
+  }
 
-    FormClosed += (_, _) => { _ctsJira?.Cancel(); _ctsJira?.Dispose(); };
+  private void btnSalvar_Click(object? sender, EventArgs e) => Salvar();
 
-    var corpo = new Panel();
-    corpo.Controls.Add(grade);
-    Tema.Dialogo(this, corpo, salvar, cancelar);
-    AcceptButton = null;   // campo de etapas é multilinha
+  private void ConfigForm_FormClosed(object? sender, FormClosedEventArgs e)
+  {
+    _ctsJira?.Cancel();
+    _ctsJira?.Dispose();
   }
 
   private bool Validar()
   {
-    foreach (var (texto, nome) in new[] { (_atalhoEvidenciar.Text, "evidenciar"), (_atalhoRepetir.Text, "repetir região") })
+    foreach (var (texto, nome) in new[] { (txtAtalhoEvidenciar.Text, "evidenciar"), (txtAtalhoRepetir.Text, "repetir região") })
     {
       if (!AtalhoGlobal.TentarConverter(texto, out _, out var erro))
       {
@@ -135,7 +72,7 @@ public sealed class ConfigForm : Form
         return false;
       }
     }
-    if (string.Equals(_atalhoEvidenciar.Text.Trim(), _atalhoRepetir.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+    if (string.Equals(txtAtalhoEvidenciar.Text.Trim(), txtAtalhoRepetir.Text.Trim(), StringComparison.OrdinalIgnoreCase))
     {
       MessageBox.Show(this, "Os dois atalhos não podem ser iguais.", "Configurações", MessageBoxButtons.OK, MessageBoxIcon.Warning);
       return false;
@@ -148,21 +85,21 @@ public sealed class ConfigForm : Form
     if (!Validar()) return;
     using var atalhos = new AtalhoGlobal();
     atalhos.Vincular(Handle);
-    var ok1 = atalhos.Registrar(100, _atalhoEvidenciar.Text);
-    var ok2 = atalhos.Registrar(101, _atalhoRepetir.Text);
+    var ok1 = atalhos.Registrar(100, txtAtalhoEvidenciar.Text);
+    var ok2 = atalhos.Registrar(101, txtAtalhoRepetir.Text);
     atalhos.DesregistrarTodos();
 
     var msg = ok1 && ok2
       ? "Os dois atalhos estão livres."
-      : "Em uso por outro app: " + string.Join(", ", new[] { ok1 ? null : _atalhoEvidenciar.Text, ok2 ? null : _atalhoRepetir.Text }.OfType<string>());
+      : "Em uso por outro app: " + string.Join(", ", new[] { ok1 ? null : txtAtalhoEvidenciar.Text, ok2 ? null : txtAtalhoRepetir.Text }.OfType<string>());
     MessageBox.Show(this, msg, "Testar atalhos", MessageBoxButtons.OK, ok1 && ok2 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
   }
 
   private async Task TestarJiraAsync()
   {
-    _btnTestarJira.Enabled = false;
-    _lblTesteJira.Text = "Testando…";
-    _lblTesteJira.ForeColor = Tema.TextoSecundario;
+    btnTestarJira.Enabled = false;
+    lblTesteJira.Text = "Testando…";
+    lblTesteJira.ForeColor = Tema.TextoSecundario;
     _ctsJira?.Dispose();
     _ctsJira = new CancellationTokenSource();
     var ct = _ctsJira.Token;
@@ -171,8 +108,8 @@ public sealed class ConfigForm : Form
       var usuario = await JiraClient.De(ConexaoJira.Carregar()).MyselfAsync(ct);
       if (IsDisposed) return;
       var nome = string.IsNullOrWhiteSpace(usuario.NomeExibicao) ? usuario.Nome : usuario.NomeExibicao;
-      _lblTesteJira.Text = $"Conectado como {nome}";
-      _lblTesteJira.ForeColor = Tema.Sucesso;
+      lblTesteJira.Text = $"Conectado como {nome}";
+      lblTesteJira.ForeColor = Tema.Sucesso;
     }
     catch (OperationCanceledException) when (IsDisposed || ct.IsCancellationRequested)
     {
@@ -181,18 +118,18 @@ public sealed class ConfigForm : Form
     catch (JiraException ex)
     {
       if (IsDisposed) return;
-      _lblTesteJira.Text = ex.Mensagem;
-      _lblTesteJira.ForeColor = Tema.Perigo;
+      lblTesteJira.Text = ex.Mensagem;
+      lblTesteJira.ForeColor = Tema.Perigo;
     }
     catch (Exception)
     {
       if (IsDisposed) return;
-      _lblTesteJira.Text = "Não foi possível consultar o Jira.";
-      _lblTesteJira.ForeColor = Tema.Perigo;
+      lblTesteJira.Text = "Não foi possível consultar o Jira.";
+      lblTesteJira.ForeColor = Tema.Perigo;
     }
     finally
     {
-      if (!IsDisposed) _btnTestarJira.Enabled = ConexaoJira.Carregar().Configurada;
+      if (!IsDisposed) btnTestarJira.Enabled = ConexaoJira.Carregar().Configurada;
     }
   }
 
@@ -200,10 +137,10 @@ public sealed class ConfigForm : Form
   private void AtualizarCamposSalvos(bool alterado)
   {
     var projetos = _camposSalvos.Keys.Select(k => k.Replace("|", " · ")).OrderBy(k => k, StringComparer.CurrentCultureIgnoreCase).ToList();
-    _lblCamposSalvos.Text = projetos.Count == 0
+    lblCamposSalvos.Text = projetos.Count == 0
       ? (alterado ? "Nenhum (será gravado ao salvar)" : "Nenhum projeto com campos salvos")
       : string.Join(", ", projetos);
-    _btnEsquecer.Enabled = projetos.Count > 0;
+    btnEsquecer.Enabled = projetos.Count > 0;
   }
 
   private void EsquecerCampos()
@@ -222,7 +159,7 @@ public sealed class ConfigForm : Form
     using var prompt = new PromptForm("Tipos de subtarefa", "Chave do projeto no Jira (ex.: ABC):", inicial);
     if (prompt.ShowDialog(this) != DialogResult.OK || prompt.Valor.Length == 0) return;
 
-    _btnBuscarTipos.Enabled = false;
+    btnBuscarTipos.Enabled = false;
     _ctsJira?.Dispose();
     _ctsJira = new CancellationTokenSource();
     var ct = _ctsJira.Token;
@@ -230,14 +167,14 @@ public sealed class ConfigForm : Form
     {
       var tipos = await JiraClient.De(ConexaoJira.Carregar()).TiposSubtarefaAsync(prompt.Valor, ct);
       if (IsDisposed) return;
-      var atual = _cboTipoDefeito.Text;
-      _cboTipoDefeito.Items.Clear();
-      _cboTipoDefeito.Items.AddRange(tipos.Cast<object>().ToArray());
-      _cboTipoDefeito.Text = atual;
+      var atual = cboTipoDefeito.Text;
+      cboTipoDefeito.Items.Clear();
+      cboTipoDefeito.Items.AddRange(tipos.Cast<object>().ToArray());
+      cboTipoDefeito.Text = atual;
       if (tipos.Count == 0)
         MessageBox.Show(this, "O projeto não tem tipos de subtarefa.", "Configurações", MessageBoxButtons.OK, MessageBoxIcon.Information);
       else
-        _cboTipoDefeito.DroppedDown = true;
+        cboTipoDefeito.DroppedDown = true;
     }
     catch (OperationCanceledException) when (IsDisposed || ct.IsCancellationRequested)
     {
@@ -249,24 +186,24 @@ public sealed class ConfigForm : Form
     }
     finally
     {
-      if (!IsDisposed) _btnBuscarTipos.Enabled = ConexaoJira.Carregar().Configurada;
+      if (!IsDisposed) btnBuscarTipos.Enabled = ConexaoJira.Carregar().Configurada;
     }
   }
 
   private void Salvar()
   {
     if (!Validar()) return;
-    _config.AtalhoEvidenciar = _atalhoEvidenciar.Text.Trim();
-    _config.AtalhoRepetirRegiao = _atalhoRepetir.Text.Trim();
-    _config.PedirLegendaAposCaptura = _chkLegenda.Checked;
-    _config.MinimizarShellAoIniciar = _chkMinimizar.Checked;
-    _config.PastaSaidaDocumentos = _pasta.Text.Trim();
-    _config.Jira.UsarPassosComoEtapas = _chkPassos.Checked;
-    if (_cboTipoDefeito.Text.Trim().Length > 0) _config.Jira.TipoSubtarefaDefeito = _cboTipoDefeito.Text.Trim();
-    _config.Jira.LabelsDefeito = _labelsDefeito.Text.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToList();
-    _config.Jira.AnexarDocumentoWord = _chkDocxDefeito.Checked;
+    _config.AtalhoEvidenciar = txtAtalhoEvidenciar.Text.Trim();
+    _config.AtalhoRepetirRegiao = txtAtalhoRepetir.Text.Trim();
+    _config.PedirLegendaAposCaptura = chkLegenda.Checked;
+    _config.MinimizarShellAoIniciar = chkMinimizar.Checked;
+    _config.PastaSaidaDocumentos = txtPasta.Text.Trim();
+    _config.Jira.UsarPassosComoEtapas = chkPassos.Checked;
+    if (cboTipoDefeito.Text.Trim().Length > 0) _config.Jira.TipoSubtarefaDefeito = cboTipoDefeito.Text.Trim();
+    _config.Jira.LabelsDefeito = txtLabelsDefeito.Text.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToList();
+    _config.Jira.AnexarDocumentoWord = chkDocxDefeito.Checked;
     _config.Jira.CamposSalvosDefeito = new Dictionary<string, string>(_camposSalvos);
-    var etapas = _etapas.Lines.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToList();
+    var etapas = txtEtapas.Lines.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToList();
     if (etapas.Count > 0) _config.EtapasPadrao = etapas;
     _config.Salvar();
     DialogResult = DialogResult.OK;

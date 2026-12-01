@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace AppsCm.Visual;
 
 /// <summary>Aviso em destaque: fundo amarelo-claro com uma barra de cor à esquerda.</summary>
@@ -6,10 +8,16 @@ public sealed class Aviso : Panel
   public Aviso()
   {
     BackColor = Tema.AlertaFundo;
-    Padding = new Padding(16, 8, 10, 8);
+    Padding = DefaultPadding;
     DoubleBuffered = true;
     ResizeRedraw = true;
   }
+
+  protected override Padding DefaultPadding => new(16, 8, 10, 8);
+
+  public override Color BackColor { get => base.BackColor; set => base.BackColor = value; }
+  private bool ShouldSerializeBackColor() => BackColor != Tema.AlertaFundo;
+  public override void ResetBackColor() => BackColor = Tema.AlertaFundo;
 
   protected override void OnPaint(PaintEventArgs e)
   {
