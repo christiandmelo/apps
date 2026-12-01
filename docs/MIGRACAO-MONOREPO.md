@@ -26,11 +26,7 @@ Transforma `TestCoverageUI`, `git-submodule-sync` e `TestEvidence` em pastas nor
 - Seguir os passos na ordem, um de cada vez, e parar se algum comando der erro.
 - Nunca fazer `git push`; o push é feito pelo dono do repositório.
 - Mensagens de commit sem rodapé de atribuição (`Co-Authored-By`, "Generated with...").
-- O feed NuGet interno da TOTVS responde 401 (erro `NU1301`) no restore. Restaurar ignorando o feed e compilar sem restore:
-  ```powershell
-  dotnet restore <arquivo.sln> --ignore-failed-sources
-  dotnet build <arquivo.sln> --no-restore
-  ```
+- Restore e build normais (`dotnet build <arquivo.sln>`). O `nuget.config` da raiz usa só o nuget.org e ignora o feed interno da TOTVS, que responde 401 (`NU1301`).
 
 ## Passo a passo
 
@@ -80,8 +76,7 @@ Sem `--squash`, de propósito: o histórico completo de cada app entra no apps-c
 ### 6. Validar
 ```powershell
 foreach ($s in 'AppsCm.sln','TestEvidence\TestEvidence.sln','TestCoverageUI\TestCoverageUI.sln','git-submodule-sync\GitSubmoduleSync.sln') {
-  dotnet restore $s --ignore-failed-sources
-  dotnet build $s -c Release --no-restore
+  dotnet build $s -c Release
 }
 git log --oneline -- TestEvidence | Select-Object -First 5
 ```

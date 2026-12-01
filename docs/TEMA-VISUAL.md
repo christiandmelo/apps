@@ -14,11 +14,7 @@ O protótipo já está commitado no TestEvidence ("Protótipo do tema visual na 
 - **Uma tela por vez**, de preferência uma conversa por tela. Pedido modelo: "siga o passo 3 do docs/TEMA-VISUAL.md só para a `NovaSessaoForm`; use a `TestEvidence/TestEvidence.UI/MainForm.cs` como referência de estilo; não mude a lógica".
 - A referência de como fica uma tela pronta é o `MainForm` do TestEvidence: copiar a estrutura (cabeçalho `FaixaComBorda`, corpo com padding 20/16, conteúdo em `Cartao`, rodapé `FaixaComBorda` com os botões) em vez de inventar layout novo.
 - Antes de mexer numa tela, listar os eventos, atalhos, `AcceptButton`/`CancelButton` e a ordem de tab dela, e conferir depois que todos continuam iguais.
-- Compilar depois de cada tela. O feed NuGet interno da TOTVS responde 401 (erro `NU1301`) no restore, então:
-  ```powershell
-  dotnet restore <arquivo.sln> --ignore-failed-sources
-  dotnet build <arquivo.sln> --no-restore
-  ```
+- Compilar depois de cada tela com `dotnet build <arquivo.sln>`. O `nuget.config` da raiz já evita o feed interno da TOTVS, que responde 401.
 - Abrir o app e olhar a tela antes de commitar. Um commit por tela ("Tema visual: NovaSessaoForm"), para poder descartar só a que der errado.
 - Nunca fazer `git push`, e mensagens de commit sem rodapé de atribuição (`Co-Authored-By`, "Generated with...").
 - Ordem sugerida, da mais simples para a mais delicada: passos 1 e 2; telas com `.Designer.cs` (TestCoverageUI, git-submodule-sync); `ShellForm`; por último as telas do TestEvidence montadas em código (`CabecalhoSessaoPanel`, `NovaSessaoForm`, `RevisaoForm`), que são as que mais arriscam quebrar comportamento.
