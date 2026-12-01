@@ -4,6 +4,32 @@ Terceira fase do [plano de evolução](../PLANO-EVOLUCAO.md). Depende da [fase 2
 
 Regras do `CLAUDE.md` valem: camadas UI → Services → Models, pt-BR, 2 espaços, services sem `MessageBox`, falha de rede nunca derruba o app nem perde a sessão.
 
+## Situação
+
+Implementada e testada contra o `jiraproducao` em 01/12/2026, na tarefa `CESBHPLATSEGE-2571`, com o `RegistradorDefeito` chamado direto, sem a tela.
+
+**Campos do defeito no projeto CESBHPLATSEGE**
+- O `createmeta` novo (`/issue/createmeta/{projeto}/issuetypes/{id}`) funciona. "Defeito (Sub-tarefa)" é o tipo 10027.
+- Ele tem 4 campos personalizados obrigatórios. O Jira aplica sozinho o valor padrão de Originador ("Codificação") e de Tipo de Teste ("Manual").
+- Os campos que a QA precisa informar são **Identificador** (lista) e **Tipo do Defeito** (lista em dois níveis).
+- As respostas estão em `docs/exemplos-jira/real-createmeta-*.json`.
+
+**Teste real**
+1. A primeira tentativa, sem esses dois campos, voltou 400 com `customfield_10092` e `customfield_10030`. O app tratou como "faltam campos", sem criar nada.
+2. A segunda, com Identificador = Teste Sistêmico e Tipo do Defeito = Funcionalidade › Defeito de regra de negócio, criou a **CESBHPLATSEGE-2674**: subtarefa da 2571, tipo certo, label `TestEvidence`, 2 prints e o .docx anexados, prints inline na descrição.
+3. A 2674 é só de teste e deve ser cancelada no Jira.
+
+**Ainda falta conferir na tela, com a QA**
+- o `DefeitoForm`;
+- o `CamposObrigatoriosForm`;
+- a volta dos campos lembrados para o projeto;
+- o reenvio de anexos depois de derrubar a rede.
+
+**Diferenças em relação ao desenho abaixo**
+- O .docx é gerado depois de criar o defeito, logo antes de anexar, para não ser gerado de novo a cada tentativa.
+- Os campos só são lembrados depois que o defeito é criado com eles.
+- O botão "Registrar defeito" da tela principal fica no cabeçalho, porque no rodapé não cabia.
+
 ## Decisões
 
 - Tipo da subtarefa: **`Defeito (Sub-tarefa)`** (configurável).
@@ -135,7 +161,7 @@ Na `ConfigForm` do TestEvidence (grupo Jira): lista dos projetos com campos salv
 - Leitura do corpo de erro 400 (`errors`) → lista de campos faltantes.
 
 ## Aceite
-- [ ] Defeito criado como subtarefa da tarefa certa, tipo `Defeito (Sub-tarefa)`, com os prints marcados aparecendo inline na descrição.
+- [x] Defeito criado como subtarefa da tarefa certa, tipo `Defeito (Sub-tarefa)`, com os prints marcados aparecendo inline na descrição (CESBHPLATSEGE-2674, teste de 01/12/2026).
 - [ ] Projeto com campo obrigatório: o app pergunta só esse campo, cria na segunda tentativa e, no próximo defeito do mesmo projeto, cria direto.
 - [ ] Campo obrigatório de tipo não suportado: mensagem com o nome do campo, sem loop de tentativas.
 - [ ] Derrubar a rede depois do create: a sessão guarda a chave, e "Reenviar anexos pendentes" completa sem criar outro defeito.

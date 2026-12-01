@@ -20,6 +20,13 @@ public sealed class ConfigForm : Form
   private readonly Label _lblTesteJira = new() { Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
   private readonly Button _btnTestarJira = Tema.ComoSecundario(new Button { Text = "Testar conexão", Size = new Size(120, 34) }, tamanhoFixo: true);
   private CancellationTokenSource? _ctsJira;
+  private readonly ComboBox _cboTipoDefeito = new() { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Fill };
+  private readonly TextBox _labelsDefeito = new() { Dock = DockStyle.Fill };
+  private readonly CheckBox _chkDocxDefeito = new() { Text = "Anexar o documento Word ao defeito", AutoSize = true };
+  private readonly Label _lblCamposSalvos = new() { Dock = DockStyle.Fill, AutoSize = false, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
+  private readonly Button _btnEsquecer = Tema.ComoSecundario(new Button { Text = "Esquecer campos salvos", Size = new Size(120, 34) }, tamanhoFixo: true);
+  private readonly Button _btnBuscarTipos = Tema.ComoSecundario(new Button { Text = "Buscar tipos", Size = new Size(120, 34) }, tamanhoFixo: true);
+  private Dictionary<string, string> _camposSalvos = new();
   private readonly TextBox _etapas = new() { Multiline = true, Dock = DockStyle.Fill, AcceptsReturn = true };
 
   public ConfigForm(ConfiguracaoApp config)
@@ -31,7 +38,7 @@ public sealed class ConfigForm : Form
     StartPosition = FormStartPosition.CenterParent;
     MaximizeBox = MinimizeBox = false;
     ShowInTaskbar = false;
-    ClientSize = new Size(760, 520);
+    ClientSize = new Size(800, 680);
 
     _atalhoEvidenciar.Text = config.AtalhoEvidenciar;
     _atalhoRepetir.Text = config.AtalhoRepetirRegiao;
@@ -40,6 +47,11 @@ public sealed class ConfigForm : Form
     _pasta.Text = config.PastaSaidaDocumentos;
     _etapas.Text = string.Join(Environment.NewLine, config.EtapasPadrao);
     _chkPassos.Checked = config.Jira.UsarPassosComoEtapas;
+    _cboTipoDefeito.Text = config.Jira.TipoSubtarefaDefeito;
+    _labelsDefeito.Text = string.Join(", ", config.Jira.LabelsDefeito);
+    _chkDocxDefeito.Checked = config.Jira.AnexarDocumentoWord;
+    _camposSalvos = new Dictionary<string, string>(config.Jira.CamposSalvosDefeito);
+    AtualizarCamposSalvos(alterado: false);
     var conexao = ConexaoJira.Carregar();
     _lblJira.Text = conexao.Configurada
       ? $"Conectado a {conexao.Url.Trim()}"
@@ -48,6 +60,13 @@ public sealed class ConfigForm : Form
     _btnTestarJira.Dock = DockStyle.Fill;
     _btnTestarJira.Margin = new Padding(0, 0, 8, 0);
     _btnTestarJira.Click += async (_, _) => await TestarJiraAsync();
+    _btnBuscarTipos.Dock = DockStyle.Fill;
+    _btnBuscarTipos.Margin = new Padding(0, 0, 8, 0);
+    _btnBuscarTipos.Enabled = conexao.Configurada;
+    _btnBuscarTipos.Click += async (_, _) => await BuscarTiposAsync();
+    _btnEsquecer.Dock = DockStyle.Fill;
+    _btnEsquecer.Margin = new Padding(0, 0, 8, 0);
+    _btnEsquecer.Click += (_, _) => EsquecerCampos();
 
     var testar = Tema.BotaoSecundario("Testar");
     testar.Dock = DockStyle.Fill;
@@ -63,7 +82,7 @@ public sealed class ConfigForm : Form
     var grade = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 3, AutoSize = true, Padding = Padding.Empty };
     grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
     grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
 
     void Linha(string rotulo, Control campo, Control? extra, int altura = 28)
     {
@@ -88,6 +107,10 @@ public sealed class ConfigForm : Form
     Linha("Jira", _lblJira, null);
     Linha("", _lblTesteJira, _btnTestarJira);
     Linha("", _chkPassos, null);
+    Linha("Tipo do defeito", _cboTipoDefeito, _btnBuscarTipos);
+    Linha("Labels do defeito", _labelsDefeito, null);
+    Linha("", _chkDocxDefeito, null);
+    Linha("Campos salvos", _lblCamposSalvos, _btnEsquecer);
 
     var salvar = Tema.BotaoPrimario("Salvar");
     var cancelar = Tema.BotaoSecundario("Cancelar");
@@ -173,6 +196,63 @@ public sealed class ConfigForm : Form
     }
   }
 
+  /// <summary>Lista os projetos/tipos com campos salvos. As mudanças só valem ao clicar em Salvar.</summary>
+  private void AtualizarCamposSalvos(bool alterado)
+  {
+    var projetos = _camposSalvos.Keys.Select(k => k.Replace("|", " · ")).OrderBy(k => k, StringComparer.CurrentCultureIgnoreCase).ToList();
+    _lblCamposSalvos.Text = projetos.Count == 0
+      ? (alterado ? "Nenhum (será gravado ao salvar)" : "Nenhum projeto com campos salvos")
+      : string.Join(", ", projetos);
+    _btnEsquecer.Enabled = projetos.Count > 0;
+  }
+
+  private void EsquecerCampos()
+  {
+    if (_camposSalvos.Count == 0) return;
+    if (MessageBox.Show(this, "Esquecer os campos obrigatórios salvos de todos os projetos? Eles serão perguntados de novo no próximo defeito.",
+          "Configurações", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+    _camposSalvos.Clear();
+    AtualizarCamposSalvos(alterado: true);
+  }
+
+  /// <summary>Pergunta a chave de um projeto e lista os tipos de subtarefa dele no Jira.</summary>
+  private async Task BuscarTiposAsync()
+  {
+    var inicial = new SessaoRepository().Listar().Select(s => RegistradorDefeito.ProjetoDe(s.JiraChave)).FirstOrDefault(p => p.Length > 0) ?? "";
+    using var prompt = new PromptForm("Tipos de subtarefa", "Chave do projeto no Jira (ex.: ABC):", inicial);
+    if (prompt.ShowDialog(this) != DialogResult.OK || prompt.Valor.Length == 0) return;
+
+    _btnBuscarTipos.Enabled = false;
+    _ctsJira?.Dispose();
+    _ctsJira = new CancellationTokenSource();
+    var ct = _ctsJira.Token;
+    try
+    {
+      var tipos = await JiraClient.De(ConexaoJira.Carregar()).TiposSubtarefaAsync(prompt.Valor, ct);
+      if (IsDisposed) return;
+      var atual = _cboTipoDefeito.Text;
+      _cboTipoDefeito.Items.Clear();
+      _cboTipoDefeito.Items.AddRange(tipos.Cast<object>().ToArray());
+      _cboTipoDefeito.Text = atual;
+      if (tipos.Count == 0)
+        MessageBox.Show(this, "O projeto não tem tipos de subtarefa.", "Configurações", MessageBoxButtons.OK, MessageBoxIcon.Information);
+      else
+        _cboTipoDefeito.DroppedDown = true;
+    }
+    catch (OperationCanceledException) when (IsDisposed || ct.IsCancellationRequested)
+    {
+      return;
+    }
+    catch (JiraException ex)
+    {
+      if (!IsDisposed) MessageBox.Show(this, ex.Mensagem, "Configurações", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+    finally
+    {
+      if (!IsDisposed) _btnBuscarTipos.Enabled = ConexaoJira.Carregar().Configurada;
+    }
+  }
+
   private void Salvar()
   {
     if (!Validar()) return;
@@ -182,6 +262,10 @@ public sealed class ConfigForm : Form
     _config.MinimizarShellAoIniciar = _chkMinimizar.Checked;
     _config.PastaSaidaDocumentos = _pasta.Text.Trim();
     _config.Jira.UsarPassosComoEtapas = _chkPassos.Checked;
+    if (_cboTipoDefeito.Text.Trim().Length > 0) _config.Jira.TipoSubtarefaDefeito = _cboTipoDefeito.Text.Trim();
+    _config.Jira.LabelsDefeito = _labelsDefeito.Text.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToList();
+    _config.Jira.AnexarDocumentoWord = _chkDocxDefeito.Checked;
+    _config.Jira.CamposSalvosDefeito = new Dictionary<string, string>(_camposSalvos);
     var etapas = _etapas.Lines.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToList();
     if (etapas.Count > 0) _config.EtapasPadrao = etapas;
     _config.Salvar();

@@ -1,0 +1,1680 @@
+{
+  "maxResults": 200,
+  "startAt": 0,
+  "total": 28,
+  "isLast": true,
+  "values": [
+    {
+      "required": false,
+      "schema": {
+        "type": "user",
+        "system": "assignee"
+      },
+      "name": "Responsável",
+      "fieldId": "assignee",
+      "autoCompleteUrl": "https://jiraproducao.totvs.com.br/rest/api/latest/user/assignable/search?issueKey=null&username=",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": "attachment",
+        "system": "attachment"
+      },
+      "name": "Anexos",
+      "fieldId": "attachment",
+      "hasDefaultValue": false,
+      "operations": []
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": "component",
+        "system": "components"
+      },
+      "name": "Componente(s)",
+      "fieldId": "components",
+      "hasDefaultValue": false,
+      "operations": [
+        "add",
+        "set",
+        "remove"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81785",
+          "id": "81785",
+          "name": "apoio"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81786",
+          "id": "81786",
+          "name": "Apoio ao Cliente"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81787",
+          "id": "81787",
+          "name": "Apoio Atendimento"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81788",
+          "id": "81788",
+          "name": "Apontamento de Produção"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81789",
+          "id": "81789",
+          "name": "Apresentação"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81790",
+          "id": "81790",
+          "name": "Arquitetura"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81791",
+          "id": "81791",
+          "name": "Atestado"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81792",
+          "id": "81792",
+          "name": "Ação"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81793",
+          "id": "81793",
+          "name": "BSO"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81794",
+          "id": "81794",
+          "name": "Caos"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81795",
+          "id": "81795",
+          "name": "Caos Tech"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81796",
+          "id": "81796",
+          "name": "Capacitação"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81797",
+          "id": "81797",
+          "name": "Combinado"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81798",
+          "id": "81798",
+          "name": "Compensação"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/81799",
+          "id": "81799",
+          "name": "Daily"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82100",
+          "id": "82100",
+          "name": "dataprev"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82101",
+          "id": "82101",
+          "name": "Desenvolvimento"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82807",
+          "id": "82807",
+          "name": "Despriorizado",
+          "description": "Mudança de prioridade. Item pausado para atuar em outro."
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82102",
+          "id": "82102",
+          "name": "Entrega "
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82103",
+          "id": "82103",
+          "name": "Especificação"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82104",
+          "id": "82104",
+          "name": "Exportador"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82105",
+          "id": "82105",
+          "name": "Férias"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82106",
+          "id": "82106",
+          "name": "Garantia"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82107",
+          "id": "82107",
+          "name": "Gestão de Performance"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82108",
+          "id": "82108",
+          "name": "Instalador"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82109",
+          "id": "82109",
+          "name": "interno"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82110",
+          "id": "82110",
+          "name": "INVESTIMENTO"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82111",
+          "id": "82111",
+          "name": "LIDERANÇA"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82112",
+          "id": "82112",
+          "name": "Manual"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82113",
+          "id": "82113",
+          "name": "Manutenção"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82114",
+          "id": "82114",
+          "name": "Melhoria"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82115",
+          "id": "82115",
+          "name": "Ociosidade"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82117",
+          "id": "82117",
+          "name": "Reabastecimento"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82628",
+          "id": "82628",
+          "name": "Repasse BSO "
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82118",
+          "id": "82118",
+          "name": "Retrospectiva"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82119",
+          "id": "82119",
+          "name": "Reunião"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82120",
+          "id": "82120",
+          "name": "SOC"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82121",
+          "id": "82121",
+          "name": "spike"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82122",
+          "id": "82122",
+          "name": "Suricato"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82123",
+          "id": "82123",
+          "name": "Teste"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82124",
+          "id": "82124",
+          "name": "Transbordo"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/component/82125",
+          "id": "82125",
+          "name": "Workday"
+        }
+      ]
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 10026
+      },
+      "name": "Originador",
+      "fieldId": "customfield_10026",
+      "hasDefaultValue": true,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10620",
+          "value": "Especificação",
+          "id": "10620",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10621",
+          "value": "Codificação",
+          "id": "10621",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10622",
+          "value": "Teste de Unidade",
+          "id": "10622",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10623",
+          "value": "Documentação",
+          "id": "10623",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10624",
+          "value": "Tradução",
+          "id": "10624",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10625",
+          "value": "Teste Integrado",
+          "id": "10625",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/101134",
+          "value": "10621",
+          "id": "101134",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/104199",
+          "value": ".. SELECIONE ..",
+          "id": "104199",
+          "disabled": true
+        }
+      ],
+      "defaultValue": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10621",
+        "value": "Codificação",
+        "id": "10621",
+        "disabled": false
+      }
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 10030
+      },
+      "name": "Identificador",
+      "fieldId": "customfield_10030",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10268",
+          "value": "Especificação",
+          "id": "10268",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10269",
+          "value": "Codificação",
+          "id": "10269",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10270",
+          "value": "Teste de Unidade",
+          "id": "10270",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10271",
+          "value": "Documentação",
+          "id": "10271",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10272",
+          "value": "Tradução",
+          "id": "10272",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/10273",
+          "value": "Teste Integrado",
+          "id": "10273",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11409",
+          "value": "Teste Sistêmico",
+          "id": "11409",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/101133",
+          "value": "10269",
+          "id": "101133",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/104198",
+          "value": ".. SELECIONE ..",
+          "id": "104198",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "datetime",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+        "customId": 10086
+      },
+      "name": "Data e Hora de Início",
+      "fieldId": "customfield_10086",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "datetime",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+        "customId": 10087
+      },
+      "name": "Data e Hora de Fim",
+      "fieldId": "customfield_10087",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "user",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:userpicker",
+        "customId": 10089
+      },
+      "name": "Usuário Originador",
+      "fieldId": "customfield_10089",
+      "autoCompleteUrl": "https://jiraproducao.totvs.com.br/rest/api/1.0/users/picker?fieldName=customfield_10089&query=",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "option-with-child",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:cascadingselect",
+        "customId": 10092
+      },
+      "name": "Tipo do Defeito",
+      "fieldId": "customfield_10092",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11316",
+          "value": "Codificação",
+          "id": "11316",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/303250",
+              "value": "Alteração incorreta no Dicionário de Dados",
+              "id": "303250",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/303249",
+              "value": "Código sem uso no fonte (Clean Code)",
+              "id": "303249",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11317",
+              "value": "Erro de compilação",
+              "id": "11317",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/303248",
+              "value": "Issue vs Cobertura (Code Coverage)",
+              "id": "303248",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11318",
+              "value": "Objeto sem lock no TFS",
+              "id": "11318",
+              "disabled": true
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11319",
+              "value": "Qualidade de código fonte",
+              "id": "11319",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/79005",
+              "value": "Treinamento",
+              "id": "79005",
+              "disabled": true
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11311",
+          "value": "Funcionalidade",
+          "id": "11311",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11313",
+              "value": "Defeito de regra de negócio",
+              "id": "11313",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11314",
+              "value": "Defeito não corrigido",
+              "id": "11314",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11315",
+              "value": "Defeito pre-existente",
+              "id": "11315",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11312",
+              "value": "Efeito Colateral",
+              "id": "11312",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/303251",
+              "value": "Requisito Não Implementado",
+              "id": "303251",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11262",
+          "value": "Usabilidade",
+          "id": "11262",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/291052",
+              "value": "Acessibilidade",
+              "id": "291052",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11263",
+              "value": "Ajustes na escrita dos textos/mensagens/erro na tela",
+              "id": "11263",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/294147",
+              "value": "Design(UX)",
+              "id": "294147",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/303252",
+              "value": "Validações/Bloqueios sistema",
+              "id": "303252",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11264",
+          "value": "Documentação",
+          "id": "11264",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11265",
+              "value": "Alteração do contexto original",
+              "id": "11265",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11266",
+              "value": "Arquivos não liberados",
+              "id": "11266",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11267",
+              "value": "Artefatos de inovação \\ manutenção",
+              "id": "11267",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11268",
+              "value": "Ausência da evidência de Release notes",
+              "id": "11268",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11269",
+              "value": "Ausência da evidência de Teste Unitário",
+              "id": "11269",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11270",
+              "value": "Ausência da evidência de Help",
+              "id": "11270",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11271",
+              "value": "Ausência da evidência de manual de Integração",
+              "id": "11271",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11272",
+              "value": "Ausência de pdf no pacote",
+              "id": "11272",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11273",
+              "value": "Ausência de Visio",
+              "id": "11273",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11274",
+              "value": "Boletim Técnico",
+              "id": "11274",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11275",
+              "value": "Boletim Técnico fora do TFS",
+              "id": "11275",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11276",
+              "value": "Cabeçalho e rodapé do boletim técnico incorretos",
+              "id": "11276",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11277",
+              "value": "Campo em branco no boletim técnico",
+              "id": "11277",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11278",
+              "value": "Dead link",
+              "id": "11278",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11279",
+              "value": "Documento incorreto anexado",
+              "id": "11279",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11280",
+              "value": "Erros gramaticais e ortográficos",
+              "id": "11280",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11281",
+              "value": "Falta de informação processual",
+              "id": "11281",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11282",
+              "value": "Falta de informação técnica",
+              "id": "11282",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11283",
+              "value": "Fora do padrão",
+              "id": "11283",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11284",
+              "value": "Geração de versões futuras",
+              "id": "11284",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11285",
+              "value": "Help Online e assistente",
+              "id": "11285",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11286",
+              "value": "Informação confusa",
+              "id": "11286",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11287",
+              "value": "Informações divergentes do ATUSX",
+              "id": "11287",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11288",
+              "value": "Links incorretos",
+              "id": "11288",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11289",
+              "value": "Material de treinamento",
+              "id": "11289",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11290",
+              "value": "Nome do boletim técnico incorreto",
+              "id": "11290",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11291",
+              "value": "Nome do pdf incorreto",
+              "id": "11291",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11292",
+              "value": "Release Notes",
+              "id": "11292",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11293",
+              "value": "Revisão gramatica\\templates",
+              "id": "11293",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11294",
+              "value": "Template incorreto",
+              "id": "11294",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11295",
+              "value": "texto incompreensível",
+              "id": "11295",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11296",
+              "value": "Topic ID incorreto",
+              "id": "11296",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11297",
+          "value": "Performance/desempenho",
+          "id": "11297",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11298",
+              "value": "Excesso usuário/conexções",
+              "id": "11298",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11299",
+              "value": "Sobrecarga de Hardware/Recursos",
+              "id": "11299",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11300",
+              "value": "Stress (volume de dados)",
+              "id": "11300",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11301",
+              "value": "Tempo de resposta",
+              "id": "11301",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11302",
+          "value": "Segurança",
+          "id": "11302",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11303",
+              "value": "Autencidade ou Facilidade de Manutenção",
+              "id": "11303",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11304",
+              "value": "Confidencialidade",
+              "id": "11304",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11305",
+              "value": "Disponibilidade",
+              "id": "11305",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11306",
+              "value": "Integridade",
+              "id": "11306",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11307",
+              "value": "Permissão de acesso",
+              "id": "11307",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11308",
+          "value": "Ambiente",
+          "id": "11308",
+          "disabled": false,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11309",
+              "value": "Inconsistência na estrutura de dados",
+              "id": "11309",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11310",
+              "value": "Inconsistência de repositório de objetos",
+              "id": "11310",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11320",
+          "value": "Planejamento",
+          "id": "11320",
+          "disabled": true,
+          "children": [
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11321",
+              "value": "Replica",
+              "id": "11321",
+              "disabled": false
+            },
+            {
+              "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11322",
+              "value": "Label",
+              "id": "11322",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12108",
+          "value": "Defeitos de usabilidade - Erro na tela",
+          "id": "12108",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12113",
+          "value": "Defeitos de codificação - Erro de compilação",
+          "id": "12113",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12114",
+          "value": "Defeitos de codificação - Qualidade de código fonte",
+          "id": "12114",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12115",
+          "value": "Defeitos de funcionalidade - Defeito pre-existente",
+          "id": "12115",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12116",
+          "value": "Defeitos de funcionalidade - Defeito Colateral",
+          "id": "12116",
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 10094
+      },
+      "name": "Tipo de Teste",
+      "fieldId": "customfield_10094",
+      "hasDefaultValue": true,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11260",
+          "value": "Automatizado",
+          "id": "11260",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11261",
+          "value": "Manual",
+          "id": "11261",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/101132",
+          "value": "11261",
+          "id": "101132",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/104197",
+          "value": ".. SELECIONE ..",
+          "id": "104197",
+          "disabled": true
+        }
+      ],
+      "defaultValue": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11261",
+        "value": "Manual",
+        "id": "11261",
+        "disabled": false
+      }
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "string",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+        "customId": 10127
+      },
+      "name": "Chamados Relacionados",
+      "fieldId": "customfield_10127",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 10311
+      },
+      "name": "Perfil da Demanda",
+      "fieldId": "customfield_10311",
+      "hasDefaultValue": true,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/152429",
+          "value": "Back-End",
+          "id": "152429",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/11637",
+          "value": "Demandas Não Previstas",
+          "id": "11637",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/152431",
+          "value": "Devops",
+          "id": "152431",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/152430",
+          "value": "Front-End",
+          "id": "152430",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/276047",
+          "value": "Frontend e Backend",
+          "id": "276047",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/166573",
+          "value": "Mobile",
+          "id": "166573",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/276048",
+          "value": "QA",
+          "id": "276048",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/277316",
+          "value": "Serviços",
+          "id": "277316",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/257323",
+          "value": "UX/UI",
+          "id": "257323",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/261306",
+          "value": "--",
+          "id": "261306",
+          "disabled": false
+        }
+      ],
+      "defaultValue": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/261306",
+        "value": "--",
+        "id": "261306",
+        "disabled": false
+      }
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 10803
+      },
+      "name": "Status Pacote",
+      "fieldId": "customfield_10803",
+      "hasDefaultValue": true,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/76356",
+          "value": "Aguardando-Expedicao-Release",
+          "id": "76356",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/317570",
+          "value": "Aguardando-Publicação-da-Expedição-Contínua",
+          "id": "317570",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12206",
+          "value": "Definir",
+          "id": "12206",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12207",
+          "value": "Em-Compilacao",
+          "id": "12207",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/75609",
+          "value": "Em-Publicacao",
+          "id": "75609",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/76150",
+          "value": "Emergencial-Publicado",
+          "id": "76150",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12208",
+          "value": "Erro-de-Geracao",
+          "id": "12208",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12205",
+          "value": "Gerado",
+          "id": "12205",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12204",
+          "value": "Gerar",
+          "id": "12204",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/76148",
+          "value": "Nao-Expedido",
+          "id": "76148",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12203",
+          "value": "Nao-Gerado",
+          "id": "12203",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/76149",
+          "value": "Nao-Publicado",
+          "id": "76149",
+          "disabled": true
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/75610",
+          "value": "Publicado",
+          "id": "75610",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138829",
+          "value": "Cadastrar",
+          "id": "138829",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138830",
+          "value": "Cadastrado",
+          "id": "138830",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138831",
+          "value": "Pre-Validacao",
+          "id": "138831",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138832",
+          "value": "Pacote-Gerado",
+          "id": "138832",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138833",
+          "value": "Erro-de-Publicacao",
+          "id": "138833",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138834",
+          "value": "Invalidado",
+          "id": "138834",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/138835",
+          "value": "Cancelado",
+          "id": "138835",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/152394",
+          "value": "Republicar",
+          "id": "152394",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/159513",
+          "value": "Sem-Pacote",
+          "id": "159513",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/264010",
+          "value": "Em-Mineracao-de-Fontes",
+          "id": "264010",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/264011",
+          "value": "Aguardando-Resultado-de-Mineracao",
+          "id": "264011",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/264012",
+          "value": "Erro-ao-Minerar-Fontes",
+          "id": "264012",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/264014",
+          "value": "Aguardando-Resultado-de-Cobertura",
+          "id": "264014",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/264015",
+          "value": "Cobertura-de-Teste-Insuficiente",
+          "id": "264015",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/276137",
+          "value": "Testado",
+          "id": "276137",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/297176",
+          "value": "Expedicao-Manual",
+          "id": "297176",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/308688",
+          "value": "Erro-em-Teste-Automatizado",
+          "id": "308688",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/308689",
+          "value": "Aguardando-Teste-Automatizado",
+          "id": "308689",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/308690",
+          "value": "Justificar-Teste-Automatizado",
+          "id": "308690",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/313684",
+          "value": "Revalidar-Justificativa",
+          "id": "313684",
+          "disabled": false
+        }
+      ],
+      "defaultValue": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/12206",
+        "value": "Definir",
+        "id": "12206",
+        "disabled": false
+      }
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "datetime",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+        "customId": 11206
+      },
+      "name": "Zendesk - data da última atualização",
+      "fieldId": "customfield_11206",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 12700
+      },
+      "name": "Branch",
+      "fieldId": "customfield_12700",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/56653",
+          "value": "Teste Sistêmico",
+          "id": "56653",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/56654",
+          "value": "Manutenção",
+          "id": "56654",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "string",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+        "customId": 13301
+      },
+      "name": "Causa Ocorrência",
+      "fieldId": "customfield_13301",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 13700
+      },
+      "name": "Binário Protheus",
+      "fieldId": "customfield_13700",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/67590",
+          "value": "11",
+          "id": "67590",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/67591",
+          "value": "12",
+          "id": "67591",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 14500
+      },
+      "name": "Último Comentário - Zendesk",
+      "fieldId": "customfield_14500",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/74004",
+          "value": "CLIENTE",
+          "id": "74004",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/74005",
+          "value": "TOTVS",
+          "id": "74005",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/181780",
+          "value": "CONSULTOR",
+          "id": "181780",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiselect",
+        "customId": 24601
+      },
+      "name": "Dimensão de Negócio",
+      "fieldId": "customfield_24601",
+      "hasDefaultValue": false,
+      "operations": [
+        "add",
+        "set",
+        "remove"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/274338",
+          "value": "Gestão",
+          "id": "274338",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/274339",
+          "value": "Techfin",
+          "id": "274339",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/274340",
+          "value": "Business Performance",
+          "id": "274340",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "string",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:readonlyfield",
+        "customId": 25401
+      },
+      "name": "Origem da Solicitação",
+      "fieldId": "customfield_25401",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "option",
+        "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+        "customId": 29703
+      },
+      "name": "Status Dicionário",
+      "fieldId": "customfield_29703",
+      "hasDefaultValue": true,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320530",
+          "value": "Aprovado SQA",
+          "id": "320530",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320550",
+          "value": "Definir",
+          "id": "320550",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320533",
+          "value": "Dicionário Gerado",
+          "id": "320533",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320946",
+          "value": "Em Fila de Geração",
+          "id": "320946",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320531",
+          "value": "Erro de Geração",
+          "id": "320531",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320532",
+          "value": "Gerar Dicionário",
+          "id": "320532",
+          "disabled": false
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320945",
+          "value": "Gerar Todos os Países",
+          "id": "320945",
+          "disabled": true
+        }
+      ],
+      "defaultValue": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/customFieldOption/320550",
+        "value": "Definir",
+        "id": "320550",
+        "disabled": false
+      }
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "string",
+        "system": "description"
+      },
+      "name": "Descrição",
+      "fieldId": "description",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "issuetype",
+        "system": "issuetype"
+      },
+      "name": "Tipo de Item",
+      "fieldId": "issuetype",
+      "hasDefaultValue": false,
+      "operations": [],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10027",
+          "id": "10027",
+          "description": "Utilizada para registrar defeitos devido à omissão de informações, definições de dados ou comandos/instruções incorretas dentre outros fatores.",
+          "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20435&avatarType=issuetype",
+          "name": "Defeito (Sub-tarefa)",
+          "subtask": true,
+          "avatarId": 20435
+        }
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "array",
+        "items": "string",
+        "system": "labels"
+      },
+      "name": "Rótulos",
+      "fieldId": "labels",
+      "autoCompleteUrl": "https://jiraproducao.totvs.com.br/rest/api/1.0/labels/suggest?query=",
+      "hasDefaultValue": false,
+      "operations": [
+        "add",
+        "set",
+        "remove"
+      ]
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "issuelink",
+        "system": "parent"
+      },
+      "name": "Pai",
+      "fieldId": "parent",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    },
+    {
+      "required": false,
+      "schema": {
+        "type": "priority",
+        "system": "priority"
+      },
+      "name": "Prioridade",
+      "fieldId": "priority",
+      "hasDefaultValue": true,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/priority/10000",
+          "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/priorities/critical.svg",
+          "name": "Crítica",
+          "id": "10000"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/priority/10001",
+          "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/priorities/major.svg",
+          "name": "Alta",
+          "id": "10001"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/priority/10002",
+          "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/priorities/minor.svg",
+          "name": "Média",
+          "id": "10002"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/priority/10003",
+          "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/priorities/trivial.svg",
+          "name": "Baixa",
+          "id": "10003"
+        },
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/priority/10200",
+          "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/priorities/trivial.svg",
+          "name": "Planejada",
+          "id": "10200"
+        }
+      ],
+      "defaultValue": {
+        "self": "https://jiraproducao.totvs.com.br/rest/api/2/priority/10002",
+        "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/priorities/minor.svg",
+        "name": "Média",
+        "id": "10002"
+      }
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "project",
+        "system": "project"
+      },
+      "name": "Projeto",
+      "fieldId": "project",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ],
+      "allowedValues": [
+        {
+          "self": "https://jiraproducao.totvs.com.br/rest/api/2/project/55501",
+          "id": "55501",
+          "key": "CESBHPLATSEGE",
+          "name": "CES - Caos Evo",
+          "projectTypeKey": "software",
+          "avatarUrls": {
+            "48x48": "https://jiraproducao.totvs.com.br/secure/projectavatar?pid=55501&avatarId=81838",
+            "24x24": "https://jiraproducao.totvs.com.br/secure/projectavatar?size=small&pid=55501&avatarId=81838",
+            "16x16": "https://jiraproducao.totvs.com.br/secure/projectavatar?size=xsmall&pid=55501&avatarId=81838",
+            "32x32": "https://jiraproducao.totvs.com.br/secure/projectavatar?size=medium&pid=55501&avatarId=81838"
+          },
+          "projectCategory": {
+            "self": "https://jiraproducao.totvs.com.br/rest/api/2/projectCategory/10500",
+            "id": "10500",
+            "description": "Modelo Desenvolvimento - Ágil",
+            "name": "Desenvolvimento"
+          }
+        }
+      ]
+    },
+    {
+      "required": true,
+      "schema": {
+        "type": "string",
+        "system": "summary"
+      },
+      "name": "Resumo",
+      "fieldId": "summary",
+      "hasDefaultValue": false,
+      "operations": [
+        "set"
+      ]
+    }
+  ]
+}

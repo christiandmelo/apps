@@ -93,4 +93,28 @@ public sealed class DocumentoWordJiraTests : IDisposable
     Assert.DoesNotContain("Caso de teste", xml);
     Assert.DoesNotContain("jira.exemplo.test", rels);
   }
+
+  [Fact]
+  public void ComDefeitos_TemSecaoFinalComAChaveComoHyperlink()
+  {
+    var s = Sessao(true);
+    s.Defeitos.Add(new DefeitoRegistrado { Chave = "DEMO-900", Url = "https://jira.exemplo.test/browse/DEMO-900" });
+    s.Defeitos.Add(new DefeitoRegistrado { Chave = "DEMO-901", Url = "https://jira.exemplo.test/browse/DEMO-901" });
+
+    var xml = Gerar(s, out var rels);
+
+    var titulo = xml.LastIndexOf("Defeitos registrados", StringComparison.Ordinal);   // a primeira ocorrência é a do índice
+    Assert.True(titulo > xml.IndexOf("<w:drawing", StringComparison.Ordinal));   // depois das evidências
+    Assert.True(xml.IndexOf("DEMO-900", titulo, StringComparison.Ordinal) > titulo);
+    Assert.True(xml.IndexOf("DEMO-901", titulo, StringComparison.Ordinal) > titulo);
+    Assert.Contains("https://jira.exemplo.test/browse/DEMO-900", rels);
+    Assert.Contains("https://jira.exemplo.test/browse/DEMO-901", rels);
+  }
+
+  [Fact]
+  public void SemDefeitos_NaoTemASecao()
+  {
+    var xml = Gerar(Sessao(true), out _);
+    Assert.DoesNotContain("Defeitos registrados", xml);
+  }
 }

@@ -69,8 +69,10 @@ public sealed class DocumentoWordService
       .Where(et => sessao.Evidencias.Any(e => e.Etapa == et))
       .ToList();
     var temObservacoes = !string.IsNullOrWhiteSpace(sessao.Observacoes);
+    var temDefeitos = sessao.Defeitos.Any(d => d.Chave.Length > 0);
     var titulos = etapasComEvidencia.Select((et, i) => $"{i + 1}. {et}").ToList();
     if (temObservacoes) titulos.Add("Observações");
+    if (temDefeitos) titulos.Add("Defeitos registrados");
     if (titulos.Count > 0) AdicionarIndice(body, titulos);
     if (sessao.Passos.Count > 0) AdicionarTabelaPassos(body, sessao.Passos);
 
@@ -81,6 +83,24 @@ public sealed class DocumentoWordService
     {
       body.AppendChild(ParagrafoComMarcador("Observações", "Heading1", NomeMarcador(etapasComEvidencia.Count)));
       AdicionarLinhas(body, sessao.Observacoes);
+    }
+
+    if (temDefeitos)
+    {
+      body.AppendChild(ParagrafoComMarcador("Defeitos registrados", "Heading1", NomeMarcador(etapasComEvidencia.Count + (temObservacoes ? 1 : 0))));
+      AdicionarDefeitos(main, body, sessao.Defeitos);
+    }
+  }
+
+  /// <summary>Uma linha por defeito, com a chave como hyperlink para o Jira.</summary>
+  private static void AdicionarDefeitos(MainDocumentPart main, Body body, IEnumerable<DefeitoRegistrado> defeitos)
+  {
+    foreach (var d in defeitos.Where(d => d.Chave.Length > 0))
+    {
+      if (Uri.TryCreate(d.Url, UriKind.Absolute, out var destino) && (destino.Scheme == Uri.UriSchemeHttp || destino.Scheme == Uri.UriSchemeHttps))
+        body.AppendChild(ParagrafoComLink(main, d.Chave, destino));
+      else
+        body.AppendChild(Paragrafo(d.Chave, null));
     }
   }
 
@@ -324,6 +344,13 @@ public sealed class DocumentoWordService
         body.AppendChild(Paragrafo("Observações", "Heading2"));
         AdicionarLinhas(body, sessao.Observacoes);
       }
+    }
+
+    var defeitos = sessoes.SelectMany(s => s.Defeitos).Where(d => d.Chave.Length > 0).GroupBy(d => d.Chave).Select(g => g.First()).ToList();
+    if (defeitos.Count > 0)
+    {
+      body.AppendChild(Paragrafo("Defeitos registrados", "Heading1"));
+      AdicionarDefeitos(main, body, defeitos);
     }
   }
 

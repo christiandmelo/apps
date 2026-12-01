@@ -27,6 +27,7 @@ public sealed class RevisaoForm : Form
     BackColor = Tema.Superficie
   };
   private readonly List<Image> _miniaturas = new();
+  private Button _btnDefeito = null!;
   private bool _reconstruindo;
 
   public RevisaoForm(SessaoEvidencia sessao, SessaoRepository repo, ConfiguracaoApp config, Form? shell)
@@ -39,7 +40,7 @@ public sealed class RevisaoForm : Form
     Text = $"Revisão — {sessao.Tarefa}";
     Icon = IconeApp.Obter();
     StartPosition = FormStartPosition.CenterScreen;
-    ClientSize = new Size(1100, 800);
+    ClientSize = new Size(1200, 800);
     MinimumSize = new Size(900, 520);
     Tema.Aplicar(this);
 
@@ -79,7 +80,12 @@ public sealed class RevisaoForm : Form
     var btnGerar = Tema.BotaoPrimario("Gerar documento");
     btnGerar.Margin = Padding.Empty;
     btnVoltar.Click += (_, _) => VoltarAEvidenciar();
-    btnSalvar.Click += (_, _) => { SalvarTudo(); MessageBox.Show(this, "Sessão salva.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information); };
+    btnSalvar.Click += (_, _) =>
+    {
+      SalvarTudo();
+      MessageBox.Show(this, "Sessão salva.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+      PerguntarDefeitoSeReprovado();
+    };
     btnGerar.Click += (_, _) => GerarDocumento();
     var rodape = new FaixaComBorda { BordaEmCima = true, Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 14, 20, 0) };
     var botoesDireita = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, BackColor = Tema.Superficie };
@@ -101,6 +107,10 @@ public sealed class RevisaoForm : Form
       botoesEsquerda.Controls.Add(btnAtualizar);
     }
     botoesEsquerda.Controls.Add(btnNovoCenario);
+    _btnDefeito = Tema.BotaoSecundario("Registrar defeito");
+    _btnDefeito.Enabled = FluxoDefeito.Pode(sessao);
+    _btnDefeito.Click += (_, _) => RegistrarDefeito();
+    botoesEsquerda.Controls.Add(_btnDefeito);
     rodape.Controls.Add(botoesEsquerda);
     rodape.Controls.Add(botoesDireita);
 
@@ -337,6 +347,22 @@ public sealed class RevisaoForm : Form
   {
     if (!SalvarTudo()) return;
     GeradorDocumento.Gerar(this, _sessao, _repo, _config);
+  }
+
+  /// <summary>Salva a revisão e abre a criação do defeito no Jira.</summary>
+  private void RegistrarDefeito()
+  {
+    if (!SalvarTudo()) return;
+    FluxoDefeito.Abrir(this, _sessao, _repo, _config);   // o registrador grava o defeito na sessão logo após criá-lo
+  }
+
+  /// <summary>Ao salvar uma evidência reprovada e sem defeito, oferece registrar um (só se o Jira estiver pronto).</summary>
+  private void PerguntarDefeitoSeReprovado()
+  {
+    if (_sessao.Resultado != ResultadoTeste.Reprovado || _sessao.Defeitos.Count > 0 || !FluxoDefeito.Pode(_sessao)) return;
+    if (MessageBox.Show(this, "Registrar um defeito no Jira para esta evidência?", Text,
+          MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+      RegistrarDefeito();
   }
 
   /// <summary>Nova evidência da mesma tarefa: salva esta revisão, abre o diálogo com os dados da tarefa e começa a capturar.</summary>

@@ -28,4 +28,5 @@ public sealed class SessaoEvidencia
   public string CasoTesteChave { get; set; } = "";    // Zephyr, ex.: CESBHPLATSEGE-T45
   public List<PassoCasoTeste> Passos { get; set; } = new();
   public DateTime? JiraImportadoEm { get; set; }
+  public List<DefeitoRegistrado> Defeitos { get; set; } = new();
 }

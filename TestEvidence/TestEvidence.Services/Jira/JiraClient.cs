@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using AppsCm.Compartilhado;
 
@@ -18,11 +19,13 @@ namespace TestEvidence.Services.Jira;
 ///              → não foi preciso nem testado; fica para outra versão do plugin (formato da resposta presumido).
 /// Respostas reais em docs/exemplos-jira/real-*.json.
 /// </summary>
-public sealed class JiraClient
+public sealed class JiraClient : IJiraDefeito
 {
   private const string CamposCaso = "key,name,objective,precondition,status,testScript";
   private static readonly Regex ChaveIssue = new(@"^[A-Za-z][A-Za-z0-9_]*-\d+$", RegexOptions.Compiled);
   private static readonly Regex ChaveCaso = new(@"^[A-Za-z][A-Za-z0-9_]*-T\d+$", RegexOptions.Compiled);
+  private static readonly Regex ChaveProjeto = new(@"^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
+  private const int ItensPorPagina = 200;   // o padrão do Jira é 50; o createmeta de um projeto passa disso
 
   // Um HttpClient reaproveitado enquanto a "assinatura" da conexão não muda.
   private static readonly object Trava = new();
@@ -68,6 +71,10 @@ public sealed class JiraClient
       return new JiraClient(_http, urlBase, token, timeout);
     }
   }
+
+  /// <summary>Cliente sobre um HttpClient já pronto (testes com um HttpMessageHandler falso).</summary>
+  internal static JiraClient ParaTeste(HttpClient http, string urlBase, string token) =>
+    new(http, urlBase.Trim().TrimEnd('/'), token, TimeSpan.FromSeconds(30));
 
   public override string ToString() => $"JiraClient({UrlBase})";
 
@@ -171,6 +178,113 @@ public sealed class JiraClient
     return casos;
   }
 
+  // ---------- fase 3: defeito ----------
+
+  /// <summary>POST /rest/api/2/issue com {"fields": ...}. Um 400 vira JiraException (Validacao) com Erros por campo.</summary>
+  public async Task<IssueCriada> CriarIssueAsync(JsonObject fields, CancellationToken ct = default)
+  {
+    var corpo = new JsonObject { ["fields"] = fields.DeepClone() }.ToJsonString();
+    var json = await EnviarJsonAsync(
+      c => c.PostAsync(UrlBase + "/rest/api/2/issue", new StringContent(corpo, Encoding.UTF8, "application/json"), ct), ct);
+    var chave = json.Str("key");
+    if (chave.Length == 0)
+      throw new JiraException(TipoErroJira.RespostaInvalida, "O Jira não devolveu a chave da issue criada.");
+    return new IssueCriada(chave, json.Str("id"), json.Str("self"));
+  }
+
+  /// <summary>POST /rest/api/2/issue/{chave}/attachments (multipart, campo "file"). Sem X-Atlassian-Token o Jira responde 403.</summary>
+  public async Task AnexarAsync(string chave, string caminho, string nomeNoJira, CancellationToken ct = default)
+  {
+    chave = NormalizarChave(chave, ChaveIssue, "tarefa");
+    if (!File.Exists(caminho))
+      throw new FileNotFoundException("Arquivo do anexo não encontrado.", caminho);
+
+    await EnviarJsonAsync(async c =>
+    {
+      await using var arquivo = File.OpenRead(caminho);
+      using var conteudo = new StreamContent(arquivo);
+      conteudo.Headers.ContentType = new MediaTypeHeaderValue(TipoMime(nomeNoJira));
+      using var form = new MultipartFormDataContent();
+      form.Add(conteudo, "file", nomeNoJira);
+      using var req = new HttpRequestMessage(HttpMethod.Post, $"{UrlBase}/rest/api/2/issue/{chave}/attachments") { Content = form };
+      req.Headers.TryAddWithoutValidation("X-Atlassian-Token", "no-check");
+      return await c.SendAsync(req, ct);
+    }, ct);
+  }
+
+  /// <summary>Campos da tela de criação do tipo informado. Rota nova (8.4+/DC) e, se ela não existir, a antiga.</summary>
+  public async Task<IReadOnlyList<CampoMeta>> CreateMetaAsync(string projectKey, string issuetype, CancellationToken ct = default)
+  {
+    projectKey = NormalizarProjeto(projectKey);
+    try
+    {
+      var tipos = ParserCreateMeta.Tipos(await ValoresPaginadosAsync($"/rest/api/2/issue/createmeta/{projectKey}/issuetypes", ct));
+      var tipo = ParserCreateMeta.Achar(tipos, issuetype)
+        ?? throw new JiraException(TipoErroJira.Validacao, $"O tipo \"{issuetype}\" não existe no projeto {projectKey}. Ajuste em Configurações.");
+      var valores = await ValoresPaginadosAsync($"/rest/api/2/issue/createmeta/{projectKey}/issuetypes/{Uri.EscapeDataString(tipo.Id)}", ct);
+      return ParserCreateMeta.Campos(valores);
+    }
+    catch (JiraException ex) when (ex.Tipo is TipoErroJira.NaoEncontrado or TipoErroJira.RespostaInvalida)
+    {
+      // Jira antigo: sem as rotas por tipo
+      var url = $"/rest/api/2/issue/createmeta?projectKeys={projectKey}&issuetypeNames={Uri.EscapeDataString(issuetype)}&expand=projects.issuetypes.fields";
+      var campos = ParserCreateMeta.CamposLegado(await GetJsonAsync(url, ct), issuetype);
+      if (campos.Count == 0)
+        throw new JiraException(TipoErroJira.Validacao, $"O tipo \"{issuetype}\" não existe no projeto {projectKey}, ou você não pode criá-lo.");
+      return campos;
+    }
+  }
+
+  /// <summary>Nomes dos tipos de subtarefa do projeto (subtask == true).</summary>
+  public async Task<IReadOnlyList<string>> TiposSubtarefaAsync(string projectKey, CancellationToken ct = default)
+  {
+    projectKey = NormalizarProjeto(projectKey);
+    IReadOnlyList<TipoIssueMeta> tipos;
+    try
+    {
+      tipos = ParserCreateMeta.Tipos(await ValoresPaginadosAsync($"/rest/api/2/issue/createmeta/{projectKey}/issuetypes", ct));
+    }
+    catch (JiraException ex) when (ex.Tipo is TipoErroJira.NaoEncontrado or TipoErroJira.RespostaInvalida)
+    {
+      tipos = ParserCreateMeta.TiposLegado(await GetJsonAsync($"/rest/api/2/issue/createmeta?projectKeys={projectKey}", ct));
+    }
+    return tipos.Where(t => t.Subtarefa).Select(t => t.Nome).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).ToList();
+  }
+
+  /// <summary>Junta as páginas ({values, total, isLast}) de uma rota de createmeta (pede 200 por vez; o padrão do Jira é 50).</summary>
+  private async Task<List<JsonElement>> ValoresPaginadosAsync(string caminho, CancellationToken ct)
+  {
+    var todos = new List<JsonElement>();
+    var inicio = 0;
+    for (var pagina = 0; pagina < 20; pagina++)
+    {
+      var json = await GetJsonAsync($"{caminho}?maxResults={ItensPorPagina}&startAt={inicio}", ct);
+      var itens = json.Prop("values").Itens().ToList();
+      todos.AddRange(itens);
+      inicio += itens.Count;
+      var total = json.Long("total");
+      var ultima = json.Prop("isLast") is { ValueKind: JsonValueKind.True };
+      if (itens.Count == 0 || ultima || total <= 0 || inicio >= total) break;
+    }
+    return todos;
+  }
+
+  private static string TipoMime(string nome) => Path.GetExtension(nome).ToLowerInvariant() switch
+  {
+    ".png" => "image/png",
+    ".jpg" or ".jpeg" => "image/jpeg",
+    ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    _ => "application/octet-stream"
+  };
+
+  private static string NormalizarProjeto(string chave)
+  {
+    chave = (chave ?? "").Trim().ToUpperInvariant();
+    if (!ChaveProjeto.IsMatch(chave))
+      throw new JiraException(TipoErroJira.Validacao, $"Chave de projeto inválida: \"{chave}\".");
+    return chave;
+  }
+
   // ---------- HTTP e erros ----------
 
   private static string NormalizarChave(string chave, Regex padrao, string oQue)
@@ -181,18 +295,23 @@ public sealed class JiraClient
     return chave;
   }
 
-  private async Task<JsonElement> GetJsonAsync(string caminho, CancellationToken ct)
+  private Task<JsonElement> GetJsonAsync(string caminho, CancellationToken ct) =>
+    EnviarJsonAsync(c => c.GetAsync(UrlBase + caminho, ct), ct);
+
+  /// <summary>Envia a requisição e devolve o corpo como JSON; traduz falhas de rede e respostas de erro em JiraException.
+  /// Resposta de sucesso sem corpo (ex.: 204) vira um objeto vazio.</summary>
+  private async Task<JsonElement> EnviarJsonAsync(Func<HttpClient, Task<HttpResponseMessage>> enviar, CancellationToken ct)
   {
     try
     {
-      using var resposta = await _cliente.GetAsync(UrlBase + caminho, ct);
+      using var resposta = await enviar(_cliente);
       var corpo = await resposta.Content.ReadAsStringAsync(ct);
 
       if (!resposta.IsSuccessStatusCode) throw ErroHttp(resposta.StatusCode, corpo);
 
       try
       {
-        using var doc = JsonDocument.Parse(corpo);
+        using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(corpo) ? "{}" : corpo);
         return doc.RootElement.Clone();
       }
       catch (JsonException)
@@ -213,6 +332,12 @@ public sealed class JiraClient
   }
 
   private JiraException ErroHttp(HttpStatusCode status, string corpo)
+  {
+    var erro = ErroHttpBase(status, corpo);
+    return new JiraException(erro.Tipo, erro.Mensagem, erro.Detalhe) { Status = (int)status, Erros = ErrosJira.Ler(corpo) };
+  }
+
+  private JiraException ErroHttpBase(HttpStatusCode status, string corpo)
   {
     var codigo = (int)status;
     var detalhe = Limitar(corpo);

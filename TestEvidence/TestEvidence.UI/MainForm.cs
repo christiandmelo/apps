@@ -54,6 +54,7 @@ public sealed class MainForm : Form
   private const int ColunaCenario = 4;
   private readonly Button _btnNovoCenario = Tema.BotaoSecundario("Novo cenário");
   private readonly Button _btnGerar = Tema.BotaoSecundario("Gerar documento ▾");
+  private readonly Button _btnDefeito = Tema.BotaoSecundario("Registrar defeito");
   private readonly Button _btnAbrirDoc = Tema.BotaoSecundario("Abrir documento");
   private readonly Button _btnAbrirPasta = Tema.BotaoSecundario("Abrir pasta");
   private readonly Button _btnExcluir = Tema.BotaoPerigo("Excluir");
@@ -72,15 +73,16 @@ public sealed class MainForm : Form
     StartPosition = FormStartPosition.CenterScreen;
     Tema.Aplicar(this);
 
-    _lista.Columns.Add("Tarefa", 110);
-    _lista.Columns.Add("Cliente", 100);
-    _lista.Columns.Add("Projeto", 100);
-    _lista.Columns.Add("Título", 180);
+    _lista.Columns.Add("Tarefa", 100);
+    _lista.Columns.Add("Cliente", 90);
+    _lista.Columns.Add("Projeto", 90);
+    _lista.Columns.Add("Título", 150);
     _lista.Columns.Add("Cenário", 200);
-    _lista.Columns.Add("Início", 150);
-    _lista.Columns.Add("Prints", 90);
-    _lista.Columns.Add("Resultado", 125);
-    _lista.Columns.Add("Status", 100);
+    _lista.Columns.Add("Início", 135);
+    _lista.Columns.Add("Prints", 65);
+    _lista.Columns.Add("Resultado", 110);
+    _lista.Columns.Add("Status", 95);
+    _lista.Columns.Add("Defeitos", 90);
     _lista.GridLines = false;
     Tema.EstilizarLista(_lista);
     // o Cenário absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
@@ -105,7 +107,8 @@ public sealed class MainForm : Form
       BackColor = Tema.Superficie
     };
     _btnNova.Margin = Padding.Empty;
-    botoesTopo.Controls.AddRange(new Control[] { _btnConfig, _btnNova });
+    // o rodapé não comporta mais um botão sem esconder "Abrir documento"/"Abrir pasta": a ação do defeito fica aqui no topo
+    botoesTopo.Controls.AddRange(new Control[] { _btnDefeito, _btnConfig, _btnNova });
     cabecalho.Controls.Add(titulo);
     cabecalho.Controls.Add(_lblSubtitulo);
     cabecalho.Controls.Add(botoesTopo);
@@ -155,6 +158,7 @@ public sealed class MainForm : Form
     menu.Items.Add("Novo cenário", null, (_, _) => NovoCenario());
     menu.Items.Add("Gerar documento", null, (_, _) => GerarDocumento());
     menu.Items.Add("Gerar documento da tarefa", null, (_, _) => GerarDocumentoDaTarefa());
+    menu.Items.Add("Registrar defeito", null, (_, _) => RegistrarDefeito());
     menu.Items.Add("Abrir documento", null, (_, _) => AbrirDocumento());
     menu.Items.Add("Abrir pasta", null, (_, _) => AbrirPasta());
     menu.Items.Add("Excluir", null, (_, _) => Excluir());
@@ -175,6 +179,7 @@ public sealed class MainForm : Form
     _btnRetomar.Click += (_, _) => Retomar(Selecionada);
     _btnNovoCenario.Click += (_, _) => NovoCenario();
     _btnGerar.Click += (_, _) => menuGerar.Show(_btnGerar, new Point(0, 0), ToolStripDropDownDirection.AboveRight);
+    _btnDefeito.Click += (_, _) => RegistrarDefeito();
     _btnAbrirDoc.Click += (_, _) => AbrirDocumento();
     _btnAbrirPasta.Click += (_, _) => AbrirPasta();
     _btnExcluir.Click += (_, _) => Excluir();
@@ -421,6 +426,7 @@ public sealed class MainForm : Form
         StatusSessao.Pausada => "Pausada",
         _ => "Finalizada"
       });
+      item.SubItems.Add(string.Join(", ", s.Defeitos.Select(d => d.Chave).Where(c => c.Length > 0)));
       if (s.Id == selecionadaId) item.Selected = true;
       if (_config.AgruparLista) item.Group = grupos[GrupoChave(s)];
       _lista.Items.Add(item);
@@ -443,6 +449,7 @@ public sealed class MainForm : Form
     _btnRetomar.Enabled = temSelecao && semAtiva && s!.Status != StatusSessao.Finalizada;
     _btnGerar.Enabled = _btnRevisao.Enabled;
     _btnNovoCenario.Enabled = temSelecao && semAtiva;
+    _btnDefeito.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id && FluxoDefeito.Pode(s);
     _btnAbrirDoc.Enabled = temSelecao && !string.IsNullOrEmpty(s!.UltimoDocumentoGerado) && File.Exists(s.UltimoDocumentoGerado);
     _btnAbrirPasta.Enabled = temSelecao;
     _btnExcluir.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
@@ -496,6 +503,16 @@ public sealed class MainForm : Form
     if (Selecionada is not { } s || ControladorSessao.Ativo?.Sessao.Id == s.Id) return;
     var completa = _repo.Carregar(s.Id) ?? s;
     GeradorDocumento.Gerar(Dono, completa, _repo, _config);
+  }
+
+  /// <summary>Cria a subtarefa de defeito da evidência selecionada (a sessão é recarregada do disco).</summary>
+  private void RegistrarDefeito()
+  {
+    if (Selecionada is not { } s || ControladorSessao.Ativo?.Sessao.Id == s.Id) return;
+    var completa = _repo.Carregar(s.Id) ?? s;
+    if (!FluxoDefeito.Pode(completa)) return;
+    FluxoDefeito.Abrir(Dono, completa, _repo, _config);
+    Atualizar();
   }
 
   private void AbrirDocumento()

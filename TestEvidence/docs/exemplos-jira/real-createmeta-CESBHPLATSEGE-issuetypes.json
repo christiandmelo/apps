@@ -1,0 +1,408 @@
+{
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 65,
+  "isLast": false,
+  "values": [
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10000",
+      "id": "10000",
+      "description": "Criado pelo Jira Software. Não edite nem exclua. Tipo de item para uma grande história do usuário que precisa ser dividida.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/ico_epic.png",
+      "name": "Épico",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10001",
+      "id": "10001",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10315&avatarType=issuetype",
+      "name": "História",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10004",
+      "id": "10004",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Conteúdo HCT - Inovação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10007",
+      "id": "10007",
+      "description": "Utilizada para apontamento e registro de reunião organizada ou participação.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Reunião (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10008",
+      "id": "10008",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20406&avatarType=issuetype",
+      "name": "Execução de Capacitação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10009",
+      "id": "10009",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20433&avatarType=issuetype",
+      "name": "Execução de TU (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10010",
+      "id": "10010",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20701&avatarType=issuetype",
+      "name": "Monitoramento (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10011",
+      "id": "10011",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=23403&avatarType=issuetype",
+      "name": "Revisão documentação técnico (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10013",
+      "id": "10013",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10310&avatarType=issuetype",
+      "name": "Execução de TI (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10017",
+      "id": "10017",
+      "description": "Utilizada para registrar atividades de Monitoraria e Controle do trabalho da equipe. Realização de reuniões, alinhamentos e revisão e ajuste do progresso.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20508&avatarType=issuetype",
+      "name": "Gestão",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10018",
+      "id": "10018",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Preparação de Ambiente Automação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10019",
+      "id": "10019",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Preparação de Teste (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10020",
+      "id": "10020",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20445&avatarType=issuetype",
+      "name": "Modelar Dicionário de Dados (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10021",
+      "id": "10021",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10313&avatarType=issuetype",
+      "name": "Especificação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10023",
+      "id": "10023",
+      "description": "Utilizada para registro da criação de Planos de Testes para Automatização",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10311&avatarType=issuetype",
+      "name": "Plano de Testes (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10027",
+      "id": "10027",
+      "description": "Utilizada para registrar defeitos devido à omissão de informações, definições de dados ou comandos/instruções incorretas dentre outros fatores.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20435&avatarType=issuetype",
+      "name": "Defeito (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10029",
+      "id": "10029",
+      "description": "Utilizada para subida do merge na branch",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20426&avatarType=issuetype",
+      "name": "Merge (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10030",
+      "id": "10030",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Execução de TS (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10032",
+      "id": "10032",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20446&avatarType=issuetype",
+      "name": "Gestão Inovação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10034",
+      "id": "10034",
+      "description": "Pode ser utilizada para registro de contingência ou para apontamento dos envolvidos que receberam repasse de um novo produto.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20425&avatarType=issuetype",
+      "name": "CONTINGÊNCIA",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10035",
+      "id": "10035",
+      "description": "Utilizada para registrar o apoio dado à outras equipes",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10321&avatarType=issuetype",
+      "name": "Apoio - Diversos (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10036",
+      "id": "10036",
+      "description": "Utilizada para registrar a atividade de commit no fonte",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10306&avatarType=issuetype",
+      "name": "Codificação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10037",
+      "id": "10037",
+      "description": "Utilizada para registrar as atividades de expedição de uma nova Release ou versão no mercado.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/issuetypes/task_agile.png",
+      "name": "Release e Versão",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10038",
+      "id": "10038",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=31200&avatarType=issuetype",
+      "name": "Design (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10039",
+      "id": "10039",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=39706&avatarType=issuetype",
+      "name": "Expedição (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10041",
+      "id": "10041",
+      "description": "Utilizada pela equipe de Manutenção para apoio à equipe de Inovação.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Apoio - Inovação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10044",
+      "id": "10044",
+      "description": "Utilizada para registrar as atividades de Teste durante o período do Sistêmico.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=23407&avatarType=issuetype",
+      "name": "Teste Sistêmico",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10046",
+      "id": "10046",
+      "description": "Utilizada para notificar a equipe de tradução sobre a tradução de um texto para o Mercado Internacional",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Tradução (Sub-Tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10048",
+      "id": "10048",
+      "description": "Utilizada para  geração dos artefatos traduzidos para atender ao mercado internacional.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/images/icons/issuetypes/task_agile.png",
+      "name": "Tradução",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10050",
+      "id": "10050",
+      "description": "Utilizada para registrar a criação do vídeo how to de uma nova funcionalidade",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=23406&avatarType=issuetype",
+      "name": "Vídeo How To (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10055",
+      "id": "10055",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Documentação - Inovação (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10056",
+      "id": "10056",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Preparação de Ambiente (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10058",
+      "id": "10058",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Levantamento de IRM (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10059",
+      "id": "10059",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Teste Unitário Automatizado (Sub-Tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10062",
+      "id": "10062",
+      "description": "Utilizada para apontamento de horas de contingência ou participação de outras equipes em repasse de um novo produto",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=23404&avatarType=issuetype",
+      "name": "Contingência (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10063",
+      "id": "10063",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=39704&avatarType=issuetype",
+      "name": "Documento Técnico (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10065",
+      "id": "10065",
+      "description": "",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Execução de TA (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10069",
+      "id": "10069",
+      "description": "Utilizada para registrar as atividades de automação das rotinas",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Teste Automatizado (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10074",
+      "id": "10074",
+      "description": "Utilizada para identificação do GCAD que a issue necessita de Atualização do Ambiente para realização dos Testes",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=39701&avatarType=issuetype",
+      "name": "Atualização de Ambiente",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10076",
+      "id": "10076",
+      "description": "Utilizada em alterações no produto padrão para atender mudanças legais.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20430&avatarType=issuetype",
+      "name": "Legislação",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10077",
+      "id": "10077",
+      "description": "Utilizada para problemas identificados no produto padrão após liberação ao mercado. Podem ser identificados por Clientes ou internamente.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10303&avatarType=issuetype",
+      "name": "Manutenção",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10078",
+      "id": "10078",
+      "description": "Utilizada em demandas de alteração ou criação de documentações do produto que não são realizadas durante o fluxo de desenvolvimento.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20423&avatarType=issuetype",
+      "name": "Documentação",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10100",
+      "id": "10100",
+      "description": "Favor não alterar nomenclatura - Scripts",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20431&avatarType=issuetype",
+      "name": "Associado (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10102",
+      "id": "10102",
+      "description": "Usando para o Piloto Ágil Inovação",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10316&avatarType=issuetype",
+      "name": "Solicitação de Mudança (Sub-tarefa)",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10201",
+      "id": "10201",
+      "description": "Utilizada para registrar os riscos levantados de um projeto.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10304&avatarType=issuetype",
+      "name": "Gestão de Riscos",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10202",
+      "id": "10202",
+      "description": "Utilizada para registrar os riscos levantados de um projeto.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10304&avatarType=issuetype",
+      "name": "Risco",
+      "subtask": true
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10204",
+      "id": "10204",
+      "description": "Utilizada para sugestões de melhorias que serão analisadas para serem incluídas em produto padrão. É possível \"Aceitar\" ou \"Recusar\" a Melhoria",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10307&avatarType=issuetype",
+      "name": "Melhoria",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10207",
+      "id": "10207",
+      "description": "Utilizada para registrar as Lições Aprendidas identificadas durante a cerimônia de Retrospective. Podem ser utilizadas para registrar as ações de melhorias, ou demais pontos identificados.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=10308&avatarType=issuetype",
+      "name": "Lição Aprendida",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10302",
+      "id": "10302",
+      "description": "Utilizado para realizar estudo antes do Desenvolvimento da solicitação",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=40718&avatarType=issuetype",
+      "name": "Spike",
+      "subtask": false
+    },
+    {
+      "self": "https://jiraproducao.totvs.com.br/rest/api/2/issuetype/10535",
+      "id": "10535",
+      "description": "Utilizada para replicar o desenvolvimento ou correção em versões inferiores ou superior do produto.",
+      "iconUrl": "https://jiraproducao.totvs.com.br/secure/viewavatar?size=xsmall&avatarId=20429&avatarType=issuetype",
+      "name": "Réplica",
+      "subtask": false
+    }
+  ]
+}
