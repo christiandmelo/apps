@@ -7,6 +7,32 @@ namespace AppsCm.Visual;
 /// (enquanto tiverem o valor do tema), para que uma mudança no Tema chegue a todas as telas.</summary>
 public abstract class BotaoTema : Button
 {
+
+  // ---------- escala: o AutoScale multiplica Padding/Margin/MinimumSize; o Designer só grava o que difere do padrão já escalado ----------
+
+  private readonly FatorEscala _fator = new();
+
+  protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+  {
+    _fator.Acumular(factor);
+    base.ScaleControl(factor, specified);
+  }
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Padding { get => base.Padding; set => base.Padding = value; }
+  private bool ShouldSerializePadding() => !_fator.Confere(Padding, DefaultPadding);
+  private void ResetPadding() => Padding = _fator.Escalar(DefaultPadding);
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Margin { get => base.Margin; set => base.Margin = value; }
+  private bool ShouldSerializeMargin() => !_fator.Confere(Margin, DefaultMargin);
+  private void ResetMargin() => Margin = _fator.Escalar(DefaultMargin);
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Size MinimumSize { get => base.MinimumSize; set => base.MinimumSize = value; }
+  private bool ShouldSerializeMinimumSize() => !_fator.Confere(MinimumSize, DefaultMinimumSize);
+  private void ResetMinimumSize() => MinimumSize = _fator.Escalar(DefaultMinimumSize);
+
   private readonly Color _fundo;
   private readonly Color _texto;
   private readonly Color _borda;

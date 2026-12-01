@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.ComponentModel;
+using System.Diagnostics;
 using AppsCm.Compartilhado;
 using TestEvidence.Models;
 using TestEvidence.Services;
@@ -6,7 +7,7 @@ using AppsCm.Visual;
 
 namespace TestEvidence.UI;
 
-public sealed class MainForm : Form
+public sealed partial class MainForm : FormTema
 {
   private sealed record Opcao(string Valor, string Texto)
   {
@@ -18,46 +19,8 @@ public sealed class MainForm : Form
   private bool _inicializado;
   private bool _ajustandoFiltros;
   private readonly HashSet<string> _gruposRecolhidos = new();
-  private readonly System.Windows.Forms.Timer _timerBusca = new() { Interval = 300 };
 
-  private readonly ComboBox _filtroCliente = ComboFiltro(170);
-  private readonly ComboBox _filtroProjeto = ComboFiltro(170);
-  private readonly ComboBox _filtroStatus = ComboFiltro(150);
-  private readonly ComboBox _filtroResultado = ComboFiltro(120);
-  private readonly TextBox _filtroTexto = new() { PlaceholderText = "Buscar...", Width = 170, Margin = new Padding(0, 0, 14, 0) };
-  private readonly CheckBox _agrupar = new() { Text = "Agrupar por cliente/projeto", AutoSize = true, Margin = new Padding(0, 4, 14, 0) };
-  private readonly Button _btnLimpar = Tema.BotaoSecundario("Limpar");
-  private readonly Label _lblMostrando = new() { AutoSize = true, ForeColor = Tema.TextoSecundario, Margin = new Padding(14, 6, 0, 0) };
-
-  private readonly ListView _lista = new()
-  {
-    Dock = DockStyle.Fill,
-    View = View.Details,
-    FullRowSelect = true,
-    MultiSelect = false,
-    HideSelection = false
-  };
-  private readonly Label _vazio = new()
-  {
-    Dock = DockStyle.Fill,
-    TextAlign = ContentAlignment.MiddleCenter,
-    ForeColor = Tema.TextoSecundario,
-    BackColor = Tema.Superficie,
-    Text = "Nenhuma evidência ainda.\nClique em \"Nova evidência\" para começar.",
-    Visible = false
-  };
-  private readonly Label _lblSubtitulo = new() { AutoSize = true, ForeColor = Tema.TextoSecundario, Location = new Point(21, 44) };
-  private readonly Button _btnNova = Tema.BotaoPrimario("+ Nova evidência");
-  private readonly Button _btnConfig = Tema.BotaoSecundario("Configurações");
-  private readonly Button _btnRevisao = Tema.BotaoSecundario("Abrir revisão");
-  private readonly Button _btnRetomar = Tema.BotaoSecundario("Retomar");
   private const int ColunaCenario = 4;
-  private readonly Button _btnNovoCenario = Tema.BotaoSecundario("Novo cenário");
-  private readonly Button _btnGerar = Tema.BotaoSecundario("Gerar documento ▾");
-  private readonly Button _btnDefeito = Tema.BotaoSecundario("Registrar defeito");
-  private readonly Button _btnAbrirDoc = Tema.BotaoSecundario("Abrir documento");
-  private readonly Button _btnAbrirPasta = Tema.BotaoSecundario("Abrir pasta");
-  private readonly Button _btnExcluir = Tema.BotaoPerigo("Excluir");
 
   /// <summary>True enquanto existe uma evidência ativa (barra flutuante aberta) — usado pelo shell ao fechar a aba.</summary>
   public bool EmSessaoAtiva => ControladorSessao.Ativo != null;
@@ -66,175 +29,93 @@ public sealed class MainForm : Form
 
   public MainForm()
   {
-    Text = "Evidência de Teste";
+    InitializeComponent();
     Icon = IconeApp.Obter();
-    ClientSize = new Size(1200, 620);
-    MinimumSize = new Size(760, 440);
-    StartPosition = FormStartPosition.CenterScreen;
-    Tema.Aplicar(this);
-
-    _lista.Columns.Add("Tarefa", 100);
-    _lista.Columns.Add("Cliente", 90);
-    _lista.Columns.Add("Projeto", 90);
-    _lista.Columns.Add("Título", 150);
-    _lista.Columns.Add("Cenário", 200);
-    _lista.Columns.Add("Início", 135);
-    _lista.Columns.Add("Prints", 65);
-    _lista.Columns.Add("Resultado", 110);
-    _lista.Columns.Add("Status", 95);
-    _lista.Columns.Add("Defeitos", 90);
-    _lista.GridLines = false;
-    Tema.EstilizarLista(_lista);
-    // o Cenário absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
-    // (é a coluna que diferencia as várias evidências de uma mesma tarefa)
-    _lista.Resize += (_, _) =>
-    {
-      var outras = 0;
-      for (var i = 0; i < _lista.Columns.Count; i++) if (i != ColunaCenario) outras += _lista.Columns[i].Width;
-      var livre = _lista.ClientSize.Width - outras;
-      if (livre >= 160) _lista.Columns[ColunaCenario].Width = livre;
-    };
-
-    // cabeçalho: título + resumo à esquerda, ações principais à direita
-    var cabecalho = new FaixaComBorda { Dock = DockStyle.Top, Height = 76, Padding = new Padding(20, 0, 20, 0) };
-    var titulo = new Label { Text = "Evidências de teste", Font = Tema.FonteTitulo, AutoSize = true, Location = new Point(18, 12) };
-    var botoesTopo = new FlowLayoutPanel
-    {
-      Dock = DockStyle.Right,
-      AutoSize = true,
-      WrapContents = false,
-      Padding = new Padding(0, 21, 0, 0),
-      BackColor = Tema.Superficie
-    };
-    _btnNova.Margin = Padding.Empty;
-    // o rodapé não comporta mais um botão sem esconder "Abrir documento"/"Abrir pasta": a ação do defeito fica aqui no topo
-    botoesTopo.Controls.AddRange(new Control[] { _btnDefeito, _btnConfig, _btnNova });
-    cabecalho.Controls.Add(titulo);
-    cabecalho.Controls.Add(_lblSubtitulo);
-    cabecalho.Controls.Add(botoesTopo);
-
-    // corpo: cartão com a lista
-
-    var cartao = new Cartao { Dock = DockStyle.Fill };
-    cartao.Controls.Add(_lista);
-    cartao.Controls.Add(_vazio);
-    _vazio.BringToFront();
-
-    // filtros em duas linhas (combos; busca + agrupar + limpar + contagem), alinhados à margem do cartão
-    var linhaCombos = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty };
-    linhaCombos.Controls.AddRange(new Control[]
-    {
-      RotuloFiltro("Cliente"), _filtroCliente, RotuloFiltro("Projeto"), _filtroProjeto,
-      RotuloFiltro("Status"), _filtroStatus, RotuloFiltro("Resultado"), _filtroResultado
-    });
-    var linhaBusca = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, WrapContents = false, Padding = Padding.Empty, Margin = Padding.Empty };
-    linhaBusca.Controls.AddRange(new Control[] { _filtroTexto, _agrupar, _btnLimpar, _lblMostrando });
-    Tema.EstilizarCampo(_filtroTexto);
-    _filtroTexto.Margin = new Padding(0, 0, 14, 0);
-    _agrupar.Margin = new Padding(0, 4, 14, 0);
-    _btnLimpar.Margin = Padding.Empty;
-    _lblMostrando.Margin = new Padding(14, 6, 0, 0);
-    var barraFiltros = new Panel { Dock = DockStyle.Top, Height = 76 };
-    barraFiltros.Controls.Add(linhaBusca);
-    barraFiltros.Controls.Add(linhaCombos);
-
-    var corpo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 16, 20, 16) };
-    corpo.Controls.Add(cartao);
-    corpo.Controls.Add(barraFiltros);
-
-    // rodapé: ações da evidência selecionada; Excluir separado à direita
-    var rodape = new FaixaComBorda { BordaEmCima = true, Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(20, 14, 20, 0) };
-    var acoes = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Tema.Superficie };
-    acoes.Controls.AddRange(new Control[] { _btnRevisao, _btnRetomar, _btnNovoCenario, _btnGerar, _btnAbrirDoc, _btnAbrirPasta });
-    var acoesPerigo = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, WrapContents = false, BackColor = Tema.Superficie };
-    _btnExcluir.Margin = Padding.Empty;
-    acoesPerigo.Controls.Add(_btnExcluir);
-    rodape.Controls.Add(acoes);
-    rodape.Controls.Add(acoesPerigo);
-
-    var menu = new ContextMenuStrip();
-    menu.Items.Add("Abrir revisão", null, (_, _) => AbrirRevisao());
-    menu.Items.Add("Retomar", null, (_, _) => Retomar(Selecionada));
-    menu.Items.Add("Novo cenário", null, (_, _) => NovoCenario());
-    menu.Items.Add("Gerar documento", null, (_, _) => GerarDocumento());
-    menu.Items.Add("Gerar documento da tarefa", null, (_, _) => GerarDocumentoDaTarefa());
-    menu.Items.Add("Registrar defeito", null, (_, _) => RegistrarDefeito());
-    menu.Items.Add("Abrir documento", null, (_, _) => AbrirDocumento());
-    menu.Items.Add("Abrir pasta", null, (_, _) => AbrirPasta());
-    menu.Items.Add("Excluir", null, (_, _) => Excluir());
-    _lista.ContextMenuStrip = menu;
-
-    // o rodapé já tem muitos botões: "Gerar documento" abre um menu com as duas opções
-    var menuGerar = new ContextMenuStrip();
-    menuGerar.Items.Add("Documento desta evidência", null, (_, _) => GerarDocumento());
-    menuGerar.Items.Add("Documento da tarefa (vários cenários)...", null, (_, _) => GerarDocumentoDaTarefa());
-
-    Controls.Add(corpo);
-    Controls.Add(rodape);
-    Controls.Add(cabecalho);
-
-    _btnNova.Click += (_, _) => NovaEvidencia();
-    _btnConfig.Click += (_, _) => { using var f = new ConfigForm(_config); f.ShowDialog(Dono); };
-    _btnRevisao.Click += (_, _) => AbrirRevisao();
-    _btnRetomar.Click += (_, _) => Retomar(Selecionada);
-    _btnNovoCenario.Click += (_, _) => NovoCenario();
-    _btnGerar.Click += (_, _) => menuGerar.Show(_btnGerar, new Point(0, 0), ToolStripDropDownDirection.AboveRight);
-    _btnDefeito.Click += (_, _) => RegistrarDefeito();
-    _btnAbrirDoc.Click += (_, _) => AbrirDocumento();
-    _btnAbrirPasta.Click += (_, _) => AbrirPasta();
-    _btnExcluir.Click += (_, _) => Excluir();
-    _lista.SelectedIndexChanged += (_, _) => AtualizarBotoes();
-    _lista.DoubleClick += (_, _) => AbrirRevisao();
+    // o designer do Visual Studio instancia a tela: nada de assinar eventos estáticos nem tocar em disco nesse caso
+    if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
     ControladorSessao.EstadoMudou += AoEstadoMudar;
     CatalogoClientes.Alterado += AoAlterarCatalogo;
+  }
 
-    _filtroCliente.SelectionChangeCommitted += (_, _) => AoMudarFiltro(() =>
+  // ---------- botões e menus (os itens dos menus reaproveitam os handlers dos botões) ----------
+
+  private void btnNova_Click(object? sender, EventArgs e) => NovaEvidencia();
+  private void btnConfig_Click(object? sender, EventArgs e) { using var f = new ConfigForm(_config); f.ShowDialog(Dono); }
+  private void btnRevisao_Click(object? sender, EventArgs e) => AbrirRevisao();
+  private void btnRetomar_Click(object? sender, EventArgs e) => Retomar(Selecionada);
+  private void btnNovoCenario_Click(object? sender, EventArgs e) => NovoCenario();
+  private void btnGerar_Click(object? sender, EventArgs e) => menuGerar.Show(btnGerar, new Point(0, 0), ToolStripDropDownDirection.AboveRight);
+  private void mnuGerarEvidencia_Click(object? sender, EventArgs e) => GerarDocumento();
+  private void mnuGerarTarefa_Click(object? sender, EventArgs e) => GerarDocumentoDaTarefa();
+  private void btnDefeito_Click(object? sender, EventArgs e) => RegistrarDefeito();
+  private void btnAbrirDoc_Click(object? sender, EventArgs e) => AbrirDocumento();
+  private void btnAbrirPasta_Click(object? sender, EventArgs e) => AbrirPasta();
+  private void btnExcluir_Click(object? sender, EventArgs e) => Excluir();
+
+  // ---------- lista ----------
+
+  private void lista_SelectedIndexChanged(object? sender, EventArgs e) => AtualizarBotoes();
+  private void lista_DoubleClick(object? sender, EventArgs e) => AbrirRevisao();
+
+  // o Cenário absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
+  // (é a coluna que diferencia as várias evidências de uma mesma tarefa)
+  private void lista_Resize(object? sender, EventArgs e)
+  {
+    var outras = 0;
+    for (var i = 0; i < lista.Columns.Count; i++) if (i != ColunaCenario) outras += lista.Columns[i].Width;
+    var livre = lista.ClientSize.Width - outras;
+    if (livre >= 160) lista.Columns[ColunaCenario].Width = livre;
+  }
+
+  // ---------- filtros ----------
+
+  private void cboCliente_SelectionChangeCommitted(object? sender, EventArgs e) => AoMudarFiltro(() =>
+  {
+    _config.Filtro.ClienteId = ValorDe(cboCliente);
+    _config.Filtro.ProjetoId = "";
+  });
+
+  private void cboProjeto_SelectionChangeCommitted(object? sender, EventArgs e) => AoMudarFiltro(() => _config.Filtro.ProjetoId = ValorDe(cboProjeto));
+
+  private void cboStatus_SelectionChangeCommitted(object? sender, EventArgs e) => AoMudarFiltro(() =>
+    _config.Filtro.Status = ValorDe(cboStatus) is { Length: > 0 } v ? Enum.Parse<StatusSessao>(v) : null);
+
+  private void cboResultado_SelectionChangeCommitted(object? sender, EventArgs e) => AoMudarFiltro(() =>
+    _config.Filtro.Resultado = ValorDe(cboResultado) is { Length: > 0 } v ? Enum.Parse<ResultadoTeste>(v) : null);
+
+  private void chkAgrupar_CheckedChanged(object? sender, EventArgs e)
+  {
+    if (!_ajustandoFiltros) AoMudarFiltro(() => _config.AgruparLista = chkAgrupar.Checked);
+  }
+
+  private void txtBusca_TextChanged(object? sender, EventArgs e)
+  {
+    if (!_ajustandoFiltros) { timerBusca.Stop(); timerBusca.Start(); }
+  }
+
+  private void timerBusca_Tick(object? sender, EventArgs e)
+  {
+    timerBusca.Stop();
+    AoMudarFiltro(() => _config.Filtro.Texto = txtBusca.Text.Trim());
+  }
+
+  private void btnLimpar_Click(object? sender, EventArgs e)
+  {
+    timerBusca.Stop();
+    AoMudarFiltro(() =>
     {
-      _config.Filtro.ClienteId = ValorDe(_filtroCliente);
-      _config.Filtro.ProjetoId = "";
+      _config.Filtro = new FiltroLista();
+      _ajustandoFiltros = true;
+      txtBusca.Clear();
+      _ajustandoFiltros = false;
     });
-    _filtroProjeto.SelectionChangeCommitted += (_, _) => AoMudarFiltro(() => _config.Filtro.ProjetoId = ValorDe(_filtroProjeto));
-    _filtroStatus.SelectionChangeCommitted += (_, _) => AoMudarFiltro(() =>
-      _config.Filtro.Status = ValorDe(_filtroStatus) is { Length: > 0 } v ? Enum.Parse<StatusSessao>(v) : null);
-    _filtroResultado.SelectionChangeCommitted += (_, _) => AoMudarFiltro(() =>
-      _config.Filtro.Resultado = ValorDe(_filtroResultado) is { Length: > 0 } v ? Enum.Parse<ResultadoTeste>(v) : null);
-    _agrupar.CheckedChanged += (_, _) => { if (!_ajustandoFiltros) AoMudarFiltro(() => _config.AgruparLista = _agrupar.Checked); };
-    _filtroTexto.TextChanged += (_, _) => { if (!_ajustandoFiltros) { _timerBusca.Stop(); _timerBusca.Start(); } };
-    _timerBusca.Tick += (_, _) =>
-    {
-      _timerBusca.Stop();
-      AoMudarFiltro(() => _config.Filtro.Texto = _filtroTexto.Text.Trim());
-    };
-    _btnLimpar.Click += (_, _) =>
-    {
-      _timerBusca.Stop();
-      AoMudarFiltro(() =>
-      {
-        _config.Filtro = new FiltroLista();
-        _ajustandoFiltros = true;
-        _filtroTexto.Clear();
-        _ajustandoFiltros = false;
-      });
-    };
-    Shown += (_, _) => Inicializar();
-    VisibleChanged += (_, _) => { if (Visible) Inicializar(); };
-    FormClosed += AoFechar;
   }
 
-  private static ComboBox ComboFiltro(int largura)
-  {
-    var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = largura, Margin = new Padding(0, 0, 14, 0) };
-    Tema.EstilizarCampo(c);
-    return c;
-  }
+  // ---------- ciclo de vida ----------
 
-  private static Label RotuloFiltro(string texto)
-  {
-    var l = Tema.RotuloSecundario(texto);
-    l.Margin = new Padding(0, 6, 6, 0);
-    return l;
-  }
+  private void MainForm_Shown(object? sender, EventArgs e) => Inicializar();
+  private void MainForm_VisibleChanged(object? sender, EventArgs e) { if (Visible) Inicializar(); }
 
   private static string ValorDe(ComboBox c) => (c.SelectedItem as Opcao)?.Valor ?? "";
 
@@ -269,8 +150,8 @@ public sealed class MainForm : Form
   private void AplicarConfigNosControles()
   {
     _ajustandoFiltros = true;
-    _agrupar.Checked = _config.AgruparLista;
-    _filtroTexto.Text = _config.Filtro.Texto;
+    chkAgrupar.Checked = _config.AgruparLista;
+    txtBusca.Text = _config.Filtro.Texto;
     PreencherFixos();
     _ajustandoFiltros = false;
   }
@@ -283,14 +164,14 @@ public sealed class MainForm : Form
       c.Items.AddRange(opcoes.Cast<object>().ToArray());
       c.SelectedItem = c.Items.Cast<Opcao>().FirstOrDefault(o => o.Valor == valor) ?? c.Items[0];
     }
-    Preencher(_filtroStatus, new[]
+    Preencher(cboStatus, new[]
     {
       new Opcao("", "(Todos)"),
       new Opcao(nameof(StatusSessao.EmAndamento), "Em andamento/Interrompida"),
       new Opcao(nameof(StatusSessao.Pausada), "Pausada"),
       new Opcao(nameof(StatusSessao.Finalizada), "Finalizada")
     }, _config.Filtro.Status?.ToString() ?? "");
-    Preencher(_filtroResultado, new[]
+    Preencher(cboResultado, new[]
     {
       new Opcao("", "(Todos)"),
       new Opcao(nameof(ResultadoTeste.Pendente), "Pendente"),
@@ -327,8 +208,8 @@ public sealed class MainForm : Form
     if (opcoesProjeto.All(o => o.Valor != filtro.ProjetoId)) filtro.ProjetoId = "";
 
     _ajustandoFiltros = true;
-    Definir(_filtroCliente, opcoesCliente, filtro.ClienteId);
-    Definir(_filtroProjeto, opcoesProjeto, filtro.ProjetoId);
+    Definir(cboCliente, opcoesCliente, filtro.ClienteId);
+    Definir(cboProjeto, opcoesProjeto, filtro.ProjetoId);
     _ajustandoFiltros = false;
 
     static void Definir(ComboBox c, List<Opcao> opcoes, string valor)
@@ -345,16 +226,16 @@ public sealed class MainForm : Form
     BeginInvoke(Atualizar);
   }
 
-  private void AoFechar(object? sender, FormClosedEventArgs e)
+  private void MainForm_FormClosed(object? sender, FormClosedEventArgs e)
   {
     ControladorSessao.EstadoMudou -= AoEstadoMudar;
     CatalogoClientes.Alterado -= AoAlterarCatalogo;
-    _timerBusca.Dispose();
+    timerBusca.Dispose();
     // fechar a aba não pode deixar a barra órfã: a sessão fica Pausada em disco
     ControladorSessao.Ativo?.Encerrar();
   }
 
-  private SessaoEvidencia? Selecionada => _lista.SelectedItems.Count > 0 ? _lista.SelectedItems[0].Tag as SessaoEvidencia : null;
+  private SessaoEvidencia? Selecionada => lista.SelectedItems.Count > 0 ? lista.SelectedItems[0].Tag as SessaoEvidencia : null;
 
   private void Atualizar()
   {
@@ -362,7 +243,7 @@ public sealed class MainForm : Form
     var selecionadaId = Selecionada?.Id;
 
     // memoriza os grupos recolhidos antes de recriá-los, para não reabrirem a cada print capturado
-    foreach (ListViewGroup g in _lista.Groups)
+    foreach (ListViewGroup g in lista.Groups)
     {
       if (g.Name is not { } nome) continue;
       if (g.CollapsedState == ListViewGroupCollapsedState.Collapsed) _gruposRecolhidos.Add(nome);
@@ -376,10 +257,10 @@ public sealed class MainForm : Form
     var filtro = _config.Filtro;
     var sessoes = todas.Where(s => filtro.Aceita(s, Nomes)).ToList();
 
-    _lista.BeginUpdate();
-    _lista.Items.Clear();
-    _lista.Groups.Clear();
-    _lista.ShowGroups = _config.AgruparLista;
+    lista.BeginUpdate();
+    lista.Items.Clear();
+    lista.Groups.Clear();
+    lista.ShowGroups = _config.AgruparLista;
     var grupos = new Dictionary<string, ListViewGroup>();
     if (_config.AgruparLista)
     {
@@ -398,7 +279,7 @@ public sealed class MainForm : Form
           CollapsedState = _gruposRecolhidos.Contains(g.chave) ? ListViewGroupCollapsedState.Collapsed : ListViewGroupCollapsedState.Expanded
         };
         grupos[g.chave] = grupo;
-        _lista.Groups.Add(grupo);
+        lista.Groups.Add(grupo);
       }
     }
     foreach (var s in sessoes)
@@ -429,13 +310,13 @@ public sealed class MainForm : Form
       item.SubItems.Add(string.Join(", ", s.Defeitos.Select(d => d.Chave).Where(c => c.Length > 0)));
       if (s.Id == selecionadaId) item.Selected = true;
       if (_config.AgruparLista) item.Group = grupos[GrupoChave(s)];
-      _lista.Items.Add(item);
+      lista.Items.Add(item);
     }
-    _lista.EndUpdate();
-    _vazio.Visible = todas.Count == 0;
-    _lblMostrando.Text = filtro.Ativo ? $"Mostrando {sessoes.Count} de {todas.Count}" : "";
+    lista.EndUpdate();
+    lblVazio.Visible = todas.Count == 0;
+    lblMostrando.Text = filtro.Ativo ? $"Mostrando {sessoes.Count} de {todas.Count}" : "";
     var abertas = todas.Count(x => x.Status != StatusSessao.Finalizada);
-    _lblSubtitulo.Text = todas.Count == 0 ? "Nenhuma evidência registrada"
+    lblSubtitulo.Text = todas.Count == 0 ? "Nenhuma evidência registrada"
       : $"{todas.Count} {(todas.Count == 1 ? "evidência" : "evidências")}" + (abertas > 0 ? $" · {abertas} em aberto" : "");
     AtualizarBotoes();
   }
@@ -445,15 +326,15 @@ public sealed class MainForm : Form
     var s = Selecionada;
     var temSelecao = s != null;
     var semAtiva = ControladorSessao.Ativo == null;
-    _btnRevisao.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
-    _btnRetomar.Enabled = temSelecao && semAtiva && s!.Status != StatusSessao.Finalizada;
-    _btnGerar.Enabled = _btnRevisao.Enabled;
-    _btnNovoCenario.Enabled = temSelecao && semAtiva;
-    _btnDefeito.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id && FluxoDefeito.Pode(s);
-    _btnAbrirDoc.Enabled = temSelecao && !string.IsNullOrEmpty(s!.UltimoDocumentoGerado) && File.Exists(s.UltimoDocumentoGerado);
-    _btnAbrirPasta.Enabled = temSelecao;
-    _btnExcluir.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
-    _btnNova.Enabled = semAtiva;
+    btnRevisao.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
+    btnRetomar.Enabled = temSelecao && semAtiva && s!.Status != StatusSessao.Finalizada;
+    btnGerar.Enabled = btnRevisao.Enabled;
+    btnNovoCenario.Enabled = temSelecao && semAtiva;
+    btnDefeito.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id && FluxoDefeito.Pode(s);
+    btnAbrirDoc.Enabled = temSelecao && !string.IsNullOrEmpty(s!.UltimoDocumentoGerado) && File.Exists(s.UltimoDocumentoGerado);
+    btnAbrirPasta.Enabled = temSelecao;
+    btnExcluir.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
+    btnNova.Enabled = semAtiva;
   }
 
   private Form? FormularioDono => ParentForm;

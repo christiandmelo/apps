@@ -78,6 +78,17 @@ Nas telas com Designer, a troca de botão não pode usar as fábricas (`Tema.Bot
 ### 4. Dentro do shell
 Os apps rodam reparenteados nas abas do shell (`TopLevel = false`, sem borda). O tema é aplicado pelo próprio form de cada app, então vale igual nos dois modos. Conferir que o fundo `Fundo` do form preenche a aba inteira, sem sobrar faixa cinza do `TabPage` (se sobrar, o shell aplica `Tema.Fundo` no `TabPage`).
 
+## Telas no designer do Visual Studio
+
+Desde a branch `telas-no-designer`, as telas do TestEvidence e as Configurações gerais do shell são `partial class` com `.Designer.cs`, como as do TestCoverageUI e do git-submodule-sync. Ficaram em código só a barra flutuante, a seleção de região e o `ShellForm`, que é quase todo montado a partir dos módulos.
+
+- **Controles do tema** (Toolbox, projeto `AppsCm.Visual`): `BotaoPrimario`, `BotaoSecundario`, `BotaoPerigo`, `Rotulo`, `RotuloSecundario`, `CampoTexto`, `CampoCombo`, `ListaTema`, `AbasTema`, `Cartao`, `FaixaComBorda` e `Aviso`, com a base de tela `FormTema`.
+  - Eles aplicam o tema no construtor e **não gravam** cor, fonte, borda, padding nem altura mínima no `.Designer.cs`. Mudar o `Tema` vale para todas as telas.
+  - Isso continua valendo quando o designer abre com escala, e há testes em `src/AppsCm.Visual.Tests`.
+- **Escala:** as telas usam `AutoScaleMode.Dpi` com base 96 e acompanham a escala do Windows. Os `.csproj` com telas têm `ForceDesignerDPIUnaware`, para o designer abrir sempre a 100%. Se ainda aparecer o aviso de escala, abra no modo DPI-Unaware: salvar a 150% regrava todos os tamanhos ×1,5.
+- **O que fica no `.cs`:** comportamento (eventos, carregar dados, habilitar) e o conteúdo montado a partir dos dados: itens das listas, cartões dos prints na Revisão e campos da tela de campos obrigatórios. Valores em px criados em código passam por `LogicalToDeviceUnits`.
+- **Testes:** cada tela tem um teste `*DesignerTests` que confere controles, ordem de tab, Accept/Cancel e o estilo do `InitializeComponent`.
+
 ## Cuidados
 
 - **DPI:** o shell roda em modo SystemAware e os forms são montados em código, com tamanhos em pixels. Conferir as telas com 125% e 150% de escala: botões com `AutoSize`, e nada de altura fixa em label de texto.

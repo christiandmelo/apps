@@ -15,60 +15,46 @@ public sealed record CampoPedido(string Id, string Nome, string MensagemJira, Ca
 /// Pergunta à QA só os campos que o Jira recusou, com um controle por tipo de campo. Se algum campo não for de um tipo suportado,
 /// a tela só explica (não há nova tentativa). O resultado em Valores é o trecho de "fields" a enviar.
 /// </summary>
-public sealed class CamposObrigatoriosForm : Form
+public sealed partial class CamposObrigatoriosForm : FormTema
 {
   private sealed record Linha(CampoPedido Pedido, Func<ValorCampo> Ler, Func<bool> Preenchido);
 
-  private const int LarguraControle = 540;
+  // larguras e margens dos controles criados aqui (depois do InitializeComponent) não passam pelo AutoScale do Designer
+  private int LarguraControle => LogicalToDeviceUnits(540);
+
+  private int Px(int valor) => LogicalToDeviceUnits(valor);
+
+  private Padding Margem(int esquerda, int cima, int direita, int baixo) => new(Px(esquerda), Px(cima), Px(direita), Px(baixo));
+
 
   private readonly List<Linha> _linhas = new();
-  private readonly CheckBox _chkLembrar;
 
   /// <summary>True quando a tela só informa que há campo não suportado (sem botão de confirmar).</summary>
   public bool SomenteAviso { get; }
 
   public JsonObject Valores { get; private set; } = new();
 
-  public bool Lembrar => _chkLembrar.Checked;
+  public bool Lembrar => chkLembrar.Checked;
 
   private readonly IReadOnlyDictionary<string, string> _sugestoes;
 
   /// <param name="sugestoes">Nome do campo → valor sugerido (PadroesTestEvidence.SugestoesDefeito: arquivo de padrões + configs.json); só pré-preenche.</param>
   public CamposObrigatoriosForm(string projeto, IReadOnlyList<CampoPedido> campos, IReadOnlyDictionary<string, string>? sugestoes = null)
   {
+    InitializeComponent();
     _sugestoes = sugestoes ?? new Dictionary<string, string>();
     SomenteAviso = campos.Any(c => !c.Suportado);
     Text = SomenteAviso ? "Campo obrigatório não suportado" : "Campos obrigatórios do Jira";
     Icon = IconeApp.Obter();
-    ClientSize = new Size(620, SomenteAviso ? 340 : 560);
+    if (SomenteAviso) ClientSize = LogicalToDeviceUnits(new Size(620, 340));
 
-    var fluxo = new FlowLayoutPanel
-    {
-      Dock = DockStyle.Fill,
-      FlowDirection = FlowDirection.TopDown,
-      WrapContents = false,
-      AutoScroll = true,
-      Padding = Padding.Empty
-    };
-
-    var intro = Tema.Rotulo(SomenteAviso
+    rotIntro.Text = SomenteAviso
       ? "Não foi possível criar o defeito."
-      : $"O Jira exige estes campos para criar o defeito no projeto {projeto}. Confira ou informe os valores (só estes serão perguntados).");
-    intro.MaximumSize = new Size(LarguraControle, 0);
-    intro.Margin = new Padding(0, 0, 0, 8);
-    fluxo.Controls.Add(intro);
-
-    _chkLembrar = new CheckBox
-    {
-      Text = $"Lembrar estes valores para o projeto {projeto}",
-      AutoSize = true,
-      Checked = true,
-      Margin = new Padding(0, 8, 0, 0)
-    };
-
-    var principal = Tema.BotaoPrimario("Criar defeito");
-    var cancelar = Tema.BotaoSecundario(SomenteAviso ? "Fechar" : "Cancelar");
-    cancelar.DialogResult = DialogResult.Cancel;
+      : $"O Jira exige estes campos para criar o defeito no projeto {projeto}. Confira ou informe os valores (só estes serão perguntados).";
+    chkLembrar.Text = $"Lembrar estes valores para o projeto {projeto}";
+    btnCancelar.Text = SomenteAviso ? "Fechar" : "Cancelar";
+    // o "Lembrar" vem do Designer dentro do fluxo: sai agora e volta no fim, depois dos campos montados em código
+    flpCampos.Controls.Remove(chkLembrar);
 
     if (SomenteAviso)
     {
@@ -78,29 +64,29 @@ public sealed class CamposObrigatoriosForm : Form
           $"O Jira exige o campo '{c.Nome}', que o TestEvidence ainda não sabe preencher. " +
           "Crie o defeito manualmente ou peça a inclusão desse tipo de campo.");
         l.MaximumSize = new Size(LarguraControle, 0);
-        l.Margin = new Padding(0, 0, 0, 2);
-        fluxo.Controls.Add(l);
+        l.Margin = Margem(0, 0, 0, 2);
+        flpCampos.Controls.Add(l);
         if (c.MensagemJira.Length > 0)
         {
           var m = Tema.RotuloSecundario($"Jira: {c.MensagemJira}");
           m.MaximumSize = new Size(LarguraControle, 0);
-          m.Margin = new Padding(0, 0, 0, 12);
-          fluxo.Controls.Add(m);
+          m.Margin = Margem(0, 0, 0, 12);
+          flpCampos.Controls.Add(m);
         }
       }
-      principal.Visible = false;
+      btnCriar.Visible = false;
+      AcceptButton = btnCancelar;
     }
     else
     {
-      foreach (var c in campos) AdicionarCampo(fluxo, c);
-      fluxo.Controls.Add(_chkLembrar);
-      principal.Click += (_, _) => Confirmar();
+      foreach (var c in campos) AdicionarCampo(flpCampos, c);
+      flpCampos.Controls.Add(chkLembrar);
     }
 
-    Tema.Dialogo(this, fluxo, principal, cancelar);
-    if (SomenteAviso) AcceptButton = cancelar;
-    ActiveControl = fluxo.Controls.OfType<Control>().FirstOrDefault(c => c is TextBox or ComboBox or CheckedListBox or NumericUpDown);
+    ActiveControl = flpCampos.Controls.OfType<Control>().FirstOrDefault(c => c is TextBox or ComboBox or CheckedListBox or NumericUpDown);
   }
+
+  private void btnCriar_Click(object? sender, EventArgs e) => Confirmar();
 
   // ---------- um controle por tipo ----------
 
@@ -109,13 +95,13 @@ public sealed class CamposObrigatoriosForm : Form
     var meta = pedido.Meta!;
     var rotulo = Tema.Rotulo(meta.Nome);
     rotulo.Font = Tema.FonteSemibold;
-    rotulo.Margin = new Padding(0, 6, 0, 2);
+    rotulo.Margin = Margem(0, 6, 0, 2);
     fluxo.Controls.Add(rotulo);
     if (pedido.MensagemJira.Length > 0)
     {
       var msg = Tema.RotuloSecundario(pedido.MensagemJira);
       msg.MaximumSize = new Size(LarguraControle, 0);
-      msg.Margin = new Padding(0, 0, 0, 2);
+      msg.Margin = Margem(0, 0, 0, 2);
       fluxo.Controls.Add(msg);
     }
 
@@ -123,7 +109,7 @@ public sealed class CamposObrigatoriosForm : Form
     {
       case "number":
       {
-        var n = new NumericUpDown { Width = 200, DecimalPlaces = 0, Minimum = -1_000_000_000, Maximum = 1_000_000_000, Margin = new Padding(0, 0, 0, 8) };
+        var n = new NumericUpDown { Width = Px(200), DecimalPlaces = 0, Minimum = -1_000_000_000, Maximum = 1_000_000_000, Margin = Margem(0, 0, 0, 8) };
         Tema.EstilizarCampo(n);
         fluxo.Controls.Add(n);
         _linhas.Add(new Linha(pedido, () => ValorCampo.DeTexto(n.Value.ToString(CultureInfo.InvariantCulture)), () => true));
@@ -135,10 +121,10 @@ public sealed class CamposObrigatoriosForm : Form
         var dt = meta.Tipo.Equals("datetime", StringComparison.OrdinalIgnoreCase);
         var d = new DateTimePicker
         {
-          Width = 220,
+          Width = Px(220),
           Format = dt ? DateTimePickerFormat.Custom : DateTimePickerFormat.Short,
           CustomFormat = "dd/MM/yyyy HH:mm",
-          Margin = new Padding(0, 0, 0, 8)
+          Margin = Margem(0, 0, 0, 8)
         };
         fluxo.Controls.Add(d);
         _linhas.Add(new Linha(pedido, () => ValorCampo.DeData(new DateTimeOffset(dt ? d.Value : d.Value.Date)), () => true));
@@ -157,11 +143,11 @@ public sealed class CamposObrigatoriosForm : Form
       case "option-with-child":
       {
         var pai = Combo(meta.ValoresPermitidos);
-        pai.Width = LarguraControle / 2 - 6;
-        pai.Margin = new Padding(0, 0, 0, 4);
+        pai.Width = LarguraControle / 2 - Px(6);
+        pai.Margin = Margem(0, 0, 0, 4);
         var filho = Combo(Array.Empty<OpcaoCampo>());
-        filho.Width = LarguraControle / 2 - 6;
-        filho.Margin = new Padding(0, 0, 0, 8);
+        filho.Width = LarguraControle / 2 - Px(6);
+        filho.Margin = Margem(0, 0, 0, 8);
         pai.SelectedIndexChanged += (_, _) =>
         {
           filho.Items.Clear();
@@ -176,8 +162,8 @@ public sealed class CamposObrigatoriosForm : Form
         }
         if (pai.SelectedItem == null) filho.Enabled = false;
         // pai e filho lado a lado
-        var linha = new FlowLayoutPanel { Width = LarguraControle, Height = 42, WrapContents = false, Margin = new Padding(0, 0, 0, 4), Padding = Padding.Empty };
-        pai.Margin = new Padding(0, 0, 8, 0);
+        var linha = new FlowLayoutPanel { Width = LarguraControle, Height = Px(42), WrapContents = false, Margin = Margem(0, 0, 0, 4), Padding = Padding.Empty };
+        pai.Margin = Margem(0, 0, 8, 0);
         filho.Margin = Padding.Empty;
         linha.Controls.Add(pai);
         linha.Controls.Add(filho);
@@ -192,10 +178,10 @@ public sealed class CamposObrigatoriosForm : Form
         var lista = new CheckedListBox
         {
           Width = LarguraControle,
-          Height = Math.Clamp(meta.ValoresPermitidos.Count * 20 + 6, 60, 130),
+          Height = Px(Math.Clamp(meta.ValoresPermitidos.Count * 20 + 6, 60, 130)),
           CheckOnClick = true,
           IntegralHeight = false,
-          Margin = new Padding(0, 0, 0, 8)
+          Margin = Margem(0, 0, 0, 8)
         };
         Tema.EstilizarCampo(lista);
         foreach (var o in meta.ValoresPermitidos) lista.Items.Add(o, o.Id == meta.Padrao?.Id);
@@ -212,10 +198,10 @@ public sealed class CamposObrigatoriosForm : Form
         {
           Width = LarguraControle,
           Multiline = multi,
-          Height = multi ? 70 : 28,
+          Height = Px(multi ? 70 : 28),
           ScrollBars = multi ? ScrollBars.Vertical : ScrollBars.None,
           AcceptsReturn = multi,
-          Margin = new Padding(0, 0, 0, 8)
+          Margin = Margem(0, 0, 0, 8)
         };
         Tema.EstilizarCampo(t);
         if (meta.Tipo.Equals("user", StringComparison.OrdinalIgnoreCase)) t.PlaceholderText = "login do usuário no Jira";
@@ -227,9 +213,9 @@ public sealed class CamposObrigatoriosForm : Form
     }
   }
 
-  private static ComboBox Combo(IReadOnlyList<OpcaoCampo> opcoes)
+  private ComboBox Combo(IReadOnlyList<OpcaoCampo> opcoes)
   {
-    var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = LarguraControle, Margin = new Padding(0, 0, 0, 8) };
+    var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = LarguraControle, Margin = Margem(0, 0, 0, 8) };
     Tema.EstilizarCampo(c);
     c.Items.AddRange(opcoes.Cast<object>().ToArray());
     return c;

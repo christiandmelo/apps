@@ -4,9 +4,8 @@ using TestEvidence.Models;
 
 namespace TestEvidence.UI;
 
-public sealed class NovaSessaoForm : Form
+public sealed partial class NovaSessaoForm : FormTema
 {
-  private readonly CabecalhoSessaoPanel _cabecalho = new(comEtapas: true);
   private readonly ConfiguracaoApp _config;
 
   /// <summary>Dados preenchidos (ainda sem Id/Inicio: quem cria a sessão é o repositório).</summary>
@@ -15,14 +14,10 @@ public sealed class NovaSessaoForm : Form
   /// <param name="modelo">Novo cenário: sessão já preenchida com os dados da tarefa (ver CenariosDaTarefa.NovoCenarioDe); null = nova evidência.</param>
   public NovaSessaoForm(ConfiguracaoApp config, SessaoEvidencia? modelo = null)
   {
+    InitializeComponent();
     _config = config;
-    Text = "Nova evidência";
     Icon = IconeApp.Obter();
-    FormBorderStyle = FormBorderStyle.FixedDialog;
-    StartPosition = FormStartPosition.CenterParent;
-    MaximizeBox = MinimizeBox = false;
-    ShowInTaskbar = false;
-    ClientSize = new Size(640, 672);
+    // AcceptButton fica vazio de propósito: os campos multilinha do cabeçalho usam Enter
 
     if (modelo != null)
     {
@@ -45,32 +40,25 @@ public sealed class NovaSessaoForm : Form
       Dados.Etapas = new List<string>(config.EtapasPadrao);
       Dados.EtapaAtual = Dados.Etapas.FirstOrDefault() ?? "Antes";
     }
-    _cabecalho.UsarPassosComoEtapas = config.Jira.UsarPassosComoEtapas;
-    _cabecalho.Carregar(Dados, config.AmbientesUsados);
+    cabecalho.UsarPassosComoEtapas = config.Jira.UsarPassosComoEtapas;
+    cabecalho.Carregar(Dados, config.AmbientesUsados);
 
-    var iniciar = Tema.BotaoPrimario("Iniciar");
-    var cancelar = Tema.BotaoSecundario("Cancelar");
-    cancelar.DialogResult = DialogResult.Cancel;
-    iniciar.Click += (_, _) => Confirmar();
+    if (modelo != null) Shown += (_, _) => cabecalho.FocarCenario();
 
-    var corpo = new Panel();
-    corpo.Controls.Add(_cabecalho);
-    Tema.Dialogo(this, corpo, iniciar, cancelar);
-    AcceptButton = null;   // campos multilinha usam Enter
-    if (modelo != null) Shown += (_, _) => _cabecalho.FocarCenario();
-
-    // altura ajustada ao conteúdo: cabeçalho + padding do corpo (16+16) + rodapé (62)
-    ClientSize = new Size(640, _cabecalho.GetPreferredSize(new Size(600, 0)).Height + 32 + 62);
+    // altura ajustada ao conteúdo: cabeçalho + padding do corpo + rodapé
+    ClientSize = new Size(ClientSize.Width, cabecalho.GetPreferredSize(new Size(pnlConteudo.Width, 0)).Height + pnlCorpo.Padding.Vertical + pnlRodape.Height);
   }
+
+  private void btnIniciar_Click(object? sender, EventArgs e) => Confirmar();
 
   private void Confirmar()
   {
-    if (_cabecalho.Tarefa.Length == 0)
+    if (cabecalho.Tarefa.Length == 0)
     {
       MessageBox.Show(this, "Informe a tarefa.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
       return;
     }
-    _cabecalho.Aplicar(Dados);
+    cabecalho.Aplicar(Dados);
 
     _config.UltimoTestador = Dados.Testador;
     if (Dados.ClienteId.Length > 0) _config.UltimoClienteId = Dados.ClienteId;

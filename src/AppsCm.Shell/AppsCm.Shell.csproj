@@ -4,6 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- o designer do VS abre sempre a 100%: evita congelar valores escalados (150%) no .Designer.cs -->
+    <ForceDesignerDPIUnaware>true</ForceDesignerDPIUnaware>
     <AssemblyName>AppsCm</AssemblyName>
     <ApplicationIcon>favicon.ico</ApplicationIcon>
     <!-- O pacote Microsoft.Web.WebView2, trazido transitivamente pelo TestCoverageUI.UI,

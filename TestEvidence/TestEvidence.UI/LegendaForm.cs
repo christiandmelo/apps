@@ -2,93 +2,52 @@ using AppsCm.Visual;
 
 namespace TestEvidence.UI;
 
-public sealed class LegendaForm : Form
+public sealed partial class LegendaForm : FormTema
 {
-  private readonly TextBox _txtLegenda = new()
-  {
-    Multiline = true,
-    AcceptsReturn = false,
-    ScrollBars = ScrollBars.Vertical,
-    Dock = DockStyle.Fill
-  };
-  private readonly ComboBox _cboEtapa = new() { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Top };
-
-  public string Legenda => _txtLegenda.Text.Trim();
-  public string Etapa => _cboEtapa.Text;
+  public string Legenda => txtLegenda.Text.Trim();
+  public string Etapa => cboEtapa.Text;
   public bool Descartado { get; private set; }
 
   public LegendaForm(Bitmap print, IEnumerable<string> etapas, string etapaAtual)
   {
-    Text = "Legenda da evidência";
-    FormBorderStyle = FormBorderStyle.FixedToolWindow;
-    StartPosition = FormStartPosition.Manual;
-    TopMost = true;
-    ShowInTaskbar = false;
-    ClientSize = new Size(640, 190);
-    Tema.Aplicar(this);
-
-    var miniatura = new PictureBox
-    {
-      Dock = DockStyle.Left,
-      Width = 220,
-      SizeMode = PictureBoxSizeMode.Zoom,
-      BorderStyle = BorderStyle.None,
-      Image = CriarMiniatura(print, 220, 150)
-    };
-
-    Tema.EstilizarCampo(_cboEtapa);
-    Tema.EstilizarCampo(_txtLegenda);
-    _cboEtapa.Items.AddRange(etapas.Cast<object>().ToArray());
-    _cboEtapa.Text = etapaAtual;
-    if (_cboEtapa.SelectedIndex < 0 && _cboEtapa.Items.Count > 0) _cboEtapa.SelectedIndex = 0;
-
-    var dica = new Label
-    {
-      Dock = DockStyle.Bottom,
-      Height = 40,
-      // fonte menor só nesta dica: a frase completa precisa caber numa linha ao lado dos botões
-      Font = new Font(Tema.Fonte.FontFamily, 8.5f),
-      ForeColor = Tema.TextoSecundario,
-      Text = "Enter salva • Shift+Enter quebra linha • Esc salva sem legenda"
-    };
-    var descartar = Tema.BotaoPerigo("Descartar");
-    descartar.Dock = DockStyle.Left;
-    descartar.Click += (_, _) => { Descartado = true; DialogResult = DialogResult.Cancel; };
-    var salvar = Tema.BotaoPrimario("Salvar");
-    salvar.Dock = DockStyle.Right;
-    salvar.Margin = Padding.Empty;
-    salvar.Click += (_, _) => DialogResult = DialogResult.OK;
-    var botoes = new Panel { Dock = DockStyle.Bottom, Height = 34 };
-    botoes.Controls.Add(salvar);
-    botoes.Controls.Add(descartar);
-
-    var direita = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 4, 0, 4) };
-    direita.Controls.Add(_txtLegenda);
-    direita.Controls.Add(dica);
-    direita.Controls.Add(botoes);
-    direita.Controls.Add(_cboEtapa);
-
-    Controls.Add(direita);
-    Controls.Add(miniatura);
-
-    _txtLegenda.KeyDown += (_, e) =>
-    {
-      if (e.KeyCode == Keys.Enter)
-      {
-        e.SuppressKeyPress = true;
-        if (e.Shift) _txtLegenda.SelectedText = Environment.NewLine;
-        else DialogResult = DialogResult.OK;
-      }
-      else if (e.KeyCode == Keys.Escape)
-      {
-        e.SuppressKeyPress = true;
-        _txtLegenda.Clear();
-        DialogResult = DialogResult.OK;
-      }
-    };
-    Shown += (_, _) => { Activate(); _txtLegenda.Focus(); };
-    FormClosed += (_, _) => miniatura.Image?.Dispose();
+    InitializeComponent();
+    picMiniatura.Image = CriarMiniatura(print, 220, 150);
+    cboEtapa.Items.AddRange(etapas.Cast<object>().ToArray());
+    cboEtapa.Text = etapaAtual;
+    if (cboEtapa.SelectedIndex < 0 && cboEtapa.Items.Count > 0) cboEtapa.SelectedIndex = 0;
   }
+
+  private void btnDescartar_Click(object? sender, EventArgs e)
+  {
+    Descartado = true;
+    DialogResult = DialogResult.Cancel;
+  }
+
+  private void btnSalvar_Click(object? sender, EventArgs e) => DialogResult = DialogResult.OK;
+
+  private void txtLegenda_KeyDown(object? sender, KeyEventArgs e)
+  {
+    if (e.KeyCode == Keys.Enter)
+    {
+      e.SuppressKeyPress = true;
+      if (e.Shift) txtLegenda.SelectedText = Environment.NewLine;
+      else DialogResult = DialogResult.OK;
+    }
+    else if (e.KeyCode == Keys.Escape)
+    {
+      e.SuppressKeyPress = true;
+      txtLegenda.Clear();
+      DialogResult = DialogResult.OK;
+    }
+  }
+
+  private void LegendaForm_Shown(object? sender, EventArgs e)
+  {
+    Activate();
+    txtLegenda.Focus();
+  }
+
+  private void LegendaForm_FormClosed(object? sender, FormClosedEventArgs e) => picMiniatura.Image?.Dispose();
 
   public void PosicionarPerto(Rectangle referencia)
   {

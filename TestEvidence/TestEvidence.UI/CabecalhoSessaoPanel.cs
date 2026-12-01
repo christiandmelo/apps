@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using AppsCm.Compartilhado;
 using AppsCm.Visual;
 using TestEvidence.Models;
@@ -5,28 +6,17 @@ using TestEvidence.Services.Jira;
 
 namespace TestEvidence.UI;
 
-/// <summary>Campos do cabeçalho da sessão, compartilhados entre Nova sessão e Revisão.</summary>
-public sealed class CabecalhoSessaoPanel : TableLayoutPanel
+/// <summary>Campos do cabeçalho da sessão, compartilhados entre Nova sessão e Revisão.
+/// Layout no designer (CabecalhoSessaoPanel.Designer.cs); aqui ficam os dados, o catálogo e a importação do Jira.</summary>
+public sealed partial class CabecalhoSessaoPanel : UserControl
 {
-  private readonly TextBox _tarefa = new() { Dock = DockStyle.Fill };
-  private readonly ComboBox _cliente = ComboCatalogo();
-  private readonly ComboBox _projeto = ComboCatalogo();
-  private readonly Label _dicaCliente = Dica();
-  private readonly Label _dicaProjeto = Dica();
-  private readonly TextBox _titulo = new() { Dock = DockStyle.Fill };
-  private readonly TextBox _requisito = Multilinha(60);
-  private readonly TextBox _cenario = Multilinha(60);
-  private readonly ComboBox _ambiente = new() { Dock = DockStyle.Fill };
-  private readonly TextBox _testador = new() { Dock = DockStyle.Fill };
-  private readonly TextBox? _etapas;
-  private CatalogoClientes _catalogo = CatalogoClientes.Carregar();
+  private CatalogoClientes _catalogo = null!;   // carregado no construtor (fora do Designer)
 
   // ---------- Jira (só a UI; a conexão é a do shell, relida a cada novo painel) ----------
   private const int LimiteRequisito = 2000;
-  private readonly Button _btnJira = Tema.ComoSecundario(new Button { Text = "Buscar no Jira", Size = new Size(124, 30) }, tamanhoFixo: true);
-  private readonly Panel _espacoJira = new() { Dock = DockStyle.Right, Width = 8 };
   private CancellationTokenSource? _cts;
   private bool _buscando;
+  private bool _comEtapas = true;
   private string _jiraProjetoChave = "";   // chave do projeto do Jira importado: vai para o catálogo ao confirmar
   private string _jiraProjetoNome = "";    // nome do projeto preenchido pela importação (a chave só vale se a QA o manteve)
   private string _jiraChave = "";
@@ -41,124 +31,61 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   /// <summary>Chave da tarefa importada do Jira (vazia se a sessão não veio do Jira).</summary>
   public string JiraChave => _jiraChave;
 
-  public CabecalhoSessaoPanel(bool comEtapas)
+  /// <summary>Mostra o campo "Etapas (uma por linha)". Em tempo de projeto ele fica sempre visível, para poder ser editado.</summary>
+  [DefaultValue(true)]
+  public bool ComEtapas
   {
-    ColumnCount = 2;
-    Dock = DockStyle.Top;
-    AutoSize = true;
-    Padding = Padding.Empty;
-    ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
-    ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-
-    Linha("Tarefa *", CriarCampoTarefa(), 26, estilizar: false);
-    Linha("Cliente", ComDica(_cliente, _dicaCliente), 44, estilizar: false);
-    Linha("Projeto", ComDica(_projeto, _dicaProjeto), 44, estilizar: false);
-    Linha("Título", _titulo, 26);
-    Linha("Requisito", _requisito, 66);
-    Linha("Cenário / Pré-condições", _cenario, 66);
-    Linha("Ambiente", _ambiente, 26);
-    Linha("Testador", _testador, 26);
-    if (comEtapas)
+    get => _comEtapas;
+    set
     {
-      _etapas = Multilinha(66);
-      Linha("Etapas (uma por linha)", _etapas, 70);
+      _comEtapas = value;
+      if (DesignMode) return;
+      rotEtapas.Visible = txtEtapas.Visible = value;
     }
+  }
 
-    _cliente.TextChanged += (_, _) => AoMudarCliente();
-    _projeto.TextChanged += (_, _) => AtualizarDicas();
+  public CabecalhoSessaoPanel()
+  {
+    InitializeComponent();
+    // no Designer do Visual Studio o painel não lê dados do usuário nem se liga ao catálogo
+    if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+    _catalogo = CatalogoClientes.Carregar();
+    btnJira.Visible = pnlEspacoJira.Visible = ConexaoJira.Carregar().Configurada;
     CatalogoClientes.Alterado += AoAlterarCatalogo;
+    Disposed += CabecalhoSessaoPanel_Disposed;
   }
 
-  protected override void Dispose(bool disposing)
+  private void CabecalhoSessaoPanel_Disposed(object? sender, EventArgs e)
   {
-    if (disposing)
-    {
-      CatalogoClientes.Alterado -= AoAlterarCatalogo;
-      try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
-      _cts?.Dispose();
-    }
-    base.Dispose(disposing);
+    CatalogoClientes.Alterado -= AoAlterarCatalogo;
+    try { _cts?.Cancel(); } catch (ObjectDisposedException) { }
+    _cts?.Dispose();
   }
 
-  /// <summary>Campo Tarefa com o botão "Buscar no Jira" à direita (visível só com o Jira configurado).</summary>
-  private Control CriarCampoTarefa()
-  {
-    Tema.EstilizarCampo(_tarefa);
-    _btnJira.Dock = DockStyle.Right;
-    _btnJira.Visible = _espacoJira.Visible = ConexaoJira.Carregar().Configurada;
-    _btnJira.Click += async (_, _) => await BuscarAsync(atualizar: false);
-    _tarefa.KeyDown += (_, e) =>
-    {
-      if (e.KeyCode != Keys.Enter || !_btnJira.Visible) return;
-      e.SuppressKeyPress = true;
-      e.Handled = true;
-      _ = BuscarAsync(atualizar: false);
-    };
+  private async void btnJira_Click(object? sender, EventArgs e) => await BuscarAsync(atualizar: false);
 
-    var painel = new Panel { Dock = DockStyle.Fill, Height = 28 };
-    painel.Controls.Add(_tarefa);
-    painel.Controls.Add(_espacoJira);
-    painel.Controls.Add(_btnJira);
-    return painel;
+  private void txtTarefa_KeyDown(object? sender, KeyEventArgs e)
+  {
+    if (e.KeyCode != Keys.Enter || !btnJira.Visible) return;
+    e.SuppressKeyPress = true;
+    e.Handled = true;
+    _ = BuscarAsync(atualizar: false);
   }
 
-  private static ComboBox ComboCatalogo()
+  private void cboCliente_TextChanged(object? sender, EventArgs e)
   {
-    var c = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDown };
-    c.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-    c.AutoCompleteSource = AutoCompleteSource.ListItems;
-    Tema.EstilizarCampo(c);
-    return c;
+    if (!DesignMode) AoMudarCliente();
   }
 
-  private static Label Dica() => new()
+  private void cboProjeto_TextChanged(object? sender, EventArgs e)
   {
-    Text = "(novo, será criado)",
-    AutoSize = true,
-    Dock = DockStyle.Bottom,
-    TextAlign = ContentAlignment.MiddleLeft,
-    ForeColor = Tema.TextoSecundario,
-    Padding = new Padding(0, 2, 0, 0),
-    Visible = false
-  };
-
-  private static Panel ComDica(ComboBox combo, Label dica)
-  {
-    // a dica fica abaixo do combo, que mantém a mesma largura dos demais campos
-    var painel = new Panel { Dock = DockStyle.Fill, Height = 28 };
-    combo.Dock = DockStyle.Top;
-    painel.Controls.Add(combo);
-    painel.Controls.Add(dica);
-    return painel;
+    if (!DesignMode) AtualizarDicas();
   }
 
-  private static TextBox Multilinha(int altura) => new()
-  {
-    Multiline = true,
-    AcceptsReturn = true,
-    ScrollBars = ScrollBars.None,
-    Dock = DockStyle.Fill,
-    Height = altura
-  };
-
-  private void Linha(string rotulo, Control campo, int altura, bool estilizar = true)
-  {
-    RowStyles.Add(new RowStyle(SizeType.Absolute, altura + 10));
-    var lbl = Tema.Rotulo(rotulo);
-    lbl.AutoSize = false;
-    lbl.Dock = DockStyle.Fill;
-    // em linhas altas (multilinha ou com dica) o rótulo fica alinhado ao topo do campo
-    lbl.TextAlign = altura > 40 ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft;
-    if (altura > 40) lbl.Padding = new Padding(0, 8, 0, 0);
-    if (estilizar) Tema.EstilizarCampo(campo);
-    Controls.Add(lbl);
-    Controls.Add(campo);
-  }
-
-  public string Tarefa => _tarefa.Text.Trim();
+  public string Tarefa => txtTarefa.Text.Trim();
 
   /// <summary>Leva o foco ao campo Cenário (novo cenário: é o único que a QA precisa preencher).</summary>
-  public void FocarCenario() => _cenario.Focus();
+  public void FocarCenario() => txtCenario.Focus();
 
   // ---------- cliente e projeto (catálogo compartilhado) ----------
 
@@ -176,30 +103,30 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
 
   private void PreencherClientes()
   {
-    var texto = _cliente.Text;
-    _cliente.Items.Clear();
-    _cliente.Items.AddRange(_catalogo.Clientes.Where(c => c.Ativo).Select(c => c.Nome).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToArray());
-    _cliente.Text = texto;
+    var texto = cboCliente.Text;
+    cboCliente.Items.Clear();
+    cboCliente.Items.AddRange(_catalogo.Clientes.Where(c => c.Ativo).Select(c => c.Nome).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToArray());
+    cboCliente.Text = texto;
   }
 
   private Cliente? ClienteDigitado()
   {
-    var texto = _cliente.Text.Trim();
+    var texto = cboCliente.Text.Trim();
     return texto.Length == 0 ? null : _catalogo.Clientes.FirstOrDefault(c => VinculoCatalogo.NomeIgual(c.Nome, texto));
   }
 
   private void PreencherProjetos()
   {
-    var texto = _projeto.Text;
-    _projeto.Items.Clear();
+    var texto = cboProjeto.Text;
+    cboProjeto.Items.Clear();
     if (ClienteDigitado() is { } cliente)
-      _projeto.Items.AddRange(cliente.Projetos.Where(p => p.Ativo).Select(p => p.Nome).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToArray());
-    _projeto.Text = texto;
+      cboProjeto.Items.AddRange(cliente.Projetos.Where(p => p.Ativo).Select(p => p.Nome).OrderBy(n => n, StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToArray());
+    cboProjeto.Text = texto;
   }
 
   private void AoMudarCliente()
   {
-    _projeto.Enabled = _cliente.Text.Trim().Length > 0;
+    cboProjeto.Enabled = cboCliente.Text.Trim().Length > 0;
     PreencherProjetos();
     AtualizarDicas();
   }
@@ -207,35 +134,38 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   private void AtualizarDicas()
   {
     var cliente = ClienteDigitado();
-    var textoCliente = _cliente.Text.Trim();
-    var textoProjeto = _projeto.Text.Trim();
-    _dicaCliente.Visible = textoCliente.Length > 0 && cliente == null;
-    _dicaProjeto.Visible = textoCliente.Length > 0 && textoProjeto.Length > 0 &&
+    var textoCliente = cboCliente.Text.Trim();
+    var textoProjeto = cboProjeto.Text.Trim();
+    // a visibilidade vem de variáveis: Visible só devolve true com a tela já visível, e Carregar roda antes disso
+    var dicaCliente = textoCliente.Length > 0 && cliente == null;
+    var dicaProjeto = textoCliente.Length > 0 && textoProjeto.Length > 0 &&
       (cliente == null || !cliente.Projetos.Any(p => VinculoCatalogo.NomeIgual(p.Nome, textoProjeto)));
+    rotDicaCliente.Visible = dicaCliente;
+    rotDicaProjeto.Visible = dicaProjeto;
 
-    // a linha só reserva espaço para a dica quando ela aparece (linhas 1 e 2: Cliente e Projeto)
-    RowStyles[1].Height = _dicaCliente.Visible ? 54 : 36;
-    RowStyles[2].Height = _dicaProjeto.Visible ? 54 : 36;
+    // a linha só reserva espaço para a dica quando ela aparece (linhas 1 e 2: Cliente e Projeto); os px são do layout de 96 DPI
+    tblCampos.RowStyles[1].Height = LogicalToDeviceUnits(dicaCliente ? 54 : 36);
+    tblCampos.RowStyles[2].Height = LogicalToDeviceUnits(dicaProjeto ? 54 : 36);
   }
 
   public void Carregar(SessaoEvidencia s, IEnumerable<string> ambientes)
   {
     _catalogo = CatalogoClientes.Carregar();
-    _tarefa.Text = s.Tarefa;
+    txtTarefa.Text = s.Tarefa;
     var (cliente, projeto) = VinculoCatalogo.Nomes(s, _catalogo);
     PreencherClientes();
-    _cliente.Text = cliente;
+    cboCliente.Text = cliente;
     PreencherProjetos();
-    _projeto.Text = projeto;
+    cboProjeto.Text = projeto;
     AoMudarCliente();
-    _titulo.Text = s.Titulo;
-    _requisito.Text = s.Requisito;
-    _cenario.Text = s.Cenario;
-    _ambiente.Items.Clear();
-    _ambiente.Items.AddRange(ambientes.Cast<object>().ToArray());
-    _ambiente.Text = s.Ambiente;
-    _testador.Text = s.Testador;
-    if (_etapas != null) _etapas.Text = string.Join(Environment.NewLine, s.Etapas);
+    txtTitulo.Text = s.Titulo;
+    txtRequisito.Text = s.Requisito;
+    txtCenario.Text = s.Cenario;
+    cboAmbiente.Items.Clear();
+    cboAmbiente.Items.AddRange(ambientes.Cast<object>().ToArray());
+    cboAmbiente.Text = s.Ambiente;
+    txtTestador.Text = s.Testador;
+    if (ComEtapas) txtEtapas.Text = string.Join(Environment.NewLine, s.Etapas);
     _jiraChave = s.JiraChave;
     _jiraUrl = s.JiraUrlIssue;
     _casoChave = s.CasoTesteChave;
@@ -246,23 +176,23 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   /// <summary>Copia os campos para a sessão; cliente e projeto novos são criados no catálogo agora (nunca ao sair do campo).</summary>
   public void Aplicar(SessaoEvidencia s)
   {
-    s.Tarefa = _tarefa.Text.Trim();
+    s.Tarefa = txtTarefa.Text.Trim();
     // se a QA trocou o projeto sugerido pela importação, a chave do Jira não é dela: não vincula
-    var chaveJira = _jiraProjetoNome.Length > 0 && VinculoCatalogo.NomeIgual(_projeto.Text.Trim(), _jiraProjetoNome) ? _jiraProjetoChave : null;
-    if (!VinculoCatalogo.Vincular(s, _cliente.Text, _projeto.Text, chaveJira))
+    var chaveJira = _jiraProjetoNome.Length > 0 && VinculoCatalogo.NomeIgual(cboProjeto.Text.Trim(), _jiraProjetoNome) ? _jiraProjetoChave : null;
+    if (!VinculoCatalogo.Vincular(s, cboCliente.Text, cboProjeto.Text, chaveJira))
     {
       MessageBox.Show(FindForm(),
         "Não foi possível gravar o cliente/projeto no catálogo compartilhado. A evidência será salva só com os nomes e o vínculo será refeito na próxima gravação.",
         "Catálogo de clientes", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
-    s.Titulo = _titulo.Text.Trim();
-    s.Requisito = _requisito.Text.Trim();
-    s.Cenario = _cenario.Text.Trim();
-    s.Ambiente = _ambiente.Text.Trim();
-    s.Testador = _testador.Text.Trim();
-    if (_etapas != null)
+    s.Titulo = txtTitulo.Text.Trim();
+    s.Requisito = txtRequisito.Text.Trim();
+    s.Cenario = txtCenario.Text.Trim();
+    s.Ambiente = cboAmbiente.Text.Trim();
+    s.Testador = txtTestador.Text.Trim();
+    if (ComEtapas)
     {
-      s.Etapas = _etapas.Lines.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToList();
+      s.Etapas = txtEtapas.Lines.Select(l => l.Trim()).Where(l => l.Length > 0).Distinct().ToList();
       if (s.Etapas.Count == 0) s.Etapas.Add("Evidências");
       if (!s.Etapas.Contains(s.EtapaAtual)) s.EtapaAtual = s.Etapas[0];
     }
@@ -286,8 +216,8 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
 
   private void Ocupado(bool ocupado)
   {
-    _btnJira.Enabled = !ocupado;
-    _tarefa.Enabled = !ocupado;
+    btnJira.Enabled = !ocupado;
+    txtTarefa.Enabled = !ocupado;
     (FindForm() ?? (Control)this).UseWaitCursor = ocupado;
   }
 
@@ -295,7 +225,7 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
   private async Task BuscarAsync(bool atualizar)
   {
     if (_buscando || IsDisposed) return;
-    var chave = atualizar ? _jiraChave : _tarefa.Text.Trim();
+    var chave = atualizar ? _jiraChave : txtTarefa.Text.Trim();
     if (chave.Length == 0)
     {
       MessageBox.Show(FindForm(), "Informe a tarefa para buscar no Jira.", "Buscar no Jira", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -353,7 +283,7 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
       if (!IsDisposed)
       {
         Ocupado(false);
-        _tarefa.Focus();
+        txtTarefa.Focus();
       }
     }
   }
@@ -379,7 +309,7 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     bool Conflito(TextBox campo, string novo) =>
       novo.Length > 0 && campo.Text.Trim().Length > 0 && campo.Text.Trim() != novo;
     var substituir = true;
-    if (Conflito(_titulo, titulo) || Conflito(_requisito, requisito) || Conflito(_cenario, cenario))
+    if (Conflito(txtTitulo, titulo) || Conflito(txtRequisito, requisito) || Conflito(txtCenario, cenario))
     {
       substituir = MessageBox.Show(FindForm(), "Substituir os campos já preenchidos pelos do Jira?", "Buscar no Jira",
         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
@@ -388,11 +318,11 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     {
       if (novo.Length > 0 && (substituir || campo.Text.Trim().Length == 0)) campo.Text = novo;
     }
-    Definir(_titulo, titulo);
-    Definir(_requisito, requisito);
-    Definir(_cenario, cenario);
+    Definir(txtTitulo, titulo);
+    Definir(txtRequisito, requisito);
+    Definir(txtCenario, cenario);
 
-    if (t.Chave.Length > 0) _tarefa.Text = t.Chave;
+    if (t.Chave.Length > 0) txtTarefa.Text = t.Chave;
     _jiraChave = t.Chave;
     _jiraUrl = t.Url;
     _jiraImportadoEm = DateTime.Now;
@@ -403,10 +333,10 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     {
       _casoChave = caso.Chave;
       _passos = caso.Passos.Select(Copiar).ToList();
-      if (!atualizar && substituir && UsarPassosComoEtapas && _passos.Count > 0 && _etapas != null)
+      if (!atualizar && substituir && UsarPassosComoEtapas && _passos.Count > 0 && ComEtapas)
       {
         var etapas = _passos.Select((_, i) => $"Passo {i + 1}").Append("Resultado");
-        _etapas.Text = string.Join(Environment.NewLine, etapas);
+        txtEtapas.Text = string.Join(Environment.NewLine, etapas);
       }
     }
   }
@@ -419,14 +349,14 @@ public sealed class CabecalhoSessaoPanel : TableLayoutPanel
     if (t.ProjetoChave.Length > 0 && _catalogo.PorChaveJira(t.ProjetoChave) is { } achado)
     {
       var (cliente, projeto) = achado;
-      _cliente.Text = cliente.Nome;   // AoMudarCliente recarrega a lista de projetos
-      _projeto.Text = projeto.Nome;
+      cboCliente.Text = cliente.Nome;   // AoMudarCliente recarrega a lista de projetos
+      cboProjeto.Text = projeto.Nome;
       _jiraProjetoNome = projeto.Nome;
     }
-    else if (t.ProjetoNome.Length > 0 && _projeto.Text.Trim().Length == 0)
+    else if (t.ProjetoNome.Length > 0 && cboProjeto.Text.Trim().Length == 0)
     {
       // sugestão: o projeto será criado no catálogo, já com a chave, quando a evidência for confirmada
-      _projeto.Text = t.ProjetoNome;
+      cboProjeto.Text = t.ProjetoNome;
       _jiraProjetoNome = t.ProjetoNome;
     }
     AtualizarDicas();

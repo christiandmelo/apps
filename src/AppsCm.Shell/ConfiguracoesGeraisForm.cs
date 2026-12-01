@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -7,149 +8,72 @@ using AppsCm.Visual;
 namespace AppsCm.Shell;
 
 /// <summary>Configurações gerais do shell: conexão com o Jira (jira.json) e cadastro de clientes e projetos (clientes.json).</summary>
-public sealed class ConfiguracoesGeraisForm : Form
+public sealed partial class ConfiguracoesGeraisForm : FormTema
 {
   private const string Origem = "shell";
   private readonly ConexaoJira _jira = ConexaoJira.Carregar();
-
-  // Jira
-  private readonly TextBox _url = new() { PlaceholderText = "ex.: https://jiraproducao.totvs.com.br" };
-  private readonly TextBox _token = new() { UseSystemPasswordChar = true };
-  private readonly TextBox _headers = new() { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Horizontal, WordWrap = false };
-  private readonly CheckBox _verificarSsl = new() { Text = "Verificar certificado SSL", AutoSize = true };
-  private readonly NumericUpDown _timeout = new() { Minimum = 5, Maximum = 300, Width = 80 };
-  private readonly Button _testar = Tema.BotaoSecundario("Testar conexão");
-  private readonly Label _resultadoTeste = new() { AutoSize = true, MaximumSize = new Size(560, 0) };
-  private readonly Label _avisoJira = new() { AutoSize = true, ForeColor = Tema.Alerta, MaximumSize = new Size(600, 0) };
   private bool _tokenAlterado;
-
-  // Clientes e projetos
-  private readonly TreeView _arvore = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, HideSelection = false, ItemHeight = 26, ShowLines = false };
-  private readonly CheckBox _mostrarInativos = new() { Text = "Mostrar inativos", AutoSize = true };
-  private readonly TextBox _filtroCliente = new() { PlaceholderText = "Filtrar por cliente", Width = 260 };
-  private readonly Label _avisoCatalogo = new() { Dock = DockStyle.Top, AutoSize = true, ForeColor = Tema.Alerta, MaximumSize = new Size(700, 0), Visible = false };
-  private readonly Button _novoCliente = Tema.BotaoPrimario("Novo cliente");
-  private readonly Button _novoProjeto = Tema.BotaoSecundario("Novo projeto");
-  private readonly Button _renomear = Tema.BotaoSecundario("Renomear");
-  private readonly Button _alternarAtivo = Tema.BotaoPerigo("Desativar");
-  private readonly Button _chaveJira = Tema.BotaoSecundario("Chave do Jira");
 
   private sealed record NoCatalogo(string ClienteId, string? ProjetoId);
 
   public ConfiguracoesGeraisForm()
   {
-    Text = "Configurações gerais";
-    ClientSize = new Size(780, 540);
-
-    var abas = new TabControl { Dock = DockStyle.Fill };
-    var abaJira = new TabPage("Jira");
-    var abaClientes = new TabPage("Clientes e projetos");
-    abaJira.Controls.Add(ConstruirJira());
-    abaClientes.Controls.Add(ConstruirClientes());
-    // clientes é a aba principal (a mais usada); o Jira se configura uma vez
-    abas.TabPages.Add(abaClientes);
-    abas.TabPages.Add(abaJira);
-    Tema.EstilizarAbas(abas);
-
-    var salvar = Tema.BotaoPrimario("Salvar Jira");
-    var fechar = Tema.BotaoSecundario("Fechar");
-    fechar.DialogResult = DialogResult.Cancel;
-    salvar.Click += (_, _) => SalvarJira();
-    Tema.Dialogo(this, abas, salvar, fechar);
-    AcceptButton = null;
-    // o rodapé acompanha a aba: "Salvar Jira" só faz sentido na aba Jira (o catálogo grava a cada ação)
-    void AtualizarRodape() => salvar.Visible = abas.SelectedTab == abaJira;
-    abas.SelectedIndexChanged += (_, _) => AtualizarRodape();
+    InitializeComponent();
+    Tema.EstilizarCampo(numTimeout);   // não há controle do tema para o NumericUpDown
+    // AcceptButton fica vazio de propósito (como no Tema.Dialogo original)
     AtualizarRodape();
-    StartPosition = FormStartPosition.CenterParent;
+    // o designer do Visual Studio instancia a tela: nada de ler arquivos nem assinar eventos estáticos nesse caso
+    if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
     CarregarJira();
     Recarregar();
-
-    _novoCliente.Click += (_, _) => NovoCliente();
-    _novoProjeto.Click += (_, _) => NovoProjeto();
-    _renomear.Click += (_, _) => Renomear();
-    _alternarAtivo.Click += (_, _) => AlternarAtivo();
-    _chaveJira.Click += (_, _) => DefinirChaveJira();
-    _mostrarInativos.CheckedChanged += (_, _) => Recarregar();
-    _filtroCliente.TextChanged += (_, _) => Recarregar();
-    _arvore.AfterSelect += (_, _) => AtualizarBotoes();
-    _testar.Click += async (_, _) => await TestarConexaoAsync();
-    _token.TextChanged += (_, _) => _tokenAlterado = true;
-
     CatalogoClientes.Alterado += AoAlterarCatalogo;
-    FormClosed += (_, _) => CatalogoClientes.Alterado -= AoAlterarCatalogo;
   }
+
+  // o rodapé acompanha a aba: "Salvar Jira" só faz sentido na aba Jira (o catálogo grava a cada ação)
+  private void AtualizarRodape() => btnSalvar.Visible = abas.SelectedTab == tabJira;
+
+  // ---------- eventos ----------
+
+  private void btnSalvar_Click(object? sender, EventArgs e) => SalvarJira();
+  private void abas_SelectedIndexChanged(object? sender, EventArgs e) => AtualizarRodape();
+  private void btnNovoCliente_Click(object? sender, EventArgs e) => NovoCliente();
+  private void btnNovoProjeto_Click(object? sender, EventArgs e) => NovoProjeto();
+  private void btnRenomear_Click(object? sender, EventArgs e) => Renomear();
+  private void btnAlternarAtivo_Click(object? sender, EventArgs e) => AlternarAtivo();
+  private void btnChaveJira_Click(object? sender, EventArgs e) => DefinirChaveJira();
+  private void chkMostrarInativos_CheckedChanged(object? sender, EventArgs e) => Recarregar();
+  private void txtFiltroCliente_TextChanged(object? sender, EventArgs e) => Recarregar();
+  private void arvore_AfterSelect(object? sender, TreeViewEventArgs e) => AtualizarBotoes();
+  private async void btnTestar_Click(object? sender, EventArgs e) => await TestarConexaoAsync();
+  private void txtToken_TextChanged(object? sender, EventArgs e) => _tokenAlterado = true;
+  private void ConfiguracoesGeraisForm_FormClosed(object? sender, FormClosedEventArgs e) => CatalogoClientes.Alterado -= AoAlterarCatalogo;
 
   // ---------- Jira ----------
 
-  private Control ConstruirJira()
-  {
-    var grade = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 2, AutoSize = true, Padding = new Padding(8) };
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-    grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-
-    void Linha(string rotulo, Control campo, int altura = 28)
-    {
-      grade.RowStyles.Add(new RowStyle(SizeType.Absolute, altura + 10));
-      var lbl = Tema.Rotulo(rotulo);
-      lbl.AutoSize = false;
-      lbl.Dock = DockStyle.Fill;
-      lbl.TextAlign = ContentAlignment.MiddleLeft;
-      grade.Controls.Add(lbl);
-      campo.Dock = DockStyle.Fill;
-      grade.Controls.Add(campo);
-    }
-
-    Tema.EstilizarCampo(_url);
-    Tema.EstilizarCampo(_token);
-    Tema.EstilizarCampo(_headers);
-    Tema.EstilizarCampo(_timeout);
-    Linha("URL", _url);
-    Linha("Token", _token);
-    Linha("Headers extras", _headers, 90);
-    Linha("Timeout (s)", _timeout);
-    Linha("", _verificarSsl);
-
-    var rodapeTeste = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = true, Padding = new Padding(8, 4, 8, 0) };
-    _testar.Margin = new Padding(0, 0, 12, 8);
-    _resultadoTeste.Margin = new Padding(0, 8, 0, 0);
-    rodapeTeste.Controls.Add(_testar);
-    rodapeTeste.Controls.Add(_resultadoTeste);
-
-    _avisoJira.Dock = DockStyle.Top;
-    _avisoJira.Padding = new Padding(8);
-
-    var painel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8) };
-    painel.Controls.Add(rodapeTeste);
-    painel.Controls.Add(grade);
-    painel.Controls.Add(_avisoJira);
-    return painel;
-  }
-
   private void CarregarJira()
   {
-    _url.Text = _jira.Url;
-    _headers.Text = string.Join(Environment.NewLine, ConexaoJira.ListarHeaders(_jira.HeadersExtras));
-    _verificarSsl.Checked = _jira.VerificarSsl;
-    _timeout.Value = Math.Clamp(_jira.TimeoutSegundos, (int)_timeout.Minimum, (int)_timeout.Maximum);
-    _token.PlaceholderText = _jira.Token() != null ? "(token salvo, digite para trocar)" : "";
+    txtUrl.Text = _jira.Url;
+    txtHeaders.Text = string.Join(Environment.NewLine, ConexaoJira.ListarHeaders(_jira.HeadersExtras));
+    chkVerificarSsl.Checked = _jira.VerificarSsl;
+    numTimeout.Value = Math.Clamp(_jira.TimeoutSegundos, (int)numTimeout.Minimum, (int)numTimeout.Maximum);
+    txtToken.PlaceholderText = _jira.Token() != null ? "(token salvo, digite para trocar)" : "";
     _tokenAlterado = false;
 
-    _avisoJira.Text = _jira.VersaoMaisNova
+    lblAvisoJira.Text = _jira.VersaoMaisNova
       ? "A configuração do Jira foi criada por uma versão mais nova do apps-cm e não pode ser alterada por esta versão."
       : !_jira.Configurada && string.IsNullOrWhiteSpace(_jira.Url)
         ? "Jira desligado: informe a URL e o token."
         : !string.IsNullOrEmpty(_jira.TokenProtegido) && _jira.Token() == null
           ? "Token não configurado: o token salvo não pôde ser lido neste usuário/máquina. Digite-o novamente."
           : "";
-    _avisoJira.Visible = _avisoJira.Text.Length > 0;
+    lblAvisoJira.Visible = lblAvisoJira.Text.Length > 0;
   }
 
   /// <summary>Monta uma conexão a partir dos campos da tela (sem gravar). Retorna null e avisa se algo for inválido.</summary>
   private ConexaoJira? LerCamposJira()
   {
-    var url = _url.Text.Trim().TrimEnd('/');
+    var url = txtUrl.Text.Trim().TrimEnd('/');
     if (url.Length > 0 && !ConexaoJira.UrlValida(url))
     {
       MessageBox.Show(this, "Informe uma URL completa, começando com http:// ou https://.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -160,11 +84,11 @@ public sealed class ConfiguracoesGeraisForm : Form
     {
       Url = url,
       TokenProtegido = _jira.TokenProtegido,
-      HeadersExtras = string.Join("\n", _headers.Lines.Select(l => l.Trim()).Where(l => l.Length > 0)),
-      VerificarSsl = _verificarSsl.Checked,
-      TimeoutSegundos = (int)_timeout.Value,
+      HeadersExtras = string.Join("\n", txtHeaders.Lines.Select(l => l.Trim()).Where(l => l.Length > 0)),
+      VerificarSsl = chkVerificarSsl.Checked,
+      TimeoutSegundos = (int)numTimeout.Value,
     };
-    if (_tokenAlterado && _token.Text.Length > 0) conexao.DefinirToken(_token.Text.Trim());
+    if (_tokenAlterado && txtToken.Text.Length > 0) conexao.DefinirToken(txtToken.Text.Trim());
     return conexao;
   }
 
@@ -185,7 +109,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     _jira.HeadersExtras = conexao.HeadersExtras;
     _jira.VerificarSsl = conexao.VerificarSsl;
     _jira.TimeoutSegundos = conexao.TimeoutSegundos;
-    _token.Clear();
+    txtToken.Clear();
     CarregarJira();
     MessageBox.Show(this, "Configuração do Jira salva.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
   }
@@ -197,7 +121,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     var token = conexao.Token();
     if (token == null) { MostrarResultado("Token não configurado.", Tema.Perigo); return; }
 
-    _testar.Enabled = false;
+    btnTestar.Enabled = false;
     MostrarResultado("Testando...", Tema.TextoSecundario);
     try
     {
@@ -237,7 +161,7 @@ public sealed class ConfiguracoesGeraisForm : Form
     }
     finally
     {
-      _testar.Enabled = true;
+      btnTestar.Enabled = true;
     }
   }
 
@@ -256,35 +180,11 @@ public sealed class ConfiguracoesGeraisForm : Form
 
   private void MostrarResultado(string texto, Color cor)
   {
-    _resultadoTeste.ForeColor = cor;
-    _resultadoTeste.Text = texto;
+    lblResultadoTeste.ForeColor = cor;
+    lblResultadoTeste.Text = texto;
   }
 
   // ---------- Clientes e projetos ----------
-
-  private Control ConstruirClientes()
-  {
-    var cartao = new Cartao { Dock = DockStyle.Fill };
-    Font = Tema.Fonte;
-    cartao.Controls.Add(_arvore);
-
-    var botoes = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, Padding = new Padding(0, 10, 0, 0) };
-    botoes.Controls.AddRange(new Control[] { _novoCliente, _novoProjeto, _renomear, _chaveJira, _alternarAtivo });
-
-    var topo = new Panel { Dock = DockStyle.Top, Height = 40 };
-    Tema.EstilizarCampo(_filtroCliente);
-    _filtroCliente.Location = new Point(0, 2);
-    _mostrarInativos.Location = new Point(_filtroCliente.Right + 20, 6);
-    topo.Controls.Add(_filtroCliente);
-    topo.Controls.Add(_mostrarInativos);
-
-    var painel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8) };
-    painel.Controls.Add(cartao);
-    painel.Controls.Add(botoes);
-    painel.Controls.Add(topo);
-    painel.Controls.Add(_avisoCatalogo);
-    return painel;
-  }
 
   private void AoAlterarCatalogo(object? sender, EventArgs e)
   {
@@ -292,25 +192,25 @@ public sealed class ConfiguracoesGeraisForm : Form
     if (IsHandleCreated && !IsDisposed) BeginInvoke(() => Recarregar());
   }
 
-  private NoCatalogo? Selecao => _arvore.SelectedNode?.Tag as NoCatalogo;
+  private NoCatalogo? Selecao => arvore.SelectedNode?.Tag as NoCatalogo;
 
   private void Recarregar(string? selecionarCliente = null, string? selecionarProjeto = null)
   {
     var anterior = selecionarCliente != null ? new NoCatalogo(selecionarCliente, selecionarProjeto) : Selecao;
     var catalogo = CatalogoClientes.Carregar();
-    var inativos = _mostrarInativos.Checked;
-    var filtro = _filtroCliente.Text.Trim();
+    var inativos = chkMostrarInativos.Checked;
+    var filtro = txtFiltroCliente.Text.Trim();
 
-    _avisoCatalogo.Text = catalogo.Aviso ?? "";
-    _avisoCatalogo.Visible = catalogo.Aviso != null;
+    lblAvisoCatalogo.Text = catalogo.Aviso ?? "";
+    lblAvisoCatalogo.Visible = catalogo.Aviso != null;
 
-    _arvore.BeginUpdate();
-    _arvore.Nodes.Clear();
+    arvore.BeginUpdate();
+    arvore.Nodes.Clear();
     TreeNode? escolhido = null;
     foreach (var cliente in catalogo.Clientes.Where(c => (inativos || c.Ativo) && ContemTexto(c.Nome, filtro)).OrderBy(c => c.Nome, StringComparer.CurrentCultureIgnoreCase))
     {
       var no = CriarNo(cliente.Nome, cliente.CriadoPor, cliente.Ativo, new NoCatalogo(cliente.Id, null));
-      _arvore.Nodes.Add(no);
+      arvore.Nodes.Add(no);
       if (anterior is { ProjetoId: null } a && a.ClienteId == cliente.Id) escolhido = no;
 
       foreach (var projeto in cliente.Projetos.Where(p => inativos || p.Ativo).OrderBy(p => p.Nome, StringComparer.CurrentCultureIgnoreCase))
@@ -322,8 +222,8 @@ public sealed class ConfiguracoesGeraisForm : Form
       }
       no.Expand();
     }
-    _arvore.EndUpdate();
-    if (escolhido != null) _arvore.SelectedNode = escolhido;
+    arvore.EndUpdate();
+    if (escolhido != null) arvore.SelectedNode = escolhido;
     AtualizarBotoes();
   }
 
@@ -341,10 +241,10 @@ public sealed class ConfiguracoesGeraisForm : Form
   private void AtualizarBotoes()
   {
     var sel = Selecao;
-    _novoProjeto.Enabled = sel != null;
-    _renomear.Enabled = sel != null;
-    _alternarAtivo.Enabled = sel != null;
-    _chaveJira.Enabled = sel?.ProjetoId != null;
+    btnNovoProjeto.Enabled = sel != null;
+    btnRenomear.Enabled = sel != null;
+    btnAlternarAtivo.Enabled = sel != null;
+    btnChaveJira.Enabled = sel?.ProjetoId != null;
 
     var ativo = true;
     if (sel != null)
@@ -353,7 +253,7 @@ public sealed class ConfiguracoesGeraisForm : Form
       var cliente = catalogo.ClientePorId(sel.ClienteId);
       ativo = sel.ProjetoId == null ? cliente?.Ativo ?? true : catalogo.ProjetoPorId(sel.ClienteId, sel.ProjetoId)?.Ativo ?? true;
     }
-    _alternarAtivo.Text = ativo ? "Desativar" : "Reativar";
+    btnAlternarAtivo.Text = ativo ? "Desativar" : "Reativar";
   }
 
   private void Executar(Action acao, string? clienteParaSelecionar = null, string? projetoParaSelecionar = null)
@@ -403,7 +303,7 @@ public sealed class ConfiguracoesGeraisForm : Form
   private void AlternarAtivo()
   {
     if (Selecao is not { } sel) return;
-    var reativar = _alternarAtivo.Text == "Reativar";
+    var reativar = btnAlternarAtivo.Text == "Reativar";
     if (!reativar)
     {
       var alvo = sel.ProjetoId == null ? "o cliente" : "o projeto";

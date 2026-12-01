@@ -6,6 +6,22 @@ namespace AppsCm.Visual;
 /// cabeçalho plano e seleção no estilo do Explorer. Colunas e itens continuam normais no Designer.</summary>
 public class ListaTema : ListView
 {
+
+  // ---------- escala: o AutoScale multiplica Padding/Margin/MinimumSize; o Designer só grava o que difere do padrão já escalado ----------
+
+  private readonly FatorEscala _fator = new();
+
+  protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+  {
+    _fator.Acumular(factor);
+    base.ScaleControl(factor, specified);
+  }
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Margin { get => base.Margin; set => base.Margin = value; }
+  private bool ShouldSerializeMargin() => !_fator.Confere(Margin, DefaultMargin);
+  private void ResetMargin() => Margin = _fator.Escalar(DefaultMargin);
+
   public ListaTema()
   {
     View = View.Details;

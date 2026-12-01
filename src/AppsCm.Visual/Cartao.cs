@@ -5,6 +5,27 @@ namespace AppsCm.Visual;
 /// <summary>Superfície branca com borda fina, usada para agrupar conteúdo.</summary>
 public sealed class Cartao : Panel
 {
+
+  // ---------- escala: o AutoScale multiplica Padding/Margin/MinimumSize; o Designer só grava o que difere do padrão já escalado ----------
+
+  private readonly FatorEscala _fator = new();
+
+  protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+  {
+    _fator.Acumular(factor);
+    base.ScaleControl(factor, specified);
+  }
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Padding { get => base.Padding; set => base.Padding = value; }
+  private bool ShouldSerializePadding() => !_fator.Confere(Padding, DefaultPadding);
+  private void ResetPadding() => Padding = _fator.Escalar(DefaultPadding);
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Margin { get => base.Margin; set => base.Margin = value; }
+  private bool ShouldSerializeMargin() => !_fator.Confere(Margin, DefaultMargin);
+  private void ResetMargin() => Margin = _fator.Escalar(DefaultMargin);
+
   public Cartao()
   {
     BackColor = Tema.Superficie;

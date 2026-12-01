@@ -5,6 +5,28 @@ namespace AppsCm.Visual;
 /// <summary>Campo de texto plano do tema: borda fina, fundo branco (cinza quando somente leitura) e altura mínima de 28 px.</summary>
 public class CampoTexto : TextBox
 {
+
+  // ---------- escala: o AutoScale multiplica Padding/Margin/MinimumSize; o Designer só grava o que difere do padrão já escalado ----------
+
+  private readonly FatorEscala _fator = new();
+
+  protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+  {
+    _fator.Acumular(factor);
+    base.ScaleControl(factor, specified);
+  }
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Margin { get => base.Margin; set => base.Margin = value; }
+  private bool ShouldSerializeMargin() => !_fator.Confere(Margin, DefaultMargin);
+  private void ResetMargin() => Margin = _fator.Escalar(DefaultMargin);
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Size MinimumSize { get => base.MinimumSize; set => base.MinimumSize = value; }
+  // o TextBox do WinForms não escala a altura mínima e, ao escalar, deixa largura mínima 2 (borda): isso também é "padrão"
+  private bool ShouldSerializeMinimumSize() => !_fator.Confere(MinimumSize, DefaultMinimumSize) && !(MinimumSize.Width <= 2 && MinimumSize.Height == DefaultMinimumSize.Height);
+  private void ResetMinimumSize() => MinimumSize = _fator.Escalar(DefaultMinimumSize);
+
   public CampoTexto()
   {
     Tema.EstilizarCampo(this);
@@ -40,6 +62,22 @@ public class CampoTexto : TextBox
 /// <summary>Combo do tema: borda nativa e fundo branco (o ComboBox ignora MinimumSize; a altura vem da fonte).</summary>
 public class CampoCombo : ComboBox
 {
+
+  // ---------- escala: o AutoScale multiplica Padding/Margin/MinimumSize; o Designer só grava o que difere do padrão já escalado ----------
+
+  private readonly FatorEscala _fator = new();
+
+  protected override void ScaleControl(SizeF factor, BoundsSpecified specified)
+  {
+    _fator.Acumular(factor);
+    base.ScaleControl(factor, specified);
+  }
+
+  [System.ComponentModel.Localizable(true), System.ComponentModel.Category("Layout")]
+  public new Padding Margin { get => base.Margin; set => base.Margin = value; }
+  private bool ShouldSerializeMargin() => !_fator.Confere(Margin, DefaultMargin);
+  private void ResetMargin() => Margin = _fator.Escalar(DefaultMargin);
+
   public CampoCombo()
   {
     Tema.EstilizarCampo(this);
