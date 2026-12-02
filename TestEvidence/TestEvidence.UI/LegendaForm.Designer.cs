@@ -29,124 +29,126 @@ namespace TestEvidence.UI
     /// </summary>
     private void InitializeComponent()
     {
-      this.pnlDireita = new System.Windows.Forms.Panel();
-      this.txtLegenda = new AppsCm.Visual.CampoTexto();
-      this.rotDica = new AppsCm.Visual.RotuloSecundario();
-      this.pnlBotoes = new System.Windows.Forms.Panel();
-      this.btnSalvar = new AppsCm.Visual.BotaoPrimario();
-      this.btnDescartar = new AppsCm.Visual.BotaoPerigo();
-      this.cboEtapa = new AppsCm.Visual.CampoCombo();
-      this.picMiniatura = new System.Windows.Forms.PictureBox();
-      this.pnlDireita.SuspendLayout();
-      this.pnlBotoes.SuspendLayout();
-      ((System.ComponentModel.ISupportInitialize)(this.picMiniatura)).BeginInit();
-      this.SuspendLayout();
-      //
+      pnlDireita = new Panel();
+      txtLegenda = new AppsCm.Visual.CampoTexto();
+      rotDica = new AppsCm.Visual.RotuloSecundario();
+      pnlBotoes = new Panel();
+      btnSalvar = new AppsCm.Visual.BotaoPrimario();
+      btnDescartar = new AppsCm.Visual.BotaoPerigo();
+      cboEtapa = new AppsCm.Visual.CampoCombo();
+      picMiniatura = new PictureBox();
+      pnlDireita.SuspendLayout();
+      pnlBotoes.SuspendLayout();
+      ((System.ComponentModel.ISupportInitialize)picMiniatura).BeginInit();
+      SuspendLayout();
+      // 
       // pnlDireita
-      //
-      this.pnlDireita.Controls.Add(this.txtLegenda);
-      this.pnlDireita.Controls.Add(this.rotDica);
-      this.pnlDireita.Controls.Add(this.pnlBotoes);
-      this.pnlDireita.Controls.Add(this.cboEtapa);
-      this.pnlDireita.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.pnlDireita.Location = new System.Drawing.Point(220, 0);
-      this.pnlDireita.Name = "pnlDireita";
-      this.pnlDireita.Padding = new System.Windows.Forms.Padding(12, 4, 0, 4);
-      this.pnlDireita.Size = new System.Drawing.Size(420, 190);
-      this.pnlDireita.TabIndex = 0;
-      //
+      // 
+      pnlDireita.Controls.Add(txtLegenda);
+      pnlDireita.Controls.Add(rotDica);
+      pnlDireita.Controls.Add(pnlBotoes);
+      pnlDireita.Controls.Add(cboEtapa);
+      pnlDireita.Dock = DockStyle.Fill;
+      pnlDireita.Location = new Point(220, 0);
+      pnlDireita.Name = "pnlDireita";
+      pnlDireita.Padding = new Padding(12, 4, 0, 4);
+      pnlDireita.Size = new Size(420, 190);
+      pnlDireita.TabIndex = 0;
+      // 
       // txtLegenda
-      //
-      this.txtLegenda.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.txtLegenda.Location = new System.Drawing.Point(12, 33);
-      this.txtLegenda.Multiline = true;
-      this.txtLegenda.Name = "txtLegenda";
-      this.txtLegenda.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-      this.txtLegenda.Size = new System.Drawing.Size(408, 99);
-      this.txtLegenda.TabIndex = 0;
-      this.txtLegenda.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtLegenda_KeyDown);
-      //
+      // 
+      txtLegenda.Dock = DockStyle.Fill;
+      txtLegenda.Location = new Point(12, 29);
+      txtLegenda.Multiline = true;
+      txtLegenda.Name = "txtLegenda";
+      txtLegenda.ScrollBars = ScrollBars.Vertical;
+      txtLegenda.Size = new Size(408, 108);
+      txtLegenda.TabIndex = 0;
+      txtLegenda.KeyDown += txtLegenda_KeyDown;
+      // 
       // rotDica
-      //
-      this.rotDica.Dock = System.Windows.Forms.DockStyle.Bottom;
-      this.rotDica.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-      this.rotDica.Location = new System.Drawing.Point(12, 132);
-      this.rotDica.Name = "rotDica";
-      this.rotDica.Size = new System.Drawing.Size(408, 20);
-      this.rotDica.TabIndex = 1;
-      this.rotDica.Text = "Enter salva • Shift+Enter quebra linha • Esc salva sem legenda";
-      //
+      // 
+      rotDica.Dock = DockStyle.Bottom;
+      rotDica.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+      rotDica.Location = new Point(12, 137);
+      rotDica.Name = "rotDica";
+      rotDica.Size = new Size(329, 15);
+      rotDica.TabIndex = 1;
+      rotDica.Text = "Enter salva • Shift+Enter quebra linha • Esc salva sem legenda";
+      // 
       // pnlBotoes
-      //
-      this.pnlBotoes.Controls.Add(this.btnSalvar);
-      this.pnlBotoes.Controls.Add(this.btnDescartar);
-      this.pnlBotoes.Dock = System.Windows.Forms.DockStyle.Bottom;
-      this.pnlBotoes.Location = new System.Drawing.Point(12, 152);
-      this.pnlBotoes.Name = "pnlBotoes";
-      this.pnlBotoes.Size = new System.Drawing.Size(408, 34);
-      this.pnlBotoes.TabIndex = 2;
-      //
+      // 
+      pnlBotoes.Controls.Add(btnSalvar);
+      pnlBotoes.Controls.Add(btnDescartar);
+      pnlBotoes.Dock = DockStyle.Bottom;
+      pnlBotoes.Location = new Point(12, 152);
+      pnlBotoes.Name = "pnlBotoes";
+      pnlBotoes.Size = new Size(408, 34);
+      pnlBotoes.TabIndex = 2;
+      // 
       // btnSalvar
-      //
-      this.btnSalvar.Dock = System.Windows.Forms.DockStyle.Right;
-      this.btnSalvar.Location = new System.Drawing.Point(332, 0);
-      this.btnSalvar.Margin = new System.Windows.Forms.Padding(0);
-      this.btnSalvar.Name = "btnSalvar";
-      this.btnSalvar.Size = new System.Drawing.Size(76, 34);
-      this.btnSalvar.TabIndex = 0;
-      this.btnSalvar.Text = "Salvar";
-      this.btnSalvar.Click += new System.EventHandler(this.btnSalvar_Click);
-      //
+      // 
+      btnSalvar.Dock = DockStyle.Right;
+      btnSalvar.Location = new Point(332, 0);
+      btnSalvar.Margin = new Padding(0);
+      btnSalvar.Name = "btnSalvar";
+      btnSalvar.Size = new Size(76, 34);
+      btnSalvar.TabIndex = 0;
+      btnSalvar.Text = "Salvar";
+      btnSalvar.Click += btnSalvar_Click;
+      // 
       // btnDescartar
-      //
-      this.btnDescartar.Dock = System.Windows.Forms.DockStyle.Left;
-      this.btnDescartar.Location = new System.Drawing.Point(0, 0);
-      this.btnDescartar.Name = "btnDescartar";
-      this.btnDescartar.Size = new System.Drawing.Size(84, 34);
-      this.btnDescartar.TabIndex = 1;
-      this.btnDescartar.Text = "Descartar";
-      this.btnDescartar.Click += new System.EventHandler(this.btnDescartar_Click);
-      //
+      // 
+      btnDescartar.Dock = DockStyle.Left;
+      btnDescartar.Location = new Point(0, 0);
+      btnDescartar.Name = "btnDescartar";
+      btnDescartar.Size = new Size(97, 34);
+      btnDescartar.TabIndex = 1;
+      btnDescartar.Text = "Descartar";
+      btnDescartar.Click += btnDescartar_Click;
+      // 
       // cboEtapa
-      //
-      this.cboEtapa.Dock = System.Windows.Forms.DockStyle.Top;
-      this.cboEtapa.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-      this.cboEtapa.FormattingEnabled = true;
-      this.cboEtapa.Location = new System.Drawing.Point(12, 4);
-      this.cboEtapa.Name = "cboEtapa";
-      this.cboEtapa.Size = new System.Drawing.Size(408, 29);
-      this.cboEtapa.TabIndex = 3;
-      //
+      // 
+      cboEtapa.Dock = DockStyle.Top;
+      cboEtapa.DropDownStyle = ComboBoxStyle.DropDownList;
+      cboEtapa.FormattingEnabled = true;
+      cboEtapa.ItemHeight = 17;
+      cboEtapa.Location = new Point(12, 4);
+      cboEtapa.Name = "cboEtapa";
+      cboEtapa.Size = new Size(408, 25);
+      cboEtapa.TabIndex = 3;
+      // 
       // picMiniatura
-      //
-      this.picMiniatura.Dock = System.Windows.Forms.DockStyle.Left;
-      this.picMiniatura.Location = new System.Drawing.Point(0, 0);
-      this.picMiniatura.Name = "picMiniatura";
-      this.picMiniatura.Size = new System.Drawing.Size(220, 190);
-      this.picMiniatura.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-      this.picMiniatura.TabIndex = 1;
-      this.picMiniatura.TabStop = false;
-      //
+      // 
+      picMiniatura.Dock = DockStyle.Left;
+      picMiniatura.Location = new Point(0, 0);
+      picMiniatura.Name = "picMiniatura";
+      picMiniatura.Size = new Size(220, 190);
+      picMiniatura.SizeMode = PictureBoxSizeMode.Zoom;
+      picMiniatura.TabIndex = 1;
+      picMiniatura.TabStop = false;
+      // 
       // LegendaForm
-      //
-      this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-      this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-      this.ClientSize = new System.Drawing.Size(640, 190);
-      this.Controls.Add(this.pnlDireita);
-      this.Controls.Add(this.picMiniatura);
-      this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
-      this.Name = "LegendaForm";
-      this.ShowInTaskbar = false;
-      this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-      this.Text = "Legenda da evidência";
-      this.TopMost = true;
-      this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.LegendaForm_FormClosed);
-      this.Shown += new System.EventHandler(this.LegendaForm_Shown);
-      this.pnlDireita.ResumeLayout(false);
-      this.pnlDireita.PerformLayout();
-      this.pnlBotoes.ResumeLayout(false);
-      ((System.ComponentModel.ISupportInitialize)(this.picMiniatura)).EndInit();
-      this.ResumeLayout(false);
+      // 
+      AutoScaleDimensions = new SizeF(96F, 96F);
+      AutoScaleMode = AutoScaleMode.Dpi;
+      ClientSize = new Size(640, 190);
+      Controls.Add(pnlDireita);
+      Controls.Add(picMiniatura);
+      FormBorderStyle = FormBorderStyle.FixedToolWindow;
+      Name = "LegendaForm";
+      ShowInTaskbar = false;
+      StartPosition = FormStartPosition.Manual;
+      Text = "Legenda da evidência";
+      TopMost = true;
+      FormClosed += LegendaForm_FormClosed;
+      Shown += LegendaForm_Shown;
+      pnlDireita.ResumeLayout(false);
+      pnlDireita.PerformLayout();
+      pnlBotoes.ResumeLayout(false);
+      pnlBotoes.PerformLayout();
+      ((System.ComponentModel.ISupportInitialize)picMiniatura).EndInit();
+      ResumeLayout(false);
 
     }
 

@@ -29,122 +29,123 @@ namespace TestEvidence.UI
     /// </summary>
     private void InitializeComponent()
     {
-      this.pnlCorpo = new System.Windows.Forms.Panel();
-      this.pnlConteudo = new System.Windows.Forms.Panel();
-      this.txtValor = new AppsCm.Visual.CampoTexto();
-      this.rotMensagem = new AppsCm.Visual.Rotulo();
-      this.pnlRodape = new AppsCm.Visual.FaixaComBorda();
-      this.flpBotoes = new System.Windows.Forms.FlowLayoutPanel();
-      this.btnOk = new AppsCm.Visual.BotaoPrimario();
-      this.btnCancelar = new AppsCm.Visual.BotaoSecundario();
-      this.pnlCorpo.SuspendLayout();
-      this.pnlConteudo.SuspendLayout();
-      this.pnlRodape.SuspendLayout();
-      this.flpBotoes.SuspendLayout();
-      this.SuspendLayout();
+      pnlCorpo = new Panel();
+      pnlConteudo = new Panel();
+      txtValor = new AppsCm.Visual.CampoTexto();
+      rotMensagem = new AppsCm.Visual.Rotulo();
+      pnlRodape = new AppsCm.Visual.FaixaComBorda();
+      flpBotoes = new FlowLayoutPanel();
+      btnOk = new AppsCm.Visual.BotaoPrimario();
+      btnCancelar = new AppsCm.Visual.BotaoSecundario();
+      pnlCorpo.SuspendLayout();
+      pnlConteudo.SuspendLayout();
+      pnlRodape.SuspendLayout();
+      flpBotoes.SuspendLayout();
+      SuspendLayout();
       // 
       // pnlCorpo
       // 
-      this.pnlCorpo.Controls.Add(this.pnlConteudo);
-      this.pnlCorpo.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.pnlCorpo.Location = new System.Drawing.Point(0, 0);
-      this.pnlCorpo.Name = "pnlCorpo";
-      this.pnlCorpo.Padding = new System.Windows.Forms.Padding(20, 16, 20, 16);
-      this.pnlCorpo.Size = new System.Drawing.Size(380, 88);
-      this.pnlCorpo.TabIndex = 0;
+      pnlCorpo.Controls.Add(pnlConteudo);
+      pnlCorpo.Dock = DockStyle.Fill;
+      pnlCorpo.Location = new Point(0, 0);
+      pnlCorpo.Name = "pnlCorpo";
+      pnlCorpo.Padding = new Padding(20, 16, 20, 16);
+      pnlCorpo.Size = new Size(380, 88);
+      pnlCorpo.TabIndex = 0;
       // 
       // pnlConteudo
       // 
-      this.pnlConteudo.Controls.Add(this.txtValor);
-      this.pnlConteudo.Controls.Add(this.rotMensagem);
-      this.pnlConteudo.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.pnlConteudo.Location = new System.Drawing.Point(20, 16);
-      this.pnlConteudo.Name = "pnlConteudo";
-      this.pnlConteudo.Size = new System.Drawing.Size(340, 56);
-      this.pnlConteudo.TabIndex = 0;
+      pnlConteudo.Controls.Add(txtValor);
+      pnlConteudo.Controls.Add(rotMensagem);
+      pnlConteudo.Dock = DockStyle.Fill;
+      pnlConteudo.Location = new Point(20, 16);
+      pnlConteudo.Name = "pnlConteudo";
+      pnlConteudo.Size = new Size(340, 56);
+      pnlConteudo.TabIndex = 0;
       // 
       // txtValor
       // 
-      this.txtValor.Dock = System.Windows.Forms.DockStyle.Top;
-      this.txtValor.Location = new System.Drawing.Point(0, 20);
-      this.txtValor.Name = "txtValor";
-      this.txtValor.Size = new System.Drawing.Size(340, 29);
-      this.txtValor.TabIndex = 0;
+      txtValor.Dock = DockStyle.Top;
+      txtValor.Location = new Point(0, 17);
+      txtValor.Name = "txtValor";
+      txtValor.Size = new Size(340, 28);
+      txtValor.TabIndex = 0;
       // 
       // rotMensagem
       // 
-      this.rotMensagem.Dock = System.Windows.Forms.DockStyle.Top;
-      this.rotMensagem.Location = new System.Drawing.Point(0, 0);
-      this.rotMensagem.Name = "rotMensagem";
-      this.rotMensagem.Size = new System.Drawing.Size(340, 20);
-      this.rotMensagem.TabIndex = 1;
+      rotMensagem.Dock = DockStyle.Top;
+      rotMensagem.Location = new Point(0, 0);
+      rotMensagem.Name = "rotMensagem";
+      rotMensagem.Size = new Size(0, 17);
+      rotMensagem.TabIndex = 1;
       // 
       // pnlRodape
       // 
-      this.pnlRodape.BordaEmCima = true;
-      this.pnlRodape.Controls.Add(this.flpBotoes);
-      this.pnlRodape.Dock = System.Windows.Forms.DockStyle.Bottom;
-      this.pnlRodape.Location = new System.Drawing.Point(0, 88);
-      this.pnlRodape.Name = "pnlRodape";
-      this.pnlRodape.Padding = new System.Windows.Forms.Padding(20, 14, 20, 0);
-      this.pnlRodape.Size = new System.Drawing.Size(380, 62);
-      this.pnlRodape.TabIndex = 1;
+      pnlRodape.BordaEmCima = true;
+      pnlRodape.Controls.Add(flpBotoes);
+      pnlRodape.Dock = DockStyle.Bottom;
+      pnlRodape.Location = new Point(0, 88);
+      pnlRodape.Name = "pnlRodape";
+      pnlRodape.Padding = new Padding(20, 14, 20, 0);
+      pnlRodape.Size = new Size(380, 62);
+      pnlRodape.TabIndex = 1;
       // 
       // flpBotoes
       // 
-      this.flpBotoes.AutoSize = true;
-      this.flpBotoes.Controls.Add(this.btnOk);
-      this.flpBotoes.Controls.Add(this.btnCancelar);
-      this.flpBotoes.Dock = System.Windows.Forms.DockStyle.Right;
-      this.flpBotoes.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-      this.flpBotoes.Location = new System.Drawing.Point(218, 14);
-      this.flpBotoes.Name = "flpBotoes";
-      this.flpBotoes.Size = new System.Drawing.Size(142, 48);
-      this.flpBotoes.TabIndex = 0;
-      this.flpBotoes.WrapContents = false;
+      flpBotoes.AutoSize = true;
+      flpBotoes.Controls.Add(btnOk);
+      flpBotoes.Controls.Add(btnCancelar);
+      flpBotoes.Dock = DockStyle.Right;
+      flpBotoes.FlowDirection = FlowDirection.RightToLeft;
+      flpBotoes.Location = new Point(203, 14);
+      flpBotoes.Name = "flpBotoes";
+      flpBotoes.Size = new Size(157, 48);
+      flpBotoes.TabIndex = 0;
+      flpBotoes.WrapContents = false;
       // 
       // btnOk
       // 
-      this.btnOk.DialogResult = System.Windows.Forms.DialogResult.OK;
-      this.btnOk.Location = new System.Drawing.Point(88, 0);
-      this.btnOk.Margin = new System.Windows.Forms.Padding(0);
-      this.btnOk.Name = "btnOk";
-      this.btnOk.Size = new System.Drawing.Size(54, 34);
-      this.btnOk.TabIndex = 0;
-      this.btnOk.Text = "OK";
+      btnOk.DialogResult = DialogResult.OK;
+      btnOk.Location = new Point(99, 0);
+      btnOk.Margin = new Padding(0);
+      btnOk.Name = "btnOk";
+      btnOk.Size = new Size(58, 34);
+      btnOk.TabIndex = 0;
+      btnOk.Text = "OK";
       // 
       // btnCancelar
       // 
-      this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-      this.btnCancelar.Location = new System.Drawing.Point(0, 0);
-      this.btnCancelar.Name = "btnCancelar";
-      this.btnCancelar.Size = new System.Drawing.Size(80, 34);
-      this.btnCancelar.TabIndex = 1;
-      this.btnCancelar.Text = "Cancelar";
+      btnCancelar.DialogResult = DialogResult.Cancel;
+      btnCancelar.Location = new Point(0, 0);
+      btnCancelar.Name = "btnCancelar";
+      btnCancelar.Size = new Size(91, 34);
+      btnCancelar.TabIndex = 1;
+      btnCancelar.Text = "Cancelar";
       // 
       // PromptForm
       // 
-      this.AcceptButton = this.btnOk;
-      this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-      this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-      this.CancelButton = this.btnCancelar;
-      this.ClientSize = new System.Drawing.Size(380, 150);
-      this.Controls.Add(this.pnlCorpo);
-      this.Controls.Add(this.pnlRodape);
-      this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-      this.MaximizeBox = false;
-      this.MinimizeBox = false;
-      this.Name = "PromptForm";
-      this.ShowInTaskbar = false;
-      this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-      this.TopMost = true;
-      this.pnlCorpo.ResumeLayout(false);
-      this.pnlConteudo.ResumeLayout(false);
-      this.pnlConteudo.PerformLayout();
-      this.pnlRodape.ResumeLayout(false);
-      this.pnlRodape.PerformLayout();
-      this.flpBotoes.ResumeLayout(false);
-      this.ResumeLayout(false);
+      AcceptButton = btnOk;
+      AutoScaleDimensions = new SizeF(96F, 96F);
+      AutoScaleMode = AutoScaleMode.Dpi;
+      CancelButton = btnCancelar;
+      ClientSize = new Size(380, 150);
+      Controls.Add(pnlCorpo);
+      Controls.Add(pnlRodape);
+      FormBorderStyle = FormBorderStyle.FixedDialog;
+      MaximizeBox = false;
+      MinimizeBox = false;
+      Name = "PromptForm";
+      ShowInTaskbar = false;
+      StartPosition = FormStartPosition.CenterScreen;
+      TopMost = true;
+      pnlCorpo.ResumeLayout(false);
+      pnlConteudo.ResumeLayout(false);
+      pnlConteudo.PerformLayout();
+      pnlRodape.ResumeLayout(false);
+      pnlRodape.PerformLayout();
+      flpBotoes.ResumeLayout(false);
+      flpBotoes.PerformLayout();
+      ResumeLayout(false);
 
     }
 

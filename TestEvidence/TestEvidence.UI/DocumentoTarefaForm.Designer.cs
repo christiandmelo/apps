@@ -29,224 +29,224 @@ namespace TestEvidence.UI
     /// </summary>
     private void InitializeComponent()
     {
-      this.pnlCorpo = new System.Windows.Forms.Panel();
-      this.pnlConteudo = new System.Windows.Forms.Panel();
-      this.crtLista = new AppsCm.Visual.Cartao();
-      this.lstCenarios = new AppsCm.Visual.ListaTema();
-      this.colCenario = new System.Windows.Forms.ColumnHeader();
-      this.colResultado = new System.Windows.Forms.ColumnHeader();
-      this.colPrints = new System.Windows.Forms.ColumnHeader();
-      this.colInicio = new System.Windows.Forms.ColumnHeader();
-      this.flpLaterais = new System.Windows.Forms.FlowLayoutPanel();
-      this.btnSubir = new AppsCm.Visual.BotaoSecundario();
-      this.btnDescer = new AppsCm.Visual.BotaoSecundario();
-      this.lblAviso = new System.Windows.Forms.Label();
-      this.rotIntro = new AppsCm.Visual.RotuloSecundario();
-      this.pnlRodape = new AppsCm.Visual.FaixaComBorda();
-      this.flpBotoes = new System.Windows.Forms.FlowLayoutPanel();
-      this.btnGerar = new AppsCm.Visual.BotaoPrimario();
-      this.btnCancelar = new AppsCm.Visual.BotaoSecundario();
-      this.pnlCorpo.SuspendLayout();
-      this.pnlConteudo.SuspendLayout();
-      this.crtLista.SuspendLayout();
-      this.flpLaterais.SuspendLayout();
-      this.pnlRodape.SuspendLayout();
-      this.flpBotoes.SuspendLayout();
-      this.SuspendLayout();
-      //
+      pnlCorpo = new Panel();
+      pnlConteudo = new Panel();
+      crtLista = new AppsCm.Visual.Cartao();
+      lstCenarios = new AppsCm.Visual.ListaTema();
+      colCenario = new ColumnHeader();
+      colResultado = new ColumnHeader();
+      colPrints = new ColumnHeader();
+      colInicio = new ColumnHeader();
+      flpLaterais = new FlowLayoutPanel();
+      btnSubir = new AppsCm.Visual.BotaoSecundario();
+      btnDescer = new AppsCm.Visual.BotaoSecundario();
+      lblAviso = new Label();
+      rotIntro = new AppsCm.Visual.RotuloSecundario();
+      pnlRodape = new AppsCm.Visual.FaixaComBorda();
+      flpBotoes = new FlowLayoutPanel();
+      btnGerar = new AppsCm.Visual.BotaoPrimario();
+      btnCancelar = new AppsCm.Visual.BotaoSecundario();
+      pnlCorpo.SuspendLayout();
+      pnlConteudo.SuspendLayout();
+      crtLista.SuspendLayout();
+      flpLaterais.SuspendLayout();
+      pnlRodape.SuspendLayout();
+      flpBotoes.SuspendLayout();
+      SuspendLayout();
+      // 
       // pnlCorpo
-      //
-      this.pnlCorpo.Controls.Add(this.pnlConteudo);
-      this.pnlCorpo.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.pnlCorpo.Location = new System.Drawing.Point(0, 0);
-      this.pnlCorpo.Name = "pnlCorpo";
-      this.pnlCorpo.Padding = new System.Windows.Forms.Padding(20, 16, 20, 16);
-      this.pnlCorpo.Size = new System.Drawing.Size(900, 438);
-      this.pnlCorpo.TabIndex = 0;
-      //
+      // 
+      pnlCorpo.Controls.Add(pnlConteudo);
+      pnlCorpo.Dock = DockStyle.Fill;
+      pnlCorpo.Location = new Point(0, 0);
+      pnlCorpo.Name = "pnlCorpo";
+      pnlCorpo.Padding = new Padding(20, 16, 20, 16);
+      pnlCorpo.Size = new Size(900, 438);
+      pnlCorpo.TabIndex = 0;
+      // 
       // pnlConteudo
-      //
-      this.pnlConteudo.Controls.Add(this.crtLista);
-      this.pnlConteudo.Controls.Add(this.flpLaterais);
-      this.pnlConteudo.Controls.Add(this.lblAviso);
-      this.pnlConteudo.Controls.Add(this.rotIntro);
-      this.pnlConteudo.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.pnlConteudo.Location = new System.Drawing.Point(20, 16);
-      this.pnlConteudo.Name = "pnlConteudo";
-      this.pnlConteudo.Size = new System.Drawing.Size(860, 406);
-      this.pnlConteudo.TabIndex = 0;
-      //
+      // 
+      pnlConteudo.Controls.Add(crtLista);
+      pnlConteudo.Controls.Add(flpLaterais);
+      pnlConteudo.Controls.Add(lblAviso);
+      pnlConteudo.Controls.Add(rotIntro);
+      pnlConteudo.Dock = DockStyle.Fill;
+      pnlConteudo.Location = new Point(20, 16);
+      pnlConteudo.Name = "pnlConteudo";
+      pnlConteudo.Size = new Size(860, 406);
+      pnlConteudo.TabIndex = 0;
+      // 
       // crtLista
-      //
-      this.crtLista.Controls.Add(this.lstCenarios);
-      this.crtLista.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.crtLista.Location = new System.Drawing.Point(0, 20);
-      this.crtLista.Name = "crtLista";
-      this.crtLista.Size = new System.Drawing.Size(732, 366);
-      this.crtLista.TabIndex = 0;
-      //
+      // 
+      crtLista.Controls.Add(lstCenarios);
+      crtLista.Dock = DockStyle.Fill;
+      crtLista.Location = new Point(0, 17);
+      crtLista.Name = "crtLista";
+      crtLista.Size = new Size(732, 369);
+      crtLista.TabIndex = 0;
+      // 
       // lstCenarios
-      //
-      this.lstCenarios.CheckBoxes = true;
-      this.lstCenarios.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.colCenario, this.colResultado, this.colPrints, this.colInicio });
-      this.lstCenarios.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.lstCenarios.FullRowSelect = true;
-      this.lstCenarios.HideSelection = false;
-      this.lstCenarios.Location = new System.Drawing.Point(1, 1);
-      this.lstCenarios.MultiSelect = false;
-      this.lstCenarios.Name = "lstCenarios";
-      this.lstCenarios.Size = new System.Drawing.Size(730, 364);
-      this.lstCenarios.TabIndex = 0;
-      this.lstCenarios.UseCompatibleStateImageBehavior = false;
-      this.lstCenarios.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.lstCenarios_ItemCheck);
-      this.lstCenarios.ItemChecked += new System.Windows.Forms.ItemCheckedEventHandler(this.lstCenarios_ItemChecked);
-      this.lstCenarios.SelectedIndexChanged += new System.EventHandler(this.lstCenarios_SelectedIndexChanged);
-      this.lstCenarios.Resize += new System.EventHandler(this.lstCenarios_Resize);
-      //
+      // 
+      lstCenarios.CheckBoxes = true;
+      lstCenarios.Columns.AddRange(new ColumnHeader[] { colCenario, colResultado, colPrints, colInicio });
+      lstCenarios.Dock = DockStyle.Fill;
+      lstCenarios.FullRowSelect = true;
+      lstCenarios.Location = new Point(1, 1);
+      lstCenarios.MultiSelect = false;
+      lstCenarios.Name = "lstCenarios";
+      lstCenarios.Size = new Size(730, 367);
+      lstCenarios.TabIndex = 0;
+      lstCenarios.UseCompatibleStateImageBehavior = false;
+      lstCenarios.ItemCheck += lstCenarios_ItemCheck;
+      lstCenarios.ItemChecked += lstCenarios_ItemChecked;
+      lstCenarios.SelectedIndexChanged += lstCenarios_SelectedIndexChanged;
+      lstCenarios.Resize += lstCenarios_Resize;
+      // 
       // colCenario
-      //
-      this.colCenario.Text = "Cenário";
-      this.colCenario.Width = 400;
-      //
+      // 
+      colCenario.Text = "Cenário";
+      colCenario.Width = 400;
+      // 
       // colResultado
-      //
-      this.colResultado.Text = "Resultado";
-      this.colResultado.Width = 165;
-      //
+      // 
+      colResultado.Text = "Resultado";
+      colResultado.Width = 165;
+      // 
       // colPrints
-      //
-      this.colPrints.Text = "Prints";
-      this.colPrints.Width = 90;
-      //
+      // 
+      colPrints.Text = "Prints";
+      colPrints.Width = 90;
+      // 
       // colInicio
-      //
-      this.colInicio.Text = "Início";
-      this.colInicio.Width = 170;
-      //
+      // 
+      colInicio.Text = "Início";
+      colInicio.Width = 75;
+      // 
       // flpLaterais
-      //
-      this.flpLaterais.Controls.Add(this.btnSubir);
-      this.flpLaterais.Controls.Add(this.btnDescer);
-      this.flpLaterais.Dock = System.Windows.Forms.DockStyle.Right;
-      this.flpLaterais.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-      this.flpLaterais.Location = new System.Drawing.Point(732, 20);
-      this.flpLaterais.Name = "flpLaterais";
-      this.flpLaterais.Padding = new System.Windows.Forms.Padding(12, 0, 0, 0);
-      this.flpLaterais.Size = new System.Drawing.Size(128, 366);
-      this.flpLaterais.TabIndex = 1;
-      this.flpLaterais.WrapContents = false;
-      //
+      // 
+      flpLaterais.Controls.Add(btnSubir);
+      flpLaterais.Controls.Add(btnDescer);
+      flpLaterais.Dock = DockStyle.Right;
+      flpLaterais.FlowDirection = FlowDirection.TopDown;
+      flpLaterais.Location = new Point(732, 17);
+      flpLaterais.Name = "flpLaterais";
+      flpLaterais.Padding = new Padding(12, 0, 0, 0);
+      flpLaterais.Size = new Size(128, 369);
+      flpLaterais.TabIndex = 1;
+      flpLaterais.WrapContents = false;
+      // 
       // btnSubir
-      //
-      this.btnSubir.AutoSize = false;
-      this.btnSubir.Location = new System.Drawing.Point(12, 0);
-      this.btnSubir.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
-      this.btnSubir.MinimumSize = new System.Drawing.Size(0, 0);
-      this.btnSubir.Name = "btnSubir";
-      this.btnSubir.Size = new System.Drawing.Size(108, 34);
-      this.btnSubir.TabIndex = 0;
-      this.btnSubir.Text = "Subir";
-      this.btnSubir.Click += new System.EventHandler(this.btnSubir_Click);
-      //
+      // 
+      btnSubir.AutoSize = false;
+      btnSubir.Location = new Point(12, 0);
+      btnSubir.Margin = new Padding(0, 0, 0, 8);
+      btnSubir.MinimumSize = new Size(0, 0);
+      btnSubir.Name = "btnSubir";
+      btnSubir.Size = new Size(108, 34);
+      btnSubir.TabIndex = 0;
+      btnSubir.Text = "Subir";
+      btnSubir.Click += btnSubir_Click;
+      // 
       // btnDescer
-      //
-      this.btnDescer.AutoSize = false;
-      this.btnDescer.Location = new System.Drawing.Point(12, 42);
-      this.btnDescer.Margin = new System.Windows.Forms.Padding(0, 0, 0, 8);
-      this.btnDescer.MinimumSize = new System.Drawing.Size(0, 0);
-      this.btnDescer.Name = "btnDescer";
-      this.btnDescer.Size = new System.Drawing.Size(108, 34);
-      this.btnDescer.TabIndex = 1;
-      this.btnDescer.Text = "Descer";
-      this.btnDescer.Click += new System.EventHandler(this.btnDescer_Click);
-      //
+      // 
+      btnDescer.AutoSize = false;
+      btnDescer.Location = new Point(12, 42);
+      btnDescer.Margin = new Padding(0, 0, 0, 8);
+      btnDescer.MinimumSize = new Size(0, 0);
+      btnDescer.Name = "btnDescer";
+      btnDescer.Size = new Size(108, 34);
+      btnDescer.TabIndex = 1;
+      btnDescer.Text = "Descer";
+      btnDescer.Click += btnDescer_Click;
+      // 
       // lblAviso
-      //
-      this.lblAviso.Dock = System.Windows.Forms.DockStyle.Bottom;
-      this.lblAviso.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(166)))), ((int)(((byte)(100)))), ((int)(((byte)(0)))));
-      this.lblAviso.Location = new System.Drawing.Point(0, 386);
-      this.lblAviso.Name = "lblAviso";
-      this.lblAviso.Size = new System.Drawing.Size(860, 20);
-      this.lblAviso.TabIndex = 2;
-      this.lblAviso.Text = "O cenário em captura não pode ser incluído: pause ou finalize a captura antes.";
-      this.lblAviso.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
-      //
+      // 
+      lblAviso.Dock = DockStyle.Bottom;
+      lblAviso.ForeColor = Color.FromArgb(166, 100, 0);
+      lblAviso.Location = new Point(0, 386);
+      lblAviso.Name = "lblAviso";
+      lblAviso.Size = new Size(860, 20);
+      lblAviso.TabIndex = 2;
+      lblAviso.Text = "O cenário em captura não pode ser incluído: pause ou finalize a captura antes.";
+      lblAviso.TextAlign = ContentAlignment.BottomLeft;
+      // 
       // rotIntro
-      //
-      this.rotIntro.Dock = System.Windows.Forms.DockStyle.Top;
-      this.rotIntro.Location = new System.Drawing.Point(0, 0);
-      this.rotIntro.Name = "rotIntro";
-      this.rotIntro.Size = new System.Drawing.Size(860, 20);
-      this.rotIntro.TabIndex = 3;
-      //
+      // 
+      rotIntro.Dock = DockStyle.Top;
+      rotIntro.Location = new Point(0, 0);
+      rotIntro.Name = "rotIntro";
+      rotIntro.Size = new Size(0, 17);
+      rotIntro.TabIndex = 3;
+      // 
       // pnlRodape
-      //
-      this.pnlRodape.BordaEmCima = true;
-      this.pnlRodape.Controls.Add(this.flpBotoes);
-      this.pnlRodape.Dock = System.Windows.Forms.DockStyle.Bottom;
-      this.pnlRodape.Location = new System.Drawing.Point(0, 438);
-      this.pnlRodape.Name = "pnlRodape";
-      this.pnlRodape.Padding = new System.Windows.Forms.Padding(20, 14, 20, 0);
-      this.pnlRodape.Size = new System.Drawing.Size(900, 62);
-      this.pnlRodape.TabIndex = 1;
-      //
+      // 
+      pnlRodape.BordaEmCima = true;
+      pnlRodape.Controls.Add(flpBotoes);
+      pnlRodape.Dock = DockStyle.Bottom;
+      pnlRodape.Location = new Point(0, 438);
+      pnlRodape.Name = "pnlRodape";
+      pnlRodape.Padding = new Padding(20, 14, 20, 0);
+      pnlRodape.Size = new Size(900, 62);
+      pnlRodape.TabIndex = 1;
+      // 
       // flpBotoes
-      //
-      this.flpBotoes.AutoSize = true;
-      this.flpBotoes.Controls.Add(this.btnGerar);
-      this.flpBotoes.Controls.Add(this.btnCancelar);
-      this.flpBotoes.Dock = System.Windows.Forms.DockStyle.Right;
-      this.flpBotoes.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-      this.flpBotoes.Location = new System.Drawing.Point(662, 14);
-      this.flpBotoes.Name = "flpBotoes";
-      this.flpBotoes.Size = new System.Drawing.Size(218, 48);
-      this.flpBotoes.TabIndex = 0;
-      this.flpBotoes.WrapContents = false;
-      //
+      // 
+      flpBotoes.AutoSize = true;
+      flpBotoes.Controls.Add(btnGerar);
+      flpBotoes.Controls.Add(btnCancelar);
+      flpBotoes.Dock = DockStyle.Right;
+      flpBotoes.FlowDirection = FlowDirection.RightToLeft;
+      flpBotoes.Location = new Point(634, 14);
+      flpBotoes.Name = "flpBotoes";
+      flpBotoes.Size = new Size(246, 48);
+      flpBotoes.TabIndex = 0;
+      flpBotoes.WrapContents = false;
+      // 
       // btnGerar
-      //
-      this.btnGerar.DialogResult = System.Windows.Forms.DialogResult.OK;
-      this.btnGerar.Location = new System.Drawing.Point(88, 0);
-      this.btnGerar.Margin = new System.Windows.Forms.Padding(0);
-      this.btnGerar.Name = "btnGerar";
-      this.btnGerar.Size = new System.Drawing.Size(130, 34);
-      this.btnGerar.TabIndex = 0;
-      this.btnGerar.Text = "Gerar documento";
-      //
+      // 
+      btnGerar.DialogResult = DialogResult.OK;
+      btnGerar.Location = new Point(99, 0);
+      btnGerar.Margin = new Padding(0);
+      btnGerar.Name = "btnGerar";
+      btnGerar.Size = new Size(147, 34);
+      btnGerar.TabIndex = 0;
+      btnGerar.Text = "Gerar documento";
+      // 
       // btnCancelar
-      //
-      this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-      this.btnCancelar.Location = new System.Drawing.Point(0, 0);
-      this.btnCancelar.Name = "btnCancelar";
-      this.btnCancelar.Size = new System.Drawing.Size(80, 34);
-      this.btnCancelar.TabIndex = 1;
-      this.btnCancelar.Text = "Cancelar";
-      //
+      // 
+      btnCancelar.DialogResult = DialogResult.Cancel;
+      btnCancelar.Location = new Point(0, 0);
+      btnCancelar.Name = "btnCancelar";
+      btnCancelar.Size = new Size(91, 34);
+      btnCancelar.TabIndex = 1;
+      btnCancelar.Text = "Cancelar";
+      // 
       // DocumentoTarefaForm
-      //
-      this.AcceptButton = this.btnGerar;
-      this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-      this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-      this.CancelButton = this.btnCancelar;
-      this.ClientSize = new System.Drawing.Size(900, 500);
-      this.Controls.Add(this.pnlCorpo);
-      this.Controls.Add(this.pnlRodape);
-      this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-      this.MaximizeBox = false;
-      this.MinimizeBox = false;
-      this.Name = "DocumentoTarefaForm";
-      this.ShowInTaskbar = false;
-      this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-      this.Text = "Documento da tarefa";
-      this.pnlCorpo.ResumeLayout(false);
-      this.pnlConteudo.ResumeLayout(false);
-      this.pnlConteudo.PerformLayout();
-      this.crtLista.ResumeLayout(false);
-      this.flpLaterais.ResumeLayout(false);
-      this.pnlRodape.ResumeLayout(false);
-      this.pnlRodape.PerformLayout();
-      this.flpBotoes.ResumeLayout(false);
-      this.ResumeLayout(false);
+      // 
+      AcceptButton = btnGerar;
+      AutoScaleDimensions = new SizeF(96F, 96F);
+      AutoScaleMode = AutoScaleMode.Dpi;
+      CancelButton = btnCancelar;
+      ClientSize = new Size(900, 500);
+      Controls.Add(pnlCorpo);
+      Controls.Add(pnlRodape);
+      FormBorderStyle = FormBorderStyle.FixedDialog;
+      MaximizeBox = false;
+      MinimizeBox = false;
+      Name = "DocumentoTarefaForm";
+      ShowInTaskbar = false;
+      StartPosition = FormStartPosition.CenterParent;
+      Text = "Documento da tarefa";
+      pnlCorpo.ResumeLayout(false);
+      pnlConteudo.ResumeLayout(false);
+      pnlConteudo.PerformLayout();
+      crtLista.ResumeLayout(false);
+      flpLaterais.ResumeLayout(false);
+      pnlRodape.ResumeLayout(false);
+      pnlRodape.PerformLayout();
+      flpBotoes.ResumeLayout(false);
+      flpBotoes.PerformLayout();
+      ResumeLayout(false);
 
     }
 
