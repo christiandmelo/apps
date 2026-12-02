@@ -41,7 +41,7 @@ A versão do bundle mora **só** em `src\Directory.Build.props`. Todo o resto (p
 ### 1. Gerar a versão
 
 ```powershell
-.\Release.ps1 -Version 1.0.1
+.\Release.ps1 -Version 2.0.1
 ```
 
 O script:
