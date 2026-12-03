@@ -48,10 +48,16 @@ public sealed partial class NovaSessaoForm : FormTema
     ClientSize = new Size(ClientSize.Width, cabecalho.GetPreferredSize(new Size(pnlConteudo.Width, 0)).Height + pnlCorpo.Padding.Vertical + pnlRodape.Height);
   }
 
-  private void btnIniciar_Click(object? sender, EventArgs e) => Confirmar();
+  /// <summary>True = Iniciar (abre a barra de captura); false = Salvar (só cria a evidência, para evidenciar depois).</summary>
+  public bool IniciarCaptura { get; private set; } = true;
 
-  private void Confirmar()
+  private void btnIniciar_Click(object? sender, EventArgs e) => Confirmar(iniciar: true);
+
+  private void btnSalvar_Click(object? sender, EventArgs e) => Confirmar(iniciar: false);
+
+  private void Confirmar(bool iniciar)
   {
+    IniciarCaptura = iniciar;
     if (cabecalho.Tarefa.Length == 0)
     {
       MessageBox.Show(this, "Informe a tarefa.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);

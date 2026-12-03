@@ -19,7 +19,7 @@ public sealed class NovaSessaoFormDesignerTests : IDisposable
   {
     ("pnlCorpo", typeof(Panel)), ("pnlConteudo", typeof(Panel)), ("cabecalho", typeof(CabecalhoSessaoPanel)),
     ("pnlRodape", typeof(FaixaComBorda)), ("flpBotoes", typeof(FlowLayoutPanel)),
-    ("btnIniciar", typeof(BotaoPrimario)), ("btnCancelar", typeof(BotaoSecundario)),
+    ("btnIniciar", typeof(BotaoPrimario)), ("btnSalvar", typeof(BotaoSecundario)), ("btnCancelar", typeof(BotaoSecundario)),
   };
 
   private static T Campo<T>(object form, string nome) => (T)DesignerEstilo.Campo(form, nome)!;
@@ -53,12 +53,15 @@ public sealed class NovaSessaoFormDesignerTests : IDisposable
       Assert.Equal(DialogResult.None, Campo<Button>(form, "btnIniciar").DialogResult);   // só fecha com OK depois de validar a tarefa
       Assert.True(Campo<FaixaComBorda>(form, "pnlRodape").BordaEmCima);
       var botoes = Campo<FlowLayoutPanel>(form, "flpBotoes");
-      Assert.Equal(new[] { "btnIniciar", "btnCancelar" }, botoes.Controls.Cast<Control>().Select(c => c.Name));
+      Assert.Equal(new[] { "btnIniciar", "btnSalvar", "btnCancelar" }, botoes.Controls.Cast<Control>().Select(c => c.Name));
       Assert.Equal(FlowDirection.RightToLeft, botoes.FlowDirection);
       Assert.Equal(Padding.Empty, Campo<Control>(form, "btnIniciar").Margin);
       Assert.Equal(new Padding(20, 16, 20, 16), Campo<Control>(form, "pnlCorpo").Padding);
       Assert.Equal("Iniciar", Campo<Button>(form, "btnIniciar").Text);
       Assert.Equal("Cancelar", Campo<Button>(form, "btnCancelar").Text);
+      Assert.Equal("Salvar", Campo<Button>(form, "btnSalvar").Text);
+      Assert.Equal(DialogResult.None, Campo<Button>(form, "btnSalvar").DialogResult);
+      Assert.True(form.IniciarCaptura);
     });
   }
 

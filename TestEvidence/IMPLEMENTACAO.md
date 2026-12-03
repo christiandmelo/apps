@@ -385,7 +385,7 @@ Abre logo depois da captura (se `PedirLegendaAposCaptura`), **perto da barra flu
 - Excluir item (com confirmação).
 - Clique duplo na miniatura abre a imagem no visualizador padrão do Windows (`Process.Start` com `UseShellExecute = true`).
 - **Resultado:** radio Aprovado / Reprovado / Com ressalvas + Observações (multilinha).
-- Botões: **Voltar a evidenciar** (reabre a barra), **Salvar**, **Gerar documento**.
+- Botões: **Evidenciar** (reabre a barra), **Salvar** (salva e fecha), **Gerar documento**.
 - **Gerar documento:** `SaveFileDialog` com nome sugerido `Evidencia_{Tarefa}_{yyyyMMdd}.docx` na `PastaSaidaDocumentos`; ao terminar, marca `Status = Finalizada`, `Fim = agora`, grava `UltimoDocumentoGerado` e pergunta "Abrir o documento?".
 
 ### 7.6 `ConfigForm`

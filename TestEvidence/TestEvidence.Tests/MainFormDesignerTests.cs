@@ -84,7 +84,7 @@ public sealed class MainFormDesignerTests
       Assert.Equal(new[] { "Registrar defeito", "Clientes", "Configurações", "+ Nova evidência" }, Campo<Control>(form, "flpBotoesTopo").Controls.Cast<Control>().Select(c => c.Text));
       Assert.Equal(Padding.Empty, Campo<Control>(form, "btnNova").Margin);
       Assert.Equal(new[] { "btnRevisao", "btnRetomar", "btnNovoCenario", "btnGerar", "btnAbrirDoc", "btnAbrirPasta" }, Filhos(form, "flpAcoes"));
-      Assert.Equal(new[] { "Abrir revisão", "Retomar", "Novo cenário", "Gerar documento ▾", "Abrir documento", "Abrir pasta" }, Campo<Control>(form, "flpAcoes").Controls.Cast<Control>().Select(c => c.Text));
+      Assert.Equal(new[] { "Abrir revisão", "Evidenciar", "Novo cenário", "Gerar documento ▾", "Abrir documento", "Abrir pasta" }, Campo<Control>(form, "flpAcoes").Controls.Cast<Control>().Select(c => c.Text));
       Assert.Equal(new[] { "btnExcluir" }, Filhos(form, "flpAcoesPerigo"));
       Assert.Equal(DockStyle.Right, Campo<Control>(form, "flpAcoesPerigo").Dock);
       Assert.Equal(Padding.Empty, Campo<Control>(form, "btnExcluir").Margin);
@@ -138,7 +138,7 @@ public sealed class MainFormDesignerTests
     Sta.Executar(() =>
     {
       using var form = new MainForm();
-      Assert.Equal(new[] { "Abrir revisão", "Retomar", "Novo cenário", "Gerar documento", "Gerar documento da tarefa", "Registrar defeito", "Abrir documento", "Abrir pasta", "Excluir" },
+      Assert.Equal(new[] { "Abrir revisão", "Evidenciar", "Novo cenário", "Gerar documento", "Gerar documento da tarefa", "Registrar defeito", "Abrir documento", "Abrir pasta", "Excluir" },
         Campo<ContextMenuStrip>(form, "menuLista").Items.Cast<ToolStripItem>().Select(i => i.Text));
       Assert.Equal(new[] { "Documento desta evidência", "Documento da tarefa (vários cenários)..." },
         Campo<ContextMenuStrip>(form, "menuGerar").Items.Cast<ToolStripItem>().Select(i => i.Text));

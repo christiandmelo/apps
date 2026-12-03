@@ -142,7 +142,7 @@ public sealed class RevisaoFormDesignerTests : IDisposable
       Assert.Equal(new Padding(20, 14, 20, 0), Campo<Control>(form, "pnlRodape").Padding);
       Assert.Equal(new[] { "btnVoltar", "btnAtualizar", "btnNovoCenario", "btnDefeito", "btnAjustarHorario" },
         Campo<FlowLayoutPanel>(form, "flpBotoesEsquerda").Controls.Cast<Control>().Select(c => c.Name));
-      Assert.Equal(new[] { "Voltar a evidenciar", "Atualizar do Jira", "Novo cenário", "Registrar defeito", "Ajustar horário" },
+      Assert.Equal(new[] { "Evidenciar", "Atualizar do Jira", "Novo cenário", "Registrar defeito", "Ajustar horário" },
         Campo<FlowLayoutPanel>(form, "flpBotoesEsquerda").Controls.Cast<Control>().Select(c => c.Text));
       Assert.Equal(new[] { "btnSalvar", "btnGerar" }, Campo<FlowLayoutPanel>(form, "flpBotoesDireita").Controls.Cast<Control>().Select(c => c.Name));
       Assert.Equal(new[] { "Salvar", "Gerar documento" }, Campo<FlowLayoutPanel>(form, "flpBotoesDireita").Controls.Cast<Control>().Select(c => c.Text));

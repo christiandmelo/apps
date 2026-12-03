@@ -35,6 +35,7 @@ namespace TestEvidence.UI
       this.pnlRodape = new AppsCm.Visual.FaixaComBorda();
       this.flpBotoes = new System.Windows.Forms.FlowLayoutPanel();
       this.btnIniciar = new AppsCm.Visual.BotaoPrimario();
+      this.btnSalvar = new AppsCm.Visual.BotaoSecundario();
       this.btnCancelar = new AppsCm.Visual.BotaoSecundario();
       this.pnlCorpo.SuspendLayout();
       this.pnlConteudo.SuspendLayout();
@@ -86,18 +87,19 @@ namespace TestEvidence.UI
       //
       this.flpBotoes.AutoSize = true;
       this.flpBotoes.Controls.Add(this.btnIniciar);
+      this.flpBotoes.Controls.Add(this.btnSalvar);
       this.flpBotoes.Controls.Add(this.btnCancelar);
       this.flpBotoes.Dock = System.Windows.Forms.DockStyle.Right;
       this.flpBotoes.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
-      this.flpBotoes.Location = new System.Drawing.Point(442, 14);
+      this.flpBotoes.Location = new System.Drawing.Point(364, 14);
       this.flpBotoes.Name = "flpBotoes";
-      this.flpBotoes.Size = new System.Drawing.Size(178, 48);
+      this.flpBotoes.Size = new System.Drawing.Size(256, 48);
       this.flpBotoes.TabIndex = 0;
       this.flpBotoes.WrapContents = false;
       //
       // btnIniciar
       //
-      this.btnIniciar.Location = new System.Drawing.Point(90, 0);
+      this.btnIniciar.Location = new System.Drawing.Point(168, 0);
       this.btnIniciar.Margin = new System.Windows.Forms.Padding(0);
       this.btnIniciar.Name = "btnIniciar";
       this.btnIniciar.Size = new System.Drawing.Size(88, 34);
@@ -105,13 +107,22 @@ namespace TestEvidence.UI
       this.btnIniciar.Text = "Iniciar";
       this.btnIniciar.Click += new System.EventHandler(this.btnIniciar_Click);
       //
+      // btnSalvar
+      //
+      this.btnSalvar.Location = new System.Drawing.Point(89, 0);
+      this.btnSalvar.Name = "btnSalvar";
+      this.btnSalvar.Size = new System.Drawing.Size(76, 34);
+      this.btnSalvar.TabIndex = 1;
+      this.btnSalvar.Text = "Salvar";
+      this.btnSalvar.Click += new System.EventHandler(this.btnSalvar_Click);
+      //
       // btnCancelar
       //
       this.btnCancelar.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-      this.btnCancelar.Location = new System.Drawing.Point(2, 0);
+      this.btnCancelar.Location = new System.Drawing.Point(3, 0);
       this.btnCancelar.Name = "btnCancelar";
       this.btnCancelar.Size = new System.Drawing.Size(80, 34);
-      this.btnCancelar.TabIndex = 1;
+      this.btnCancelar.TabIndex = 2;
       this.btnCancelar.Text = "Cancelar";
       //
       // NovaSessaoForm
@@ -147,6 +158,7 @@ namespace TestEvidence.UI
     private AppsCm.Visual.FaixaComBorda pnlRodape;
     private System.Windows.Forms.FlowLayoutPanel flpBotoes;
     private AppsCm.Visual.BotaoPrimario btnIniciar;
+    private AppsCm.Visual.BotaoSecundario btnSalvar;
     private AppsCm.Visual.BotaoSecundario btnCancelar;
   }
 }

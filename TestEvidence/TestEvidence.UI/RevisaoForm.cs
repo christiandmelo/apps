@@ -81,9 +81,10 @@ public sealed partial class RevisaoForm : FormTema
 
   private void btnSalvar_Click(object? sender, EventArgs e)
   {
-    SalvarTudo();
-    MessageBox.Show(this, "Sessão salva.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    // salva e fecha (se algo falhar, a tela fica aberta com a mensagem do erro)
+    if (!SalvarTudo()) return;
     PerguntarDefeitoSeReprovado();
+    Close();
   }
 
   private void btnGerar_Click(object? sender, EventArgs e) => GerarDocumento();

@@ -18,6 +18,7 @@ public sealed class ControladorSessao
   private BarraFlutuanteForm? _barra;
   private bool _capturando;
   private bool _shellMinimizadoPorNos;
+  private FormWindowState _estadoShellAntes = FormWindowState.Normal;   // para voltar maximizado se estava em tela cheia
 
   public SessaoEvidencia Sessao { get; }
   public ConfiguracaoApp Config { get; }
@@ -55,6 +56,7 @@ public sealed class ControladorSessao
     c.MostrarBarra();
     if (config.MinimizarShellAoIniciar && shell is { WindowState: not FormWindowState.Minimized })
     {
+      c._estadoShellAntes = shell.WindowState;
       shell.WindowState = FormWindowState.Minimized;
       c._shellMinimizadoPorNos = true;
     }
@@ -243,7 +245,7 @@ public sealed class ControladorSessao
     barra?.FecharDefinitivo();
 
     if (_shellMinimizadoPorNos && _shell is { IsDisposed: false })
-      _shell.WindowState = FormWindowState.Normal;
+      _shell.WindowState = _estadoShellAntes;
     NotificarEstado();
   }
 

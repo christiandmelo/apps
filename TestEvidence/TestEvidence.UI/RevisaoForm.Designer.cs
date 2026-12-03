@@ -258,9 +258,9 @@ namespace TestEvidence.UI
       //
       this.btnVoltar.Location = new System.Drawing.Point(3, 3);
       this.btnVoltar.Name = "btnVoltar";
-      this.btnVoltar.Size = new System.Drawing.Size(150, 34);
+      this.btnVoltar.Size = new System.Drawing.Size(100, 34);
       this.btnVoltar.TabIndex = 0;
-      this.btnVoltar.Text = "Voltar a evidenciar";
+      this.btnVoltar.Text = "Evidenciar";
       this.btnVoltar.Click += new System.EventHandler(this.btnVoltar_Click);
       //
       // btnAtualizar

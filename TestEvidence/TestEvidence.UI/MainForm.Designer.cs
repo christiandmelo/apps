@@ -223,7 +223,7 @@ namespace TestEvidence.UI
       //
       this.mnuListaRetomar.Name = "mnuListaRetomar";
       this.mnuListaRetomar.Size = new System.Drawing.Size(210, 22);
-      this.mnuListaRetomar.Text = "Retomar";
+      this.mnuListaRetomar.Text = "Evidenciar";
       this.mnuListaRetomar.Click += new System.EventHandler(this.btnRetomar_Click);
       //
       // mnuListaNovoCenario
@@ -485,7 +485,7 @@ namespace TestEvidence.UI
       this.btnRetomar.Name = "btnRetomar";
       this.btnRetomar.Size = new System.Drawing.Size(90, 34);
       this.btnRetomar.TabIndex = 1;
-      this.btnRetomar.Text = "Retomar";
+      this.btnRetomar.Text = "Evidenciar";
       this.btnRetomar.Click += new System.EventHandler(this.btnRetomar_Click);
       //
       // btnNovoCenario

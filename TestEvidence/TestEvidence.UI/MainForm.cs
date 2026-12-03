@@ -366,7 +366,7 @@ public sealed partial class MainForm : FormTema
     var temSelecao = s != null;
     var semAtiva = ControladorSessao.Ativo == null;
     btnRevisao.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id;
-    btnRetomar.Enabled = temSelecao && semAtiva && s!.Status != StatusSessao.Finalizada;
+    btnRetomar.Enabled = temSelecao && semAtiva;   // "Evidenciar": volta a capturar, como na revisão
     btnGerar.Enabled = btnRevisao.Enabled;
     btnNovoCenario.Enabled = temSelecao && semAtiva;
     btnDefeito.Enabled = temSelecao && ControladorSessao.Ativo?.Sessao.Id != s!.Id && FluxoDefeito.Pode(s);
