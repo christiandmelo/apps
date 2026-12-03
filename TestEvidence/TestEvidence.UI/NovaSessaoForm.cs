@@ -36,12 +36,11 @@ public sealed partial class NovaSessaoForm : FormTema
         Dados.ClienteId = ultimo.Id;
         Dados.Cliente = ultimo.Nome;
       }
-      Dados.Ambiente = config.UltimoAmbiente;
       Dados.Etapas = new List<string>(config.EtapasPadrao);
       Dados.EtapaAtual = Dados.Etapas.FirstOrDefault() ?? "Antes";
     }
     cabecalho.UsarPassosComoEtapas = config.Jira.UsarPassosComoEtapas;
-    cabecalho.Carregar(Dados, config.AmbientesUsados);
+    cabecalho.Carregar(Dados);
 
     if (modelo != null) Shown += (_, _) => cabecalho.FocarCenario();
 
@@ -62,9 +61,6 @@ public sealed partial class NovaSessaoForm : FormTema
 
     _config.UltimoTestador = Dados.Testador;
     if (Dados.ClienteId.Length > 0) _config.UltimoClienteId = Dados.ClienteId;
-    _config.UltimoAmbiente = Dados.Ambiente;
-    if (Dados.Ambiente.Length > 0 && !_config.AmbientesUsados.Contains(Dados.Ambiente))
-      _config.AmbientesUsados.Insert(0, Dados.Ambiente);
     _config.Salvar();
 
     DialogResult = DialogResult.OK;

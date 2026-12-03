@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
 using AppsCm.Compartilhado;
+using AppsCm.Compartilhado.UI;
 using TestEvidence.Models;
 using TestEvidence.Services;
 using AppsCm.Visual;
@@ -30,6 +31,12 @@ public sealed partial class MainForm : FormTema
   public MainForm()
   {
     InitializeComponent();
+    // larguras do designer (em 96 DPI; o WinForms não escala as colunas do ListView): são o mínimo de cada
+    // coluna, e a sobra é repartida em AjustarColunas
+    _larguraBase = lista.Columns.Cast<ColumnHeader>().Select(c => c.Width).ToArray();
+    // depois do tema (que estica a última coluna ao criar a lista) e a cada mudança de área útil
+    lista.HandleCreated += (_, _) => BeginInvoke(AjustarColunas);
+    lista.ClientSizeChanged += (_, _) => AjustarColunas();
     Icon = IconeApp.Obter();
     // o designer do Visual Studio instancia a tela: nada de assinar eventos estáticos nem tocar em disco nesse caso
     if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
@@ -41,6 +48,12 @@ public sealed partial class MainForm : FormTema
   // ---------- botões e menus (os itens dos menus reaproveitam os handlers dos botões) ----------
 
   private void btnNova_Click(object? sender, EventArgs e) => NovaEvidencia();
+  private void btnClientes_Click(object? sender, EventArgs e)
+  {
+    // o catálogo é o mesmo do shell; os combos desta tela se atualizam sozinhos pelo CatalogoClientes.Alterado
+    using var f = new CatalogoClientesForm("test-evidence");
+    f.ShowDialog(Dono);
+  }
   private void btnConfig_Click(object? sender, EventArgs e) { using var f = new ConfigForm(_config); f.ShowDialog(Dono); }
   private void btnRevisao_Click(object? sender, EventArgs e) => AbrirRevisao();
   private void btnRetomar_Click(object? sender, EventArgs e) => Retomar(Selecionada);
@@ -58,14 +71,39 @@ public sealed partial class MainForm : FormTema
   private void lista_SelectedIndexChanged(object? sender, EventArgs e) => AtualizarBotoes();
   private void lista_DoubleClick(object? sender, EventArgs e) => AbrirRevisao();
 
-  // o Cenário absorve a largura que sobra, para não surgir rolagem horizontal; a última coluna é esticada pelo tema
-  // (é a coluna que diferencia as várias evidências de uma mesma tarefa)
-  private void lista_Resize(object? sender, EventArgs e)
+  // A largura que sobra além das larguras do designer é repartida entre as colunas de texto, com o Cenário
+  // levando a maior parte (é ele que diferencia as evidências de uma mesma tarefa). As demais (Início, Prints,
+  // Resultado, Status, Defeitos) ficam fixas. O esticar da última coluna do tema fica desligado nesta lista
+  // (EsticarUltimaColuna = false no designer): o "-2" do ListView ajustaria Defeitos ao conteúdo.
+  private readonly int[] _larguraBase = Array.Empty<int>();
+
+  // peso de cada coluna na sobra: Tarefa, Cliente, Projeto, Título, Cenário (índices 0 a 4); as outras não crescem
+  private static readonly double[] PesoSobra = { 1.0, 0.5, 1.0, 1.5, 3.0 };
+
+  private void lista_Resize(object? sender, EventArgs e) => AjustarColunas();
+
+  private void AjustarColunas()
   {
-    var outras = 0;
-    for (var i = 0; i < lista.Columns.Count; i++) if (i != ColunaCenario) outras += lista.Columns[i].Width;
-    var livre = lista.ClientSize.Width - outras;
-    if (livre >= 160) lista.Columns[ColunaCenario].Width = livre;
+    if (_larguraBase.Length != lista.Columns.Count || !lista.IsHandleCreated) return;
+    var bases = _larguraBase.Select(LogicalToDeviceUnits).ToArray();
+    var sobra = lista.ClientSize.Width - bases.Sum();
+    var somaPesos = PesoSobra.Sum();
+    var usado = 0;
+    for (var i = 0; i < lista.Columns.Count; i++)
+    {
+      var extra = sobra > 0 && i < PesoSobra.Length ? (int)(sobra * PesoSobra[i] / somaPesos) : 0;
+      if (i == ColunaCenario && sobra > 0) extra = sobra - usado - Extras(sobra, somaPesos, ColunaCenario + 1);
+      usado += extra;
+      lista.Columns[i].Width = bases[i] + extra;
+    }
+  }
+
+  // soma do que as colunas a partir de "inicio" recebem (para o Cenário ficar com o arredondamento)
+  private static int Extras(int sobra, double somaPesos, int inicio)
+  {
+    var total = 0;
+    for (var i = inicio; i < PesoSobra.Length; i++) total += (int)(sobra * PesoSobra[i] / somaPesos);
+    return total;
   }
 
   // ---------- filtros ----------
@@ -313,6 +351,7 @@ public sealed partial class MainForm : FormTema
       lista.Items.Add(item);
     }
     lista.EndUpdate();
+    if (IsHandleCreated) BeginInvoke(AjustarColunas);
     lblVazio.Visible = todas.Count == 0;
     lblMostrando.Text = filtro.Ativo ? $"Mostrando {sessoes.Count} de {todas.Count}" : "";
     var abertas = todas.Count(x => x.Status != StatusSessao.Finalizada);

@@ -18,6 +18,8 @@ public sealed class ConfiguracaoApp
   public FiltroLista Filtro { get; set; } = new();
   public string UltimoClienteId { get; set; } = "";
   public OpcoesJiraEvidencia Jira { get; set; } = new();
+  /// <summary>Mostra o botão "Ajustar horário" na Revisão. Não aparece na tela de configurações: só se liga editando o configs.json.</summary>
+  public bool PermitirAjusteHorario { get; set; } = false;
 
   private static readonly JsonSerializerOptions Opcoes = new() { WriteIndented = true };
 

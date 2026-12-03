@@ -1,4 +1,5 @@
 using System.Reflection;
+using AppsCm.Compartilhado.UI;
 using AppsCm.Visual;
 using Xunit;
 
@@ -17,10 +18,7 @@ public sealed class ConfiguracoesGeraisFormDesignerTests : IDisposable
   private static readonly (string Nome, Type Tipo)[] Controles =
   {
     ("pnlCorpo", typeof(Panel)), ("abas", typeof(AbasTema)), ("tabClientes", typeof(TabPage)), ("tabJira", typeof(TabPage)),
-    ("pnlClientes", typeof(Panel)), ("crtArvore", typeof(Cartao)), ("arvore", typeof(TreeView)), ("flpAcoesCliente", typeof(FlowLayoutPanel)),
-    ("btnNovoCliente", typeof(BotaoPrimario)), ("btnNovoProjeto", typeof(BotaoSecundario)), ("btnRenomear", typeof(BotaoSecundario)),
-    ("btnChaveJira", typeof(BotaoSecundario)), ("btnAlternarAtivo", typeof(BotaoPerigo)), ("pnlTopo", typeof(Panel)),
-    ("txtFiltroCliente", typeof(CampoTexto)), ("chkMostrarInativos", typeof(CheckBox)), ("lblAvisoCatalogo", typeof(Label)),
+    ("catalogoClientes", typeof(CatalogoClientesControl)),
     ("pnlJira", typeof(Panel)), ("flpTeste", typeof(FlowLayoutPanel)), ("btnTestar", typeof(BotaoSecundario)), ("lblResultadoTeste", typeof(Label)),
     ("tblJira", typeof(TableLayoutPanel)), ("rotUrl", typeof(Rotulo)), ("txtUrl", typeof(CampoTexto)), ("rotToken", typeof(Rotulo)), ("txtToken", typeof(CampoTexto)),
     ("rotHeaders", typeof(Rotulo)), ("txtHeaders", typeof(CampoTexto)), ("rotTimeout", typeof(Rotulo)), ("numTimeout", typeof(NumericUpDown)),
@@ -92,44 +90,18 @@ public sealed class ConfiguracoesGeraisFormDesignerTests : IDisposable
   }
 
   [Fact]
-  public void Aba_Clientes_tem_filtro_arvore_e_botoes_na_ordem_original()
+  public void Aba_Clientes_hospeda_o_controle_compartilhado_sem_duplicar_o_cadastro()
   {
     Sta.Executar(() =>
     {
       using var form = new ConfiguracoesGeraisForm();
-      Assert.Equal(new[] { "crtArvore", "flpAcoesCliente", "pnlTopo", "lblAvisoCatalogo" }, Filhos(form, "pnlClientes"));
-      Assert.Equal(new Padding(8), Campo<Control>(form, "pnlClientes").Padding);
-      Assert.Equal(new[] { "btnNovoCliente", "btnNovoProjeto", "btnRenomear", "btnChaveJira", "btnAlternarAtivo" }, Filhos(form, "flpAcoesCliente"));
-      Assert.Equal(new[] { "Novo cliente", "Novo projeto", "Renomear", "Chave do Jira", "Desativar" },
-        Campo<Control>(form, "flpAcoesCliente").Controls.Cast<Control>().Select(c => c.Text));
-      Assert.Equal(DockStyle.Bottom, Campo<Control>(form, "flpAcoesCliente").Dock);
-      Assert.Equal(new Padding(0, 10, 0, 0), Campo<Control>(form, "flpAcoesCliente").Padding);
-      Assert.Equal(new[] { "txtFiltroCliente", "chkMostrarInativos" }, Filhos(form, "pnlTopo"));
-      Assert.Equal(DockStyle.Top, Campo<Control>(form, "pnlTopo").Dock);
-      Assert.Equal("Filtrar por cliente", Campo<TextBox>(form, "txtFiltroCliente").PlaceholderText);
-      Assert.Equal("Mostrar inativos", Campo<Control>(form, "chkMostrarInativos").Text);
-      var arvore = Campo<TreeView>(form, "arvore");
-      Assert.Equal(BorderStyle.None, arvore.BorderStyle);
-      Assert.False(arvore.HideSelection);
-      Assert.Equal(26, arvore.ItemHeight);
-      Assert.False(arvore.ShowLines);
-      Assert.Equal(DockStyle.Fill, arvore.Dock);
-      Assert.Equal(DockStyle.Top, Campo<Control>(form, "lblAvisoCatalogo").Dock);
-      Assert.Equal(new Size(700, 0), Campo<Control>(form, "lblAvisoCatalogo").MaximumSize);
-      Assert.Equal(Tema.Alerta, Campo<Control>(form, "lblAvisoCatalogo").ForeColor);
-    });
-  }
-
-  [Fact]
-  public void Sem_clientes_so_o_novo_cliente_fica_habilitado()
-  {
-    Sta.Executar(() =>
-    {
-      using var form = new ConfiguracoesGeraisForm();
-      Assert.True(Campo<Control>(form, "btnNovoCliente").Enabled);
-      foreach (var n in new[] { "btnNovoProjeto", "btnRenomear", "btnChaveJira", "btnAlternarAtivo" })
-        Assert.False(Campo<Control>(form, n).Enabled, n);
-      Assert.Empty(Campo<TreeView>(form, "arvore").Nodes);
+      Assert.Equal(new[] { "catalogoClientes" }, Filhos(form, "tabClientes"));
+      var catalogo = Campo<CatalogoClientesControl>(form, "catalogoClientes");
+      Assert.Equal(DockStyle.Fill, catalogo.Dock);
+      Assert.Equal("shell", catalogo.CriadoPor);   // o shell continua gravando "criado por shell"
+      // a árvore, o filtro e os botões vivem só no controle (CatalogoClientesControlDesignerTests)
+      Assert.Null(DesignerEstilo.Campo(form, "arvore"));
+      Assert.Null(DesignerEstilo.Campo(form, "btnNovoCliente"));
     });
   }
 
@@ -181,22 +153,6 @@ public sealed class ConfiguracoesGeraisFormDesignerTests : IDisposable
       Assert.True(Campo<CheckBox>(form, "chkVerificarSsl").Checked);
       Assert.InRange(Campo<NumericUpDown>(form, "numTimeout").Value, 5, 300);
     });
-  }
-
-  [Fact]
-  public void Recarregar_continua_usando_BeginInvoke_com_lambda()
-  {
-    // o grupo de métodos viraria um delegate de 2 parâmetros opcionais e quebraria o BeginInvoke sem argumentos (bug já ocorrido)
-    var fonte = File.ReadAllText(Path.Combine(RaizDoShell(), "ConfiguracoesGeraisForm.cs"));
-    Assert.Contains("BeginInvoke(() => Recarregar())", fonte);
-  }
-
-  private static string RaizDoShell()
-  {
-    var dir = new DirectoryInfo(AppContext.BaseDirectory);
-    while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "AppsCm.Shell", "ConfiguracoesGeraisForm.cs"))) dir = dir.Parent;
-    Assert.NotNull(dir);
-    return Path.Combine(dir.FullName, "AppsCm.Shell");
   }
 
   // ---------- o .Designer.cs só tem o que o serializador do Visual Studio entende ----------

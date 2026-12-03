@@ -14,6 +14,10 @@ public sealed partial class RevisaoForm : FormTema
   private readonly List<Image> _miniaturas = new();
   private bool _reconstruindo;
 
+  /// <summary>Altura (px de 96 DPI) das linhas Requisito e Cenário / Pré-condições: maiores aqui do que na Nova evidência.</summary>
+  private const int AlturaCamposLongos = 120;
+  private const int LarguraMinimaPrints = 680;   // largura do painel dos prints no layout original (a coluna da esquerda cede o resto)
+
   public RevisaoForm(SessaoEvidencia sessao, SessaoRepository repo, ConfiguracaoApp config, Form? shell)
   {
     InitializeComponent();
@@ -26,7 +30,8 @@ public sealed partial class RevisaoForm : FormTema
     Icon = IconeApp.Obter();
     // sem AcceptButton nem CancelButton, como sempre foi: os campos multilinha usam Enter e fechar a tela já salva
 
-    cabecalho.Carregar(sessao, config.AmbientesUsados);
+    cabecalho.Carregar(sessao);
+    cabecalho.DefinirAlturaCamposLongos(AlturaCamposLongos);
     rbAprovado.Checked = sessao.Resultado == ResultadoTeste.Aprovado;
     rbReprovado.Checked = sessao.Resultado == ResultadoTeste.Reprovado;
     rbRessalvas.Checked = sessao.Resultado == ResultadoTeste.ComRessalvas;
@@ -34,11 +39,13 @@ public sealed partial class RevisaoForm : FormTema
     // "Atualizar do Jira" só existe para sessão importada do Jira
     btnAtualizar.Visible = sessao.JiraChave.Length > 0;
     btnDefeito.Enabled = FluxoDefeito.Pode(sessao);
+    // opção escondida: só aparece com PermitirAjusteHorario ligado no configs.json
+    btnAjustarHorario.Visible = config.PermitirAjusteHorario;
 
     // as caixas docadas não entram no cálculo da rolagem: a altura mínima do painel esquerdo é informada aqui
-    // (cabeçalho + espaços + Resultado + no mínimo 110 px para Observações); abaixo disso aparece a barra de rolagem
+    // (cabeçalho + espaços + Resultado + no mínimo 70 px para Observações); abaixo disso aparece a barra de rolagem
     pnlEsquerda.AutoScrollMinSize = new Size(0, pnlEsquerda.Padding.Vertical + pnlTopoEsquerda.GetPreferredSize(new Size(pnlTopoEsquerda.Width, 0)).Height
-      + pnlEspacoCima.Height + grpResultado.Height + pnlEspacoBaixo.Height + Dp(110));
+      + pnlEspacoCima.Height + grpResultado.Height + pnlEspacoBaixo.Height + Dp(70));
 
     Reconstruir();
   }
@@ -50,9 +57,13 @@ public sealed partial class RevisaoForm : FormTema
     base.OnLoad(e);
     var area = Screen.FromPoint(Cursor.Position).WorkingArea;
     var tamanho = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
-    if (tamanho == Size) return;
-    Size = tamanho;
-    if (StartPosition == FormStartPosition.CenterScreen) CenterToScreen();
+    if (tamanho != Size)
+    {
+      Size = tamanho;
+      if (StartPosition == FormStartPosition.CenterScreen) CenterToScreen();
+    }
+    // em tela menor a coluna da esquerda cede largura para o painel dos prints não ficar espremido
+    pnlEsquerda.Width = Math.Clamp(ClientSize.Width - Dp(LarguraMinimaPrints), Dp(520), pnlEsquerda.Width);
   }
 
   /// <summary>O foco inicial cai em Observações (primeiro da ordem de tab) e a rolagem do painel esquerdo o acompanharia:
@@ -80,6 +91,8 @@ public sealed partial class RevisaoForm : FormTema
   private void btnNovoCenario_Click(object? sender, EventArgs e) => NovoCenario();
 
   private void btnDefeito_Click(object? sender, EventArgs e) => RegistrarDefeito();
+
+  private void btnAjustarHorario_Click(object? sender, EventArgs e) => AjustarHorario();
 
   // rebusca título e caso no Jira; não mexe nas evidências
   private async void btnAtualizar_Click(object? sender, EventArgs e)
@@ -130,6 +143,17 @@ public sealed partial class RevisaoForm : FormTema
       MessageBox.Show(this, $"Não foi possível salvar a sessão: {ex.Message}", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
       return false;
     }
+  }
+
+  /// <summary>Soma um deslocamento ao horário de todos os prints (e ao início e fim da sessão). O próprio modal é a confirmação.</summary>
+  private void AjustarHorario()
+  {
+    DateTime? primeiro = _sessao.Evidencias.Count > 0 ? _sessao.Evidencias.Min(ev => ev.CapturadoEm) : null;
+    using var dlg = new AjustarHorarioForm(primeiro);
+    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+    AjusteHorario.Aplicar(_sessao, dlg.Deslocamento);
+    SalvarTudo(silencioso: true);
+    Reconstruir();
   }
 
   // ---------- lista de evidências ----------

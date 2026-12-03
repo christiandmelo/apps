@@ -94,6 +94,17 @@ public class ModeloDefeitoTests
   }
 
   [Fact]
+  public void Descricao_SemAmbiente_NaoMostraAColunaAmbiente()
+  {
+    var s = Sessao();
+    s.Ambiente = "";
+    var marcadas = s.Evidencias.Skip(1).ToList();
+    var d = ModeloDefeito.Descricao(s, marcadas, ModeloDefeito.Nomes(marcadas));
+    Assert.Contains("||Testador||Data||\n|Maria|30/11/2026 09:15|\n", d);
+    Assert.DoesNotContain("||Ambiente||", d);
+  }
+
+  [Fact]
   public void Descricao_TemAsSecoesNaOrdem()
   {
     var s = Sessao();

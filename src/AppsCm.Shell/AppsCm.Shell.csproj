@@ -23,6 +23,7 @@
     <ProjectReference Include="..\AppsCm.Updater\AppsCm.Updater.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\AppsCm.Visual\AppsCm.Visual.csproj" />
     <ProjectReference Include="..\AppsCm.Compartilhado\AppsCm.Compartilhado.csproj" />
+    <ProjectReference Include="..\AppsCm.Compartilhado.UI\AppsCm.Compartilhado.UI.csproj" />
   </ItemGroup>
 
   <!-- Remove os apphosts dos módulos do publish do shell: o usuário só deve ver AppsCm.exe.

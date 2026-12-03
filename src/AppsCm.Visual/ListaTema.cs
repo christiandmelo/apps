@@ -22,6 +22,11 @@ public class ListaTema : ListView
   private bool ShouldSerializeMargin() => !_fator.Confere(Margin, DefaultMargin);
   private void ResetMargin() => Margin = _fator.Escalar(DefaultMargin);
 
+  /// <summary>Se verdadeiro (padrão), o tema estica a última coluna até o fim da lista. Desligue quando a tela
+  /// distribui as larguras sozinha: o "-2" do ListView ajusta a coluna ao conteúdo e desfaz essa distribuição.</summary>
+  [DefaultValue(true), System.ComponentModel.Category("Layout")]
+  public bool EsticarUltimaColuna { get; set; } = true;
+
   public ListaTema()
   {
     View = View.Details;

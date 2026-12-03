@@ -26,7 +26,7 @@ public sealed class RevisaoFormDesignerTests : IDisposable
     ("rbAprovado", typeof(RadioButton)), ("rbReprovado", typeof(RadioButton)), ("rbRessalvas", typeof(RadioButton)),
     ("pnlEspacoCima", typeof(Panel)), ("pnlTopoEsquerda", typeof(Panel)), ("cabecalho", typeof(CabecalhoSessaoPanel)),
     ("pnlRodape", typeof(FaixaComBorda)), ("flpBotoesEsquerda", typeof(FlowLayoutPanel)),
-    ("btnVoltar", typeof(BotaoSecundario)), ("btnAtualizar", typeof(BotaoSecundario)), ("btnNovoCenario", typeof(BotaoSecundario)), ("btnDefeito", typeof(BotaoSecundario)),
+    ("btnVoltar", typeof(BotaoSecundario)), ("btnAtualizar", typeof(BotaoSecundario)), ("btnNovoCenario", typeof(BotaoSecundario)), ("btnDefeito", typeof(BotaoSecundario)), ("btnAjustarHorario", typeof(BotaoSecundario)),
     ("flpBotoesDireita", typeof(FlowLayoutPanel)), ("btnSalvar", typeof(BotaoSecundario)), ("btnGerar", typeof(BotaoPrimario)),
   };
 
@@ -83,7 +83,7 @@ public sealed class RevisaoFormDesignerTests : IDisposable
       Assert.Equal(DockStyle.Fill, Campo<Control>(form, "pnlDireita").Dock);
       Assert.Equal(DockStyle.Left, Campo<Control>(form, "pnlEsquerda").Dock);
       Assert.Equal(DockStyle.Bottom, Campo<Control>(form, "pnlRodape").Dock);
-      Assert.Equal(form.LogicalToDeviceUnits(520), Campo<Control>(form, "pnlEsquerda").Width);
+      Assert.Equal(form.LogicalToDeviceUnits(880), Campo<Control>(form, "pnlEsquerda").Width);   // 520 + 360 de largura extra (30% da janela)
       Assert.Equal(new Padding(20, 16, 8, 16), Campo<Control>(form, "pnlEsquerda").Padding);
       Assert.Equal(new Padding(8, 16, 20, 16), Campo<Control>(form, "pnlDireita").Padding);
     });
@@ -140,9 +140,9 @@ public sealed class RevisaoFormDesignerTests : IDisposable
       using var form = Criar(sessao, repo);
       Assert.True(Campo<FaixaComBorda>(form, "pnlRodape").BordaEmCima);
       Assert.Equal(new Padding(20, 14, 20, 0), Campo<Control>(form, "pnlRodape").Padding);
-      Assert.Equal(new[] { "btnVoltar", "btnAtualizar", "btnNovoCenario", "btnDefeito" },
+      Assert.Equal(new[] { "btnVoltar", "btnAtualizar", "btnNovoCenario", "btnDefeito", "btnAjustarHorario" },
         Campo<FlowLayoutPanel>(form, "flpBotoesEsquerda").Controls.Cast<Control>().Select(c => c.Name));
-      Assert.Equal(new[] { "Voltar a evidenciar", "Atualizar do Jira", "Novo cenário", "Registrar defeito" },
+      Assert.Equal(new[] { "Voltar a evidenciar", "Atualizar do Jira", "Novo cenário", "Registrar defeito", "Ajustar horário" },
         Campo<FlowLayoutPanel>(form, "flpBotoesEsquerda").Controls.Cast<Control>().Select(c => c.Text));
       Assert.Equal(new[] { "btnSalvar", "btnGerar" }, Campo<FlowLayoutPanel>(form, "flpBotoesDireita").Controls.Cast<Control>().Select(c => c.Name));
       Assert.Equal(new[] { "Salvar", "Gerar documento" }, Campo<FlowLayoutPanel>(form, "flpBotoesDireita").Controls.Cast<Control>().Select(c => c.Text));
@@ -154,7 +154,7 @@ public sealed class RevisaoFormDesignerTests : IDisposable
       Assert.Equal(Padding.Empty, Campo<Control>(form, "btnGerar").Margin);
       // as ações ligadas aos botões existem e estão assinadas no Designer
       var designer = DesignerEstilo.Designer(Tela);
-      foreach (var botao in new[] { "btnVoltar", "btnAtualizar", "btnNovoCenario", "btnDefeito", "btnSalvar", "btnGerar" })
+      foreach (var botao in new[] { "btnVoltar", "btnAtualizar", "btnNovoCenario", "btnDefeito", "btnAjustarHorario", "btnSalvar", "btnGerar" })
       {
         Assert.Contains($"this.{botao}.Click += new System.EventHandler(this.{botao}_Click);", designer);
         Assert.NotNull(typeof(RevisaoForm).GetMethod($"{botao}_Click", BindingFlags.Instance | BindingFlags.NonPublic));
@@ -210,6 +210,39 @@ public sealed class RevisaoFormDesignerTests : IDisposable
       var (soManualComJira, repoSoManual) = Preparar();
       using (var form = Criar(soManualComJira, repoSoManual))
         Assert.False(Campo<Control>(form, "btnDefeito").Enabled);   // Jira configurado, mas a evidência não veio de uma tarefa
+    });
+  }
+
+  [Fact]
+  public void Botao_Ajustar_horario_fica_escondido_por_padrao_e_so_aparece_com_a_opcao_ligada()
+  {
+    Sta.Executar(() =>
+    {
+      var (sessao, repo) = Preparar();
+      using (var form = JanelaDeTeste.MostrarForaDaTela(Criar(sessao, repo)))
+        Assert.False(Campo<Control>(form, "btnAjustarHorario").Visible);
+
+      using (var form = JanelaDeTeste.MostrarForaDaTela(new RevisaoForm(sessao, repo, new ConfiguracaoApp { PermitirAjusteHorario = true }, null)))
+        Assert.True(Campo<Control>(form, "btnAjustarHorario").Visible);
+    });
+  }
+
+  [Fact]
+  public void Janela_mais_larga_campos_longos_maiores_e_sem_Ambiente()
+  {
+    Sta.Executar(() =>
+    {
+      var (sessao, repo) = Preparar();
+      using var form = Criar(sessao, repo);
+      Assert.Equal(form.LogicalToDeviceUnits(new Size(1560, 800)), form.ClientSize);   // 30% mais larga que os 1200 originais
+      Assert.Equal(form.LogicalToDeviceUnits(680), Campo<Control>(form, "pnlDireita").Width);   // o painel dos prints fica como estava
+      var cabecalho = Campo<CabecalhoSessaoPanel>(form, "cabecalho");
+      Assert.Null(DesignerEstilo.Campo(cabecalho, "cboAmbiente"));
+      var linhas = Campo<TableLayoutPanel>(cabecalho, "tblCampos").RowStyles;
+      Assert.Equal(form.LogicalToDeviceUnits(120), linhas[4].Height);   // Requisito
+      Assert.Equal(form.LogicalToDeviceUnits(120), linhas[5].Height);   // Cenário / Pré-condições
+      Assert.Equal(form.LogicalToDeviceUnits(120), Campo<Control>(form, "grpObservacoes").Height);   // Observações menor; a altura total não muda
+      Assert.Equal(form.LogicalToDeviceUnits(738), Campo<Control>(form, "pnlEsquerda").Height);
     });
   }
 

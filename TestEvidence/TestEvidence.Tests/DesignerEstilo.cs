@@ -33,19 +33,21 @@ internal static class DesignerEstilo
     Assert.DoesNotContain("delegate", corpo);
   }
 
+  // Aceita os dois estilos que o Designer grava: o antigo ("this.x = new System.Windows.Forms.Panel();")
+  // e o do VS 2022 ("x = new Panel();"). As linhas são normalizadas sem "this." antes de comparar.
   private static readonly string[] Permitidas =
   {
-    @"^this\.\w+ = new [\w\.]+\(\);$",
-    @"^this\.\w+ = new [\w\.]+\(this\.components\);$",
-    @"^this\.\w+\.Items\.AddRange\(new System\.Windows\.Forms\.ToolStripItem\[\] \{ (this\.\w+(, )?)+ \}\);$",
-    @"^this\.\w+\.(SuspendLayout|PerformLayout)\(\);$|^this\.\w+\.ResumeLayout\(false\);$|^this\.(SuspendLayout\(\)|PerformLayout\(\)|ResumeLayout\(false\));$",
-    @"^\(\(System\.ComponentModel\.ISupportInitialize\)\(this\.\w+\)\)\.(BeginInit|EndInit)\(\);$",
-    @"^this\.(\w+\.)?\w+ = [^;]+;$",
-    @"^this\.\w+\.Controls\.Add\(this\.\w+(, \d+, \d+)?\);$|^this\.Controls\.Add\(this\.\w+\);$",
-    @"^this\.\w+\.(ColumnStyles|RowStyles)\.Add\(new System\.Windows\.Forms\.(Column|Row)Style\([\w\.]+(, \d+F)?\)\);$",
-    @"^this\.\w+\.SetColumnSpan\(this\.\w+, \d+\);$",
-    @"^this\.\w+\.Columns\.AddRange\(new System\.Windows\.Forms\.ColumnHeader\[\] \{ (this\.\w+(, )?)+ \}\);$",
-    @"^this\.(\w+\.)?\w+ \+= new System\.(Windows\.Forms\.)?\w+\(this\.\w+\);$",
+    @"^\w+ = new [\w\.]+\(\);$",
+    @"^\w+ = new [\w\.]+\(components\);$",
+    @"^\w+\.Items\.AddRange\(new [\w\.]*ToolStripItem\[\] \{ (\w+(, )?)+ \}\);$",
+    @"^\w+\.(SuspendLayout|PerformLayout)\(\);$|^\w+\.ResumeLayout\(false\);$|^(SuspendLayout\(\)|PerformLayout\(\)|ResumeLayout\(false\));$",
+    @"^\(\([\w\.]*ISupportInitialize\)\(?\w+\)?\)\.(BeginInit|EndInit)\(\);$",
+    @"^(\w+\.)?\w+ = [^;]+;$",
+    @"^\w+\.Controls\.Add\(\w+(, \d+, \d+)?\);$|^Controls\.Add\(\w+\);$",
+    @"^\w+\.(ColumnStyles|RowStyles)\.Add\(new [\w\.]*(Column|Row)Style\([\w\.]+(, \d+F)?\)\);$",
+    @"^\w+\.SetColumnSpan\(\w+, \d+\);$",
+    @"^\w+\.Columns\.AddRange\(new [\w\.]*ColumnHeader\[\] \{ (\w+(, )?)+ \}\);$",
+    @"^(\w+\.)?\w+ \+= (new [\w\.]+\()?\w+\)?;$",
   };
 
   public static void SoComandosConhecidos(string form)
@@ -53,7 +55,10 @@ internal static class DesignerEstilo
     var corpo = CorpoDoInitializeComponent(form);
     var linhas = corpo.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("//") && l != "{" && l != "}").Skip(1);
     foreach (var linha in linhas)
-      Assert.True(Permitidas.Any(p => Regex.IsMatch(linha, p)), $"construção fora do padrão do Designer: {linha}");
+    {
+      var normalizada = linha.Replace("this.", "");
+      Assert.True(Permitidas.Any(p => Regex.IsMatch(normalizada, p)), $"construção fora do padrão do Designer: {linha}");
+    }
   }
 
   public static void DeclaraCamposNoFimEDispose(string form, IEnumerable<string> campos)
@@ -62,8 +67,9 @@ internal static class DesignerEstilo
     Assert.Contains("private System.ComponentModel.IContainer components = null;", texto);
     Assert.Contains("protected override void Dispose(bool disposing)", texto);
     Assert.Contains("components.Dispose();", texto);
-    Assert.Contains("AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F)", texto);
-    Assert.Contains("AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi", texto);
+    // base 96 DPI: o designer abre a 100% (ForceDesignerDPIUnaware); 144F aqui = salvo a 150%
+    Assert.Matches(new Regex(@"AutoScaleDimensions = new ([\w\.]+\.)?SizeF\(96F, 96F\)"), texto);
+    Assert.Matches(new Regex(@"AutoScaleMode = ([\w\.]+\.)?AutoScaleMode\.Dpi"), texto);
     var fimDoMetodo = texto.IndexOf("#endregion", StringComparison.Ordinal);
     var declarados = texto[fimDoMetodo..];
     foreach (var nome in campos) Assert.Contains($" {nome};", declarados);

@@ -262,7 +262,7 @@ public sealed class DocumentoWordService
     linhas.Add(new("Título", sessao.Titulo));
     linhas.Add(new("Requisito", sessao.Requisito));
     linhas.Add(new("Cenário", sessao.Cenario));
-    linhas.Add(new("Ambiente", sessao.Ambiente));
+    if (!string.IsNullOrWhiteSpace(sessao.Ambiente)) linhas.Add(new("Ambiente", sessao.Ambiente));   // sessões novas não têm ambiente
     linhas.Add(new("Testador", sessao.Testador));
     linhas.Add(new("Data/Hora", FormatarPeriodo(sessao.Inicio, fim)));
     linhas.Add(new("Resultado", textoResultado, CorResultado: corResultado));
@@ -377,7 +377,7 @@ public sealed class DocumentoWordService
     if (projeto.Length > 0) linhas.Add(new("Projeto", projeto));
     linhas.Add(new("Título", Primeiro(s => s.Titulo)));
     linhas.Add(new("Requisito", Primeiro(s => s.Requisito)));
-    linhas.Add(new("Ambiente", Distintos(s => s.Ambiente)));
+    if (Distintos(s => s.Ambiente) is { Length: > 0 } ambientes) linhas.Add(new("Ambiente", ambientes));
     linhas.Add(new("Testador", Distintos(s => s.Testador)));
     linhas.Add(new("Data/Hora", FormatarPeriodo(inicio, fim)));
     linhas.Add(new("Resultado geral", textoResultado, CorResultado: corResultado));

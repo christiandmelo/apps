@@ -148,7 +148,14 @@ public sealed partial class CabecalhoSessaoPanel : UserControl
     tblCampos.RowStyles[2].Height = LogicalToDeviceUnits(dicaProjeto ? 54 : 36);
   }
 
-  public void Carregar(SessaoEvidencia s, IEnumerable<string> ambientes)
+  /// <summary>Muda a altura das linhas Requisito e Cenário / Pré-condições (px do layout de 96 DPI). A Revisão usa campos maiores que a Nova evidência.</summary>
+  public void DefinirAlturaCamposLongos(int altura)
+  {
+    tblCampos.RowStyles[4].Height = LogicalToDeviceUnits(altura);
+    tblCampos.RowStyles[5].Height = LogicalToDeviceUnits(altura);
+  }
+
+  public void Carregar(SessaoEvidencia s)
   {
     _catalogo = CatalogoClientes.Carregar();
     txtTarefa.Text = s.Tarefa;
@@ -161,9 +168,6 @@ public sealed partial class CabecalhoSessaoPanel : UserControl
     txtTitulo.Text = s.Titulo;
     txtRequisito.Text = s.Requisito;
     txtCenario.Text = s.Cenario;
-    cboAmbiente.Items.Clear();
-    cboAmbiente.Items.AddRange(ambientes.Cast<object>().ToArray());
-    cboAmbiente.Text = s.Ambiente;
     txtTestador.Text = s.Testador;
     if (ComEtapas) txtEtapas.Text = string.Join(Environment.NewLine, s.Etapas);
     _jiraChave = s.JiraChave;
@@ -188,7 +192,6 @@ public sealed partial class CabecalhoSessaoPanel : UserControl
     s.Titulo = txtTitulo.Text.Trim();
     s.Requisito = txtRequisito.Text.Trim();
     s.Cenario = txtCenario.Text.Trim();
-    s.Ambiente = cboAmbiente.Text.Trim();
     s.Testador = txtTestador.Text.Trim();
     if (ComEtapas)
     {

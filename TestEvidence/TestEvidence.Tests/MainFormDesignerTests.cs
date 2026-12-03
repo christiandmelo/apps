@@ -14,7 +14,7 @@ public sealed class MainFormDesignerTests
   private static readonly (string Nome, Type Tipo)[] Controles =
   {
     ("pnlCabecalho", typeof(FaixaComBorda)), ("lblTitulo", typeof(Label)), ("lblSubtitulo", typeof(RotuloSecundario)),
-    ("flpBotoesTopo", typeof(FlowLayoutPanel)), ("btnDefeito", typeof(BotaoSecundario)), ("btnConfig", typeof(BotaoSecundario)), ("btnNova", typeof(BotaoPrimario)),
+    ("flpBotoesTopo", typeof(FlowLayoutPanel)), ("btnDefeito", typeof(BotaoSecundario)), ("btnClientes", typeof(BotaoSecundario)), ("btnConfig", typeof(BotaoSecundario)), ("btnNova", typeof(BotaoPrimario)),
     ("pnlCorpo", typeof(Panel)), ("pnlFiltros", typeof(Panel)), ("flpCombos", typeof(FlowLayoutPanel)), ("flpBusca", typeof(FlowLayoutPanel)),
     ("cboCliente", typeof(CampoCombo)), ("cboProjeto", typeof(CampoCombo)), ("cboStatus", typeof(CampoCombo)), ("cboResultado", typeof(CampoCombo)),
     ("txtBusca", typeof(CampoTexto)), ("chkAgrupar", typeof(CheckBox)), ("btnLimpar", typeof(BotaoSecundario)), ("lblMostrando", typeof(RotuloSecundario)),
@@ -80,8 +80,8 @@ public sealed class MainFormDesignerTests
     Sta.Executar(() =>
     {
       using var form = new MainForm();
-      Assert.Equal(new[] { "btnDefeito", "btnConfig", "btnNova" }, Filhos(form, "flpBotoesTopo"));
-      Assert.Equal(new[] { "Registrar defeito", "Configurações", "+ Nova evidência" }, Campo<Control>(form, "flpBotoesTopo").Controls.Cast<Control>().Select(c => c.Text));
+      Assert.Equal(new[] { "btnDefeito", "btnClientes", "btnConfig", "btnNova" }, Filhos(form, "flpBotoesTopo"));
+      Assert.Equal(new[] { "Registrar defeito", "Clientes", "Configurações", "+ Nova evidência" }, Campo<Control>(form, "flpBotoesTopo").Controls.Cast<Control>().Select(c => c.Text));
       Assert.Equal(Padding.Empty, Campo<Control>(form, "btnNova").Margin);
       Assert.Equal(new[] { "btnRevisao", "btnRetomar", "btnNovoCenario", "btnGerar", "btnAbrirDoc", "btnAbrirPasta" }, Filhos(form, "flpAcoes"));
       Assert.Equal(new[] { "Abrir revisão", "Retomar", "Novo cenário", "Gerar documento ▾", "Abrir documento", "Abrir pasta" }, Campo<Control>(form, "flpAcoes").Controls.Cast<Control>().Select(c => c.Text));
@@ -114,7 +114,7 @@ public sealed class MainFormDesignerTests
       using var form = new MainForm();
       var lista = Campo<ListView>(form, "lista");
       Assert.Equal(new[] { "Tarefa", "Cliente", "Projeto", "Título", "Cenário", "Início", "Prints", "Resultado", "Status", "Defeitos" }, lista.Columns.Cast<ColumnHeader>().Select(c => c.Text));
-      Assert.Equal(new[] { 100, 90, 90, 150, 200, 135, 65, 110, 95, 90 }.Select(form.LogicalToDeviceUnits), lista.Columns.Cast<ColumnHeader>().Select(c => c.Width));
+      Assert.Equal(new[] { 110, 80, 100, 150, 160, 140, 60, 115, 90, 75 }.Select(form.LogicalToDeviceUnits), lista.Columns.Cast<ColumnHeader>().Select(c => c.Width));
       var constante = typeof(MainForm).GetField("ColunaCenario", BindingFlags.Static | BindingFlags.NonPublic)!;
       Assert.Equal(4, constante.GetRawConstantValue());
       Assert.Equal("Cenário", lista.Columns[4].Text);

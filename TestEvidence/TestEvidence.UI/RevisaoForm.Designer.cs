@@ -50,6 +50,7 @@ namespace TestEvidence.UI
       this.btnAtualizar = new AppsCm.Visual.BotaoSecundario();
       this.btnNovoCenario = new AppsCm.Visual.BotaoSecundario();
       this.btnDefeito = new AppsCm.Visual.BotaoSecundario();
+      this.btnAjustarHorario = new AppsCm.Visual.BotaoSecundario();
       this.flpBotoesDireita = new System.Windows.Forms.FlowLayoutPanel();
       this.btnSalvar = new AppsCm.Visual.BotaoSecundario();
       this.btnGerar = new AppsCm.Visual.BotaoPrimario();
@@ -69,7 +70,7 @@ namespace TestEvidence.UI
       //
       this.pnlDireita.Controls.Add(this.crtLista);
       this.pnlDireita.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.pnlDireita.Location = new System.Drawing.Point(520, 0);
+      this.pnlDireita.Location = new System.Drawing.Point(880, 0);
       this.pnlDireita.Name = "pnlDireita";
       this.pnlDireita.Padding = new System.Windows.Forms.Padding(8, 16, 20, 16);
       this.pnlDireita.Size = new System.Drawing.Size(680, 738);
@@ -110,17 +111,17 @@ namespace TestEvidence.UI
       this.pnlEsquerda.Location = new System.Drawing.Point(0, 0);
       this.pnlEsquerda.Name = "pnlEsquerda";
       this.pnlEsquerda.Padding = new System.Windows.Forms.Padding(20, 16, 8, 16);
-      this.pnlEsquerda.Size = new System.Drawing.Size(520, 738);
+      this.pnlEsquerda.Size = new System.Drawing.Size(880, 738);
       this.pnlEsquerda.TabIndex = 1;
       //
       // grpObservacoes
       //
       this.grpObservacoes.Controls.Add(this.txtObservacoes);
       this.grpObservacoes.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.grpObservacoes.Location = new System.Drawing.Point(20, 550);
+      this.grpObservacoes.Location = new System.Drawing.Point(20, 602);
       this.grpObservacoes.Name = "grpObservacoes";
       this.grpObservacoes.Padding = new System.Windows.Forms.Padding(10, 6, 10, 10);
-      this.grpObservacoes.Size = new System.Drawing.Size(492, 172);
+      this.grpObservacoes.Size = new System.Drawing.Size(852, 120);
       this.grpObservacoes.TabIndex = 0;
       this.grpObservacoes.TabStop = false;
       this.grpObservacoes.Text = "Observações";
@@ -132,25 +133,25 @@ namespace TestEvidence.UI
       this.txtObservacoes.Location = new System.Drawing.Point(10, 22);
       this.txtObservacoes.Multiline = true;
       this.txtObservacoes.Name = "txtObservacoes";
-      this.txtObservacoes.Size = new System.Drawing.Size(472, 140);
+      this.txtObservacoes.Size = new System.Drawing.Size(832, 88);
       this.txtObservacoes.TabIndex = 0;
       //
       // pnlEspacoBaixo
       //
       this.pnlEspacoBaixo.Dock = System.Windows.Forms.DockStyle.Top;
-      this.pnlEspacoBaixo.Location = new System.Drawing.Point(20, 538);
+      this.pnlEspacoBaixo.Location = new System.Drawing.Point(20, 590);
       this.pnlEspacoBaixo.Name = "pnlEspacoBaixo";
-      this.pnlEspacoBaixo.Size = new System.Drawing.Size(492, 12);
+      this.pnlEspacoBaixo.Size = new System.Drawing.Size(852, 12);
       this.pnlEspacoBaixo.TabIndex = 1;
       //
       // grpResultado
       //
       this.grpResultado.Controls.Add(this.flpResultado);
       this.grpResultado.Dock = System.Windows.Forms.DockStyle.Top;
-      this.grpResultado.Location = new System.Drawing.Point(20, 476);
+      this.grpResultado.Location = new System.Drawing.Point(20, 528);
       this.grpResultado.Name = "grpResultado";
       this.grpResultado.Padding = new System.Windows.Forms.Padding(8, 4, 8, 8);
-      this.grpResultado.Size = new System.Drawing.Size(492, 62);
+      this.grpResultado.Size = new System.Drawing.Size(852, 62);
       this.grpResultado.TabIndex = 2;
       this.grpResultado.TabStop = false;
       this.grpResultado.Text = "Resultado";
@@ -164,7 +165,7 @@ namespace TestEvidence.UI
       this.flpResultado.Location = new System.Drawing.Point(8, 20);
       this.flpResultado.Name = "flpResultado";
       this.flpResultado.Padding = new System.Windows.Forms.Padding(4, 2, 0, 0);
-      this.flpResultado.Size = new System.Drawing.Size(476, 34);
+      this.flpResultado.Size = new System.Drawing.Size(836, 34);
       this.flpResultado.TabIndex = 0;
       this.flpResultado.WrapContents = false;
       //
@@ -201,9 +202,9 @@ namespace TestEvidence.UI
       // pnlEspacoCima
       //
       this.pnlEspacoCima.Dock = System.Windows.Forms.DockStyle.Top;
-      this.pnlEspacoCima.Location = new System.Drawing.Point(20, 464);
+      this.pnlEspacoCima.Location = new System.Drawing.Point(20, 516);
       this.pnlEspacoCima.Name = "pnlEspacoCima";
-      this.pnlEspacoCima.Size = new System.Drawing.Size(492, 12);
+      this.pnlEspacoCima.Size = new System.Drawing.Size(852, 12);
       this.pnlEspacoCima.TabIndex = 3;
       //
       // pnlTopoEsquerda
@@ -214,7 +215,7 @@ namespace TestEvidence.UI
       this.pnlTopoEsquerda.Dock = System.Windows.Forms.DockStyle.Top;
       this.pnlTopoEsquerda.Location = new System.Drawing.Point(20, 16);
       this.pnlTopoEsquerda.Name = "pnlTopoEsquerda";
-      this.pnlTopoEsquerda.Size = new System.Drawing.Size(492, 448);
+      this.pnlTopoEsquerda.Size = new System.Drawing.Size(852, 500);
       this.pnlTopoEsquerda.TabIndex = 4;
       //
       // cabecalho
@@ -224,7 +225,7 @@ namespace TestEvidence.UI
       this.cabecalho.Dock = System.Windows.Forms.DockStyle.Top;
       this.cabecalho.Location = new System.Drawing.Point(0, 0);
       this.cabecalho.Name = "cabecalho";
-      this.cabecalho.Size = new System.Drawing.Size(492, 448);
+      this.cabecalho.Size = new System.Drawing.Size(852, 500);
       this.cabecalho.TabIndex = 0;
       //
       // pnlRodape
@@ -236,7 +237,7 @@ namespace TestEvidence.UI
       this.pnlRodape.Location = new System.Drawing.Point(0, 738);
       this.pnlRodape.Name = "pnlRodape";
       this.pnlRodape.Padding = new System.Windows.Forms.Padding(20, 14, 20, 0);
-      this.pnlRodape.Size = new System.Drawing.Size(1200, 62);
+      this.pnlRodape.Size = new System.Drawing.Size(1560, 62);
       this.pnlRodape.TabIndex = 2;
       //
       // flpBotoesEsquerda
@@ -245,10 +246,11 @@ namespace TestEvidence.UI
       this.flpBotoesEsquerda.Controls.Add(this.btnAtualizar);
       this.flpBotoesEsquerda.Controls.Add(this.btnNovoCenario);
       this.flpBotoesEsquerda.Controls.Add(this.btnDefeito);
+      this.flpBotoesEsquerda.Controls.Add(this.btnAjustarHorario);
       this.flpBotoesEsquerda.Dock = System.Windows.Forms.DockStyle.Fill;
       this.flpBotoesEsquerda.Location = new System.Drawing.Point(20, 14);
       this.flpBotoesEsquerda.Name = "flpBotoesEsquerda";
-      this.flpBotoesEsquerda.Size = new System.Drawing.Size(952, 48);
+      this.flpBotoesEsquerda.Size = new System.Drawing.Size(1312, 48);
       this.flpBotoesEsquerda.TabIndex = 0;
       this.flpBotoesEsquerda.WrapContents = false;
       //
@@ -288,13 +290,23 @@ namespace TestEvidence.UI
       this.btnDefeito.Text = "Registrar defeito";
       this.btnDefeito.Click += new System.EventHandler(this.btnDefeito_Click);
       //
+      // btnAjustarHorario
+      //
+      this.btnAjustarHorario.Location = new System.Drawing.Point(565, 3);
+      this.btnAjustarHorario.Name = "btnAjustarHorario";
+      this.btnAjustarHorario.Size = new System.Drawing.Size(120, 34);
+      this.btnAjustarHorario.TabIndex = 4;
+      this.btnAjustarHorario.Text = "Ajustar horário";
+      this.btnAjustarHorario.Visible = false;
+      this.btnAjustarHorario.Click += new System.EventHandler(this.btnAjustarHorario_Click);
+      //
       // flpBotoesDireita
       //
       this.flpBotoesDireita.AutoSize = true;
       this.flpBotoesDireita.Controls.Add(this.btnSalvar);
       this.flpBotoesDireita.Controls.Add(this.btnGerar);
       this.flpBotoesDireita.Dock = System.Windows.Forms.DockStyle.Right;
-      this.flpBotoesDireita.Location = new System.Drawing.Point(972, 14);
+      this.flpBotoesDireita.Location = new System.Drawing.Point(1332, 14);
       this.flpBotoesDireita.Name = "flpBotoesDireita";
       this.flpBotoesDireita.Size = new System.Drawing.Size(208, 48);
       this.flpBotoesDireita.TabIndex = 1;
@@ -323,7 +335,7 @@ namespace TestEvidence.UI
       //
       this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
       this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-      this.ClientSize = new System.Drawing.Size(1200, 800);
+      this.ClientSize = new System.Drawing.Size(1560, 800);
       this.Controls.Add(this.pnlDireita);
       this.Controls.Add(this.pnlEsquerda);
       this.Controls.Add(this.pnlRodape);
@@ -374,6 +386,7 @@ namespace TestEvidence.UI
     private AppsCm.Visual.BotaoSecundario btnAtualizar;
     private AppsCm.Visual.BotaoSecundario btnNovoCenario;
     private AppsCm.Visual.BotaoSecundario btnDefeito;
+    private AppsCm.Visual.BotaoSecundario btnAjustarHorario;
     private System.Windows.Forms.FlowLayoutPanel flpBotoesDireita;
     private AppsCm.Visual.BotaoSecundario btnSalvar;
     private AppsCm.Visual.BotaoPrimario btnGerar;

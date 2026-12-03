@@ -81,16 +81,14 @@ public sealed class NovaSessaoFormDesignerTests : IDisposable
   {
     Sta.Executar(() =>
     {
-      var config = new ConfiguracaoApp { UltimoTestador = "Maria QA", UltimoAmbiente = "Produção", AmbientesUsados = new List<string> { "Produção", "Homologação" } };
+      var config = new ConfiguracaoApp { UltimoTestador = "Maria QA" };
       using var form = new NovaSessaoForm(config);
       Assert.Equal("Maria QA", form.Dados.Testador);
-      Assert.Equal("Produção", form.Dados.Ambiente);
+      Assert.Equal("", form.Dados.Ambiente);   // o campo Ambiente saiu da tela
       Assert.Equal(new[] { "Antes", "Execução", "Resultado" }, form.Dados.Etapas);
       Assert.Equal("Antes", form.Dados.EtapaAtual);
       var cabecalho = Campo<CabecalhoSessaoPanel>(form, "cabecalho");
       Assert.Equal("Maria QA", Campo<TextBox>(cabecalho, "txtTestador").Text);
-      Assert.Equal("Produção", Campo<ComboBox>(cabecalho, "cboAmbiente").Text);
-      Assert.Equal(new[] { "Produção", "Homologação" }, Campo<ComboBox>(cabecalho, "cboAmbiente").Items.Cast<string>());
       Assert.Equal(string.Join(Environment.NewLine, config.EtapasPadrao), Campo<TextBox>(cabecalho, "txtEtapas").Text);
       Assert.Equal("", cabecalho.Tarefa);
       Assert.Equal(config.Jira.UsarPassosComoEtapas, cabecalho.UsarPassosComoEtapas);
@@ -142,8 +140,8 @@ public sealed class NovaSessaoFormDesignerTests : IDisposable
       var rodape = Campo<Control>(form, "pnlRodape");
       var esperada = cabecalho.GetPreferredSize(new Size(Campo<Control>(form, "pnlConteudo").Width, 0)).Height + corpo.Padding.Vertical + rodape.Height;
       Assert.Equal(esperada, form.ClientSize.Height);
-      // em 96 DPI: 448 (cabeçalho) + 32 (padding do corpo) + 62 (rodapé), como no cálculo original
-      Assert.Equal(form.LogicalToDeviceUnits(448 + 32 + 62), form.ClientSize.Height);
+      // em 96 DPI: 412 (cabeçalho, sem o Ambiente) + 32 (padding do corpo) + 62 (rodapé), como no cálculo original
+      Assert.Equal(form.LogicalToDeviceUnits(412 + 32 + 62), form.ClientSize.Height);
       Assert.Equal(form.LogicalToDeviceUnits(640), form.ClientSize.Width);
     });
   }

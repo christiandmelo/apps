@@ -84,6 +84,7 @@ namespace TestEvidence.UI
       this.lblSubtitulo = new AppsCm.Visual.RotuloSecundario();
       this.flpBotoesTopo = new System.Windows.Forms.FlowLayoutPanel();
       this.btnDefeito = new AppsCm.Visual.BotaoSecundario();
+      this.btnClientes = new AppsCm.Visual.BotaoSecundario();
       this.btnConfig = new AppsCm.Visual.BotaoSecundario();
       this.btnNova = new AppsCm.Visual.BotaoPrimario();
       this.menuGerar = new System.Windows.Forms.ContextMenuStrip(this.components);
@@ -143,6 +144,7 @@ namespace TestEvidence.UI
       this.lista.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.colTarefa, this.colCliente, this.colProjeto, this.colTitulo, this.colCenario, this.colInicio, this.colPrints, this.colResultado, this.colStatus, this.colDefeitos });
       this.lista.ContextMenuStrip = this.menuLista;
       this.lista.Dock = System.Windows.Forms.DockStyle.Fill;
+      this.lista.EsticarUltimaColuna = false;
       this.lista.FullRowSelect = true;
       this.lista.HideSelection = false;
       this.lista.Location = new System.Drawing.Point(1, 1);
@@ -157,17 +159,17 @@ namespace TestEvidence.UI
       // colTarefa
       //
       this.colTarefa.Text = "Tarefa";
-      this.colTarefa.Width = 100;
+      this.colTarefa.Width = 110;
       //
       // colCliente
       //
       this.colCliente.Text = "Cliente";
-      this.colCliente.Width = 90;
+      this.colCliente.Width = 80;
       //
       // colProjeto
       //
       this.colProjeto.Text = "Projeto";
-      this.colProjeto.Width = 90;
+      this.colProjeto.Width = 100;
       //
       // colTitulo
       //
@@ -177,32 +179,32 @@ namespace TestEvidence.UI
       // colCenario
       //
       this.colCenario.Text = "Cenário";
-      this.colCenario.Width = 200;
+      this.colCenario.Width = 160;
       //
       // colInicio
       //
       this.colInicio.Text = "Início";
-      this.colInicio.Width = 135;
+      this.colInicio.Width = 140;
       //
       // colPrints
       //
       this.colPrints.Text = "Prints";
-      this.colPrints.Width = 65;
+      this.colPrints.Width = 60;
       //
       // colResultado
       //
       this.colResultado.Text = "Resultado";
-      this.colResultado.Width = 110;
+      this.colResultado.Width = 115;
       //
       // colStatus
       //
       this.colStatus.Text = "Status";
-      this.colStatus.Width = 95;
+      this.colStatus.Width = 90;
       //
       // colDefeitos
       //
       this.colDefeitos.Text = "Defeitos";
-      this.colDefeitos.Width = 90;
+      this.colDefeitos.Width = 75;
       //
       // menuLista
       //
@@ -579,13 +581,14 @@ namespace TestEvidence.UI
       this.flpBotoesTopo.AutoSize = true;
       this.flpBotoesTopo.BackColor = System.Drawing.Color.White;
       this.flpBotoesTopo.Controls.Add(this.btnDefeito);
+      this.flpBotoesTopo.Controls.Add(this.btnClientes);
       this.flpBotoesTopo.Controls.Add(this.btnConfig);
       this.flpBotoesTopo.Controls.Add(this.btnNova);
       this.flpBotoesTopo.Dock = System.Windows.Forms.DockStyle.Right;
-      this.flpBotoesTopo.Location = new System.Drawing.Point(745, 0);
+      this.flpBotoesTopo.Location = new System.Drawing.Point(647, 0);
       this.flpBotoesTopo.Name = "flpBotoesTopo";
       this.flpBotoesTopo.Padding = new System.Windows.Forms.Padding(0, 21, 0, 0);
-      this.flpBotoesTopo.Size = new System.Drawing.Size(435, 76);
+      this.flpBotoesTopo.Size = new System.Drawing.Size(533, 76);
       this.flpBotoesTopo.TabIndex = 2;
       this.flpBotoesTopo.WrapContents = false;
       //
@@ -598,22 +601,31 @@ namespace TestEvidence.UI
       this.btnDefeito.Text = "Registrar defeito";
       this.btnDefeito.Click += new System.EventHandler(this.btnDefeito_Click);
       //
+      // btnClientes
+      //
+      this.btnClientes.Location = new System.Drawing.Point(138, 21);
+      this.btnClientes.Name = "btnClientes";
+      this.btnClientes.Size = new System.Drawing.Size(90, 34);
+      this.btnClientes.TabIndex = 1;
+      this.btnClientes.Text = "Clientes";
+      this.btnClientes.Click += new System.EventHandler(this.btnClientes_Click);
+      //
       // btnConfig
       //
-      this.btnConfig.Location = new System.Drawing.Point(138, 21);
+      this.btnConfig.Location = new System.Drawing.Point(236, 21);
       this.btnConfig.Name = "btnConfig";
       this.btnConfig.Size = new System.Drawing.Size(120, 34);
-      this.btnConfig.TabIndex = 1;
+      this.btnConfig.TabIndex = 2;
       this.btnConfig.Text = "Configurações";
       this.btnConfig.Click += new System.EventHandler(this.btnConfig_Click);
       //
       // btnNova
       //
-      this.btnNova.Location = new System.Drawing.Point(266, 21);
+      this.btnNova.Location = new System.Drawing.Point(364, 21);
       this.btnNova.Margin = new System.Windows.Forms.Padding(0);
       this.btnNova.Name = "btnNova";
       this.btnNova.Size = new System.Drawing.Size(169, 34);
-      this.btnNova.TabIndex = 2;
+      this.btnNova.TabIndex = 3;
       this.btnNova.Text = "+ Nova evidência";
       this.btnNova.Click += new System.EventHandler(this.btnNova_Click);
       //
@@ -733,6 +745,7 @@ namespace TestEvidence.UI
     private AppsCm.Visual.RotuloSecundario lblSubtitulo;
     private System.Windows.Forms.FlowLayoutPanel flpBotoesTopo;
     private AppsCm.Visual.BotaoSecundario btnDefeito;
+    private AppsCm.Visual.BotaoSecundario btnClientes;
     private AppsCm.Visual.BotaoSecundario btnConfig;
     private AppsCm.Visual.BotaoPrimario btnNova;
     private System.Windows.Forms.ContextMenuStrip menuGerar;

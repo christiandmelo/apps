@@ -14,6 +14,7 @@
     <ProjectReference Include="..\TestEvidence.Services\TestEvidence.Services.csproj" />
     <ProjectReference Include="..\TestEvidence.Models\TestEvidence.Models.csproj" />
     <ProjectReference Include="..\..\src\AppsCm.Visual\AppsCm.Visual.csproj" />
+    <ProjectReference Include="..\..\src\AppsCm.Compartilhado.UI\AppsCm.Compartilhado.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

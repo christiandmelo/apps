@@ -140,6 +140,28 @@ public sealed class DocumentoConsolidadoTests : IDisposable
     Assert.Contains(">Resultado<", xml);
   }
 
+  [Fact]
+  public void Ambiente_SoApareceNoDocumentoQuandoPreenchido()
+  {
+    var comAmbiente = Cenario("a", "Login", ResultadoTeste.Aprovado, 1);
+    Assert.Contains(">Ambiente<", Gerar(comAmbiente));
+    Assert.Contains(">Ambiente<", GerarUnico(comAmbiente));
+
+    var semAmbiente = Cenario("b", "Login", ResultadoTeste.Aprovado, 1);
+    semAmbiente.Sessao.Ambiente = "";
+    Assert.DoesNotContain(">Ambiente<", Gerar(semAmbiente));
+    Assert.DoesNotContain(">Ambiente<", GerarUnico(semAmbiente));
+  }
+
+  private string GerarUnico(CenarioDocumento c)
+  {
+    var docx = Path.Combine(_pasta, "unico-" + Guid.NewGuid().ToString("N") + ".docx");
+    new DocumentoWordService().Gerar(c.Sessao, c.PastaSessao, docx);
+    using var zip = ZipFile.OpenRead(docx);
+    using var r = new StreamReader(zip.GetEntry("word/document.xml")!.Open());
+    return r.ReadToEnd();
+  }
+
   [Theory]
   [InlineData(new[] { ResultadoTeste.Aprovado, ResultadoTeste.Reprovado, ResultadoTeste.ComRessalvas }, ResultadoTeste.Reprovado)]
   [InlineData(new[] { ResultadoTeste.Aprovado, ResultadoTeste.ComRessalvas }, ResultadoTeste.ComRessalvas)]

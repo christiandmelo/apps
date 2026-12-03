@@ -49,8 +49,6 @@ namespace TestEvidence.UI
       this.txtRequisito = new AppsCm.Visual.CampoTexto();
       this.rotCenario = new AppsCm.Visual.Rotulo();
       this.txtCenario = new AppsCm.Visual.CampoTexto();
-      this.rotAmbiente = new AppsCm.Visual.Rotulo();
-      this.cboAmbiente = new AppsCm.Visual.CampoCombo();
       this.rotTestador = new AppsCm.Visual.Rotulo();
       this.txtTestador = new AppsCm.Visual.CampoTexto();
       this.rotEtapas = new AppsCm.Visual.Rotulo();
@@ -80,26 +78,23 @@ namespace TestEvidence.UI
       this.tblCampos.Controls.Add(this.txtRequisito, 1, 4);
       this.tblCampos.Controls.Add(this.rotCenario, 0, 5);
       this.tblCampos.Controls.Add(this.txtCenario, 1, 5);
-      this.tblCampos.Controls.Add(this.rotAmbiente, 0, 6);
-      this.tblCampos.Controls.Add(this.cboAmbiente, 1, 6);
-      this.tblCampos.Controls.Add(this.rotTestador, 0, 7);
-      this.tblCampos.Controls.Add(this.txtTestador, 1, 7);
-      this.tblCampos.Controls.Add(this.rotEtapas, 0, 8);
-      this.tblCampos.Controls.Add(this.txtEtapas, 1, 8);
+      this.tblCampos.Controls.Add(this.rotTestador, 0, 6);
+      this.tblCampos.Controls.Add(this.txtTestador, 1, 6);
+      this.tblCampos.Controls.Add(this.rotEtapas, 0, 7);
+      this.tblCampos.Controls.Add(this.txtEtapas, 1, 7);
       this.tblCampos.Dock = System.Windows.Forms.DockStyle.Top;
       this.tblCampos.Location = new System.Drawing.Point(0, 0);
       this.tblCampos.Name = "tblCampos";
-      this.tblCampos.RowCount = 9;
+      this.tblCampos.RowCount = 8;
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 76F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 76F));
-      this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
       this.tblCampos.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
-      this.tblCampos.Size = new System.Drawing.Size(600, 448);
+      this.tblCampos.Size = new System.Drawing.Size(600, 412);
       this.tblCampos.TabIndex = 0;
       //
       // rotTarefa
@@ -308,66 +303,46 @@ namespace TestEvidence.UI
       this.txtCenario.Size = new System.Drawing.Size(444, 70);
       this.txtCenario.TabIndex = 11;
       //
-      // rotAmbiente
-      //
-      this.rotAmbiente.AutoSize = false;
-      this.rotAmbiente.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.rotAmbiente.Location = new System.Drawing.Point(3, 296);
-      this.rotAmbiente.Name = "rotAmbiente";
-      this.rotAmbiente.Size = new System.Drawing.Size(144, 36);
-      this.rotAmbiente.TabIndex = 12;
-      this.rotAmbiente.Text = "Ambiente";
-      this.rotAmbiente.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-      //
-      // cboAmbiente
-      //
-      this.cboAmbiente.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.cboAmbiente.FormattingEnabled = true;
-      this.cboAmbiente.Location = new System.Drawing.Point(153, 299);
-      this.cboAmbiente.Name = "cboAmbiente";
-      this.cboAmbiente.Size = new System.Drawing.Size(444, 29);
-      this.cboAmbiente.TabIndex = 13;
-      //
       // rotTestador
       //
       this.rotTestador.AutoSize = false;
       this.rotTestador.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.rotTestador.Location = new System.Drawing.Point(3, 332);
+      this.rotTestador.Location = new System.Drawing.Point(3, 296);
       this.rotTestador.Name = "rotTestador";
       this.rotTestador.Size = new System.Drawing.Size(144, 36);
-      this.rotTestador.TabIndex = 14;
+      this.rotTestador.TabIndex = 12;
       this.rotTestador.Text = "Testador";
       this.rotTestador.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
       //
       // txtTestador
       //
       this.txtTestador.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.txtTestador.Location = new System.Drawing.Point(153, 335);
+      this.txtTestador.Location = new System.Drawing.Point(153, 299);
       this.txtTestador.Name = "txtTestador";
       this.txtTestador.Size = new System.Drawing.Size(444, 29);
-      this.txtTestador.TabIndex = 15;
+      this.txtTestador.TabIndex = 13;
       //
       // rotEtapas
       //
       this.rotEtapas.AutoSize = false;
       this.rotEtapas.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.rotEtapas.Location = new System.Drawing.Point(3, 368);
+      this.rotEtapas.Location = new System.Drawing.Point(3, 332);
       this.rotEtapas.Name = "rotEtapas";
       this.rotEtapas.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
       this.rotEtapas.Size = new System.Drawing.Size(144, 80);
-      this.rotEtapas.TabIndex = 16;
+      this.rotEtapas.TabIndex = 14;
       this.rotEtapas.Text = "Etapas (uma por linha)";
       //
       // txtEtapas
       //
       this.txtEtapas.AcceptsReturn = true;
       this.txtEtapas.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.txtEtapas.Location = new System.Drawing.Point(153, 371);
+      this.txtEtapas.Location = new System.Drawing.Point(153, 335);
       this.txtEtapas.MinimumSize = new System.Drawing.Size(0, 74);
       this.txtEtapas.Multiline = true;
       this.txtEtapas.Name = "txtEtapas";
       this.txtEtapas.Size = new System.Drawing.Size(444, 74);
-      this.txtEtapas.TabIndex = 17;
+      this.txtEtapas.TabIndex = 15;
       //
       // CabecalhoSessaoPanel
       //
@@ -376,7 +351,7 @@ namespace TestEvidence.UI
       this.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
       this.Controls.Add(this.tblCampos);
       this.Name = "CabecalhoSessaoPanel";
-      this.Size = new System.Drawing.Size(600, 448);
+      this.Size = new System.Drawing.Size(600, 412);
       this.tblCampos.ResumeLayout(false);
       this.pnlTarefa.ResumeLayout(false);
       this.pnlCliente.ResumeLayout(false);
@@ -410,8 +385,6 @@ namespace TestEvidence.UI
     private AppsCm.Visual.CampoTexto txtRequisito;
     private AppsCm.Visual.Rotulo rotCenario;
     private AppsCm.Visual.CampoTexto txtCenario;
-    private AppsCm.Visual.Rotulo rotAmbiente;
-    private AppsCm.Visual.CampoCombo cboAmbiente;
     private AppsCm.Visual.Rotulo rotTestador;
     private AppsCm.Visual.CampoTexto txtTestador;
     private AppsCm.Visual.Rotulo rotEtapas;

@@ -8,12 +8,16 @@ namespace AppsCm.Shell.Tests;
 /// do Visual Studio entende (sem lambda, laço, tema ou chamada a método próprio) e os campos ficam declarados no fim.</summary>
 internal static class DesignerEstilo
 {
+  // as telas do shell ficam em AppsCm.Shell; o cadastro de clientes (controle e janela) em AppsCm.Compartilhado.UI
+  private static readonly string[] Projetos = { "AppsCm.Shell", "AppsCm.Compartilhado.UI" };
+
   public static string Designer(string form)
   {
     var dir = new DirectoryInfo(AppContext.BaseDirectory);
-    while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "AppsCm.Shell", form + ".Designer.cs"))) dir = dir.Parent;
+    while (dir is not null && !Projetos.Any(p => File.Exists(Path.Combine(dir.FullName, p, form + ".Designer.cs")))) dir = dir.Parent;
     Assert.NotNull(dir);
-    return File.ReadAllText(Path.Combine(dir.FullName, "AppsCm.Shell", form + ".Designer.cs"));
+    var projeto = Projetos.First(p => File.Exists(Path.Combine(dir.FullName, p, form + ".Designer.cs")));
+    return File.ReadAllText(Path.Combine(dir.FullName, projeto, form + ".Designer.cs"));
   }
 
   public static string CorpoDoInitializeComponent(string form)

@@ -25,7 +25,6 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
     ("rotTitulo", typeof(Rotulo)), ("txtTitulo", typeof(CampoTexto)),
     ("rotRequisito", typeof(Rotulo)), ("txtRequisito", typeof(CampoTexto)),
     ("rotCenario", typeof(Rotulo)), ("txtCenario", typeof(CampoTexto)),
-    ("rotAmbiente", typeof(Rotulo)), ("cboAmbiente", typeof(CampoCombo)),
     ("rotTestador", typeof(Rotulo)), ("txtTestador", typeof(CampoTexto)),
     ("rotEtapas", typeof(Rotulo)), ("txtEtapas", typeof(CampoTexto)),
   };
@@ -34,7 +33,7 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
   private static readonly (string Rotulo, string Campo)[] Linhas =
   {
     ("rotTarefa", "pnlTarefa"), ("rotCliente", "pnlCliente"), ("rotProjeto", "pnlProjeto"), ("rotTitulo", "txtTitulo"),
-    ("rotRequisito", "txtRequisito"), ("rotCenario", "txtCenario"), ("rotAmbiente", "cboAmbiente"), ("rotTestador", "txtTestador"),
+    ("rotRequisito", "txtRequisito"), ("rotCenario", "txtCenario"), ("rotTestador", "txtTestador"),
     ("rotEtapas", "txtEtapas"),
   };
 
@@ -76,13 +75,13 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
       using var painel = new CabecalhoSessaoPanel();
       var tabela = Campo<TableLayoutPanel>(painel, "tblCampos");
       Assert.Equal(2, tabela.ColumnCount);
-      Assert.Equal(9, tabela.RowCount);
+      Assert.Equal(8, tabela.RowCount);
       Assert.Equal(new[] { 150F, 100F }, tabela.ColumnStyles.Cast<ColumnStyle>().Select(c => c.Width));
       Assert.Equal(new[] { SizeType.Absolute, SizeType.Percent }, tabela.ColumnStyles.Cast<ColumnStyle>().Select(c => c.SizeType));
-      // linhas 0..7 fixas (altura do campo + 10); a das etapas se ajusta ao campo (74 + margens = 80) e some com ele
-      Assert.Equal(new[] { 36F, 36F, 36F, 36F, 76F, 76F, 36F, 36F }, tabela.RowStyles.Cast<RowStyle>().Take(8).Select(r => r.Height));
-      Assert.All(tabela.RowStyles.Cast<RowStyle>().Take(8), r => Assert.Equal(SizeType.Absolute, r.SizeType));
-      Assert.Equal(SizeType.AutoSize, tabela.RowStyles[8].SizeType);
+      // linhas 0..6 fixas (altura do campo + 10; o Ambiente saiu da tela); a das etapas se ajusta ao campo (74 + margens = 80) e some com ele
+      Assert.Equal(new[] { 36F, 36F, 36F, 36F, 76F, 76F, 36F }, tabela.RowStyles.Cast<RowStyle>().Take(7).Select(r => r.Height));
+      Assert.All(tabela.RowStyles.Cast<RowStyle>().Take(7), r => Assert.Equal(SizeType.Absolute, r.SizeType));
+      Assert.Equal(SizeType.AutoSize, tabela.RowStyles[7].SizeType);
       Assert.Equal(DockStyle.Top, tabela.Dock);
       Assert.True(tabela.AutoSize);
 
@@ -115,9 +114,9 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
         Assert.Equal(ContentAlignment.TopLeft, Campo<Label>(painel, nome).TextAlign);
         Assert.Equal(new Padding(0, 8, 0, 0), Campo<Label>(painel, nome).Padding);
       }
-      foreach (var nome in new[] { "rotTarefa", "rotTitulo", "rotAmbiente", "rotTestador" })
+      foreach (var nome in new[] { "rotTarefa", "rotTitulo", "rotTestador" })
         Assert.Equal(ContentAlignment.MiddleLeft, Campo<Label>(painel, nome).TextAlign);
-      Assert.Equal(new[] { "Tarefa *", "Cliente", "Projeto", "Título", "Requisito", "Cenário / Pré-condições", "Ambiente", "Testador", "Etapas (uma por linha)" },
+      Assert.Equal(new[] { "Tarefa *", "Cliente", "Projeto", "Título", "Requisito", "Cenário / Pré-condições", "Testador", "Etapas (uma por linha)" },
         Linhas.Select(l => Campo<Label>(painel, l.Rotulo).Text));
 
       foreach (var nome in new[] { "txtRequisito", "txtCenario", "txtEtapas" })
@@ -136,7 +135,6 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
         Assert.Equal(AutoCompleteSource.ListItems, c.AutoCompleteSource);
         Assert.Equal(DockStyle.Top, c.Dock);   // a dica fica embaixo do combo
       }
-      Assert.Equal(DockStyle.Fill, Campo<Control>(painel, "cboAmbiente").Dock);
       foreach (var nome in new[] { "rotDicaCliente", "rotDicaProjeto" })
       {
         var d = Campo<Label>(painel, nome);
@@ -214,7 +212,7 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
       Assert.False(Campo<Control>(painel, "txtEtapas").Visible);
       Assert.False(Campo<Control>(painel, "rotEtapas").Visible);
       var sessao = Sessao();
-      painel.Carregar(sessao, new[] { "Homologação" });
+      painel.Carregar(sessao);
       Campo<TextBox>(painel, "txtEtapas").Text = "Outra";
       var destino = Sessao();
       painel.Aplicar(destino);
@@ -228,13 +226,12 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
     Sta.Executar(() =>
     {
       using var painel = new CabecalhoSessaoPanel();
-      painel.Carregar(Sessao(), new[] { "Homologação", "Produção" });
+      painel.Carregar(Sessao());
       Assert.Equal("ABC-1", painel.Tarefa);
       Assert.Equal("Título", Campo<TextBox>(painel, "txtTitulo").Text);
       Assert.Equal("Requisito", Campo<TextBox>(painel, "txtRequisito").Text);
       Assert.Equal("Cenário", Campo<TextBox>(painel, "txtCenario").Text);
-      Assert.Equal("Homologação", Campo<ComboBox>(painel, "cboAmbiente").Text);
-      Assert.Equal(new[] { "Homologação", "Produção" }, Campo<ComboBox>(painel, "cboAmbiente").Items.Cast<string>());
+      Assert.Null(DesignerEstilo.Campo(painel, "cboAmbiente"));   // o campo Ambiente saiu da tela
       Assert.Equal("QA", Campo<TextBox>(painel, "txtTestador").Text);
       Assert.Equal("Antes" + Environment.NewLine + "Resultado", Campo<TextBox>(painel, "txtEtapas").Text);
       Assert.Equal("", painel.JiraChave);
@@ -260,7 +257,7 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
     Sta.Executar(() =>
     {
       using var painel = new CabecalhoSessaoPanel();
-      painel.Carregar(Sessao(), Array.Empty<string>());
+      painel.Carregar(Sessao());
       var tabela = Campo<TableLayoutPanel>(painel, "tblCampos");
       var normal = painel.LogicalToDeviceUnits(36);
       var comDica = painel.LogicalToDeviceUnits(54);
@@ -289,7 +286,7 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
     {
       CatalogoClientesParaTeste();
       using var painel = new CabecalhoSessaoPanel();
-      painel.Carregar(Sessao(), Array.Empty<string>());
+      painel.Carregar(Sessao());
       var tabela = Campo<TableLayoutPanel>(painel, "tblCampos");
       Campo<ComboBox>(painel, "cboCliente").Text = "Cliente existente";
       Assert.Equal(painel.LogicalToDeviceUnits(36), (int)tabela.RowStyles[1].Height);
@@ -313,11 +310,23 @@ public sealed class CabecalhoSessaoPanelDesignerTests : IDisposable
     Sta.Executar(() =>
     {
       using var painel = new CabecalhoSessaoPanel();
-      painel.Carregar(Sessao(), Array.Empty<string>());
+      painel.Carregar(Sessao());
       var semDica = painel.GetPreferredSize(new Size(600, 0)).Height;
-      Assert.Equal(painel.LogicalToDeviceUnits(448), semDica);   // 36*6 + 76*2 + 80 (soma das linhas do layout original, com as etapas)
+      Assert.Equal(painel.LogicalToDeviceUnits(412), semDica);   // 36*5 + 76*2 + 80 (soma das linhas do layout original, com as etapas)
       Campo<ComboBox>(painel, "cboCliente").Text = "Cliente novo";
       Assert.Equal(semDica + painel.LogicalToDeviceUnits(18), painel.GetPreferredSize(new Size(600, 0)).Height);
+    });
+  }
+
+  [Fact]
+  public void Campos_longos_podem_ficar_mais_altos_como_na_Revisao()
+  {
+    Sta.Executar(() =>
+    {
+      using var painel = new CabecalhoSessaoPanel();
+      var padrao = painel.GetPreferredSize(new Size(600, 0)).Height;
+      painel.DefinirAlturaCamposLongos(130);
+      Assert.Equal(padrao + 2 * painel.LogicalToDeviceUnits(130 - 76), painel.GetPreferredSize(new Size(600, 0)).Height);
     });
   }
 

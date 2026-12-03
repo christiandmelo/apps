@@ -160,20 +160,8 @@ public sealed class ConfigFormDesignerTests : IDisposable
   [Fact]
   public void InitializeComponent_so_tem_atribuicoes_e_chamadas_conhecidas_do_Designer()
   {
-    var corpo = CorpoDoInitializeComponent();
-    var linhas = corpo.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("//") && l != "{" && l != "}").Skip(1);
-    var permitidas = new[]
-    {
-      @"^this\.\w+ = new [\w\.]+\(\);$",
-      @"^this\.\w+\.(SuspendLayout|PerformLayout)\(\);$|^this\.\w+\.ResumeLayout\(false\);$|^this\.(SuspendLayout\(\)|ResumeLayout\(false\));$",
-      @"^this\.(\w+\.)?\w+ = [^;]+;$",
-      @"^this\.\w+\.Controls\.Add\(this\.\w+(, \d+, \d+)?\);$|^this\.Controls\.Add\(this\.\w+\);$",
-      @"^this\.\w+\.(ColumnStyles|RowStyles)\.Add\(new System\.Windows\.Forms\.(Column|Row)Style\([\w\.]+, \d+F\)\);$",
-      @"^this\.\w+\.SetColumnSpan\(this\.\w+, \d+\);$",
-      @"^this\.(\w+\.)?(Click|FormClosed) \+= new System\.(Windows\.Forms\.FormClosedEventHandler|EventHandler)\(this\.\w+\);$",
-    };
-    foreach (var linha in linhas)
-      Assert.True(permitidas.Any(p => Regex.IsMatch(linha, p)), $"construção fora do padrão do Designer: {linha}");
+    // mesma checagem das outras telas: aceita o estilo antigo e o do VS 2022 (sem "this.")
+    DesignerEstilo.SoComandosConhecidos("ConfigForm");
   }
 
   [Fact]

@@ -106,8 +106,12 @@ public static class ModeloDefeito
     sb.Append(Escapar(Multilinha(sessao.Observacoes))).Append("\n\n");
 
     sb.Append("h3. Ambiente\n");
-    sb.Append("||Ambiente||Testador||Data||\n");
-    sb.Append('|').Append(Celula(sessao.Ambiente)).Append('|').Append(Celula(sessao.Testador)).Append('|')
+    // o campo Ambiente saiu da tela; sessões antigas ainda têm o valor, e sem ele a coluna não aparece
+    var comAmbiente = !string.IsNullOrWhiteSpace(sessao.Ambiente);
+    sb.Append(comAmbiente ? "||Ambiente||Testador||Data||\n" : "||Testador||Data||\n");
+    sb.Append('|');
+    if (comAmbiente) sb.Append(Celula(sessao.Ambiente)).Append('|');
+    sb.Append(Celula(sessao.Testador)).Append('|')
       .Append(Celula(sessao.Inicio.ToString("dd/MM/yyyy HH:mm"))).Append("|\n\n");
 
     sb.Append(SecaoEvidencias(evidenciasMarcadas, nomesNoJira));

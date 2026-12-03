@@ -305,7 +305,11 @@ public static class Tema
     lista.DrawSubItem += (_, e) => e.DrawDefault = true;
 
     // última coluna ocupa o resto da largura, para o cabeçalho não terminar num pedaço cinza nativo
-    void Esticar() { if (lista.Columns.Count > 0) lista.Columns[^1].Width = -2; }
+    void Esticar()
+    {
+      if (lista is ListaTema { EsticarUltimaColuna: false }) return;
+      if (lista.Columns.Count > 0) lista.Columns[^1].Width = -2;
+    }
     lista.Resize += (_, _) => Esticar();
     lista.HandleCreated += (_, _) =>
     {
