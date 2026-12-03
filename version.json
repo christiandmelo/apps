@@ -1,6 +1,6 @@
 {
-  "version": "2.0.1",
-  "url": "https://github.com/christiandmelo/apps/releases/download/2.0.1/apps-cm.zip",
-  "sha256": "e53a4ef213d421e8431e324c585af7b8d054204c7d7197891b91f2f25a5db976",
-  "installerUrl": "https://github.com/christiandmelo/apps/releases/download/2.0.1/apps-cm-setup.exe"
+  "version": "2.0.2",
+  "url": "https://github.com/christiandmelo/apps/releases/download/2.0.2/apps-cm.zip",
+  "sha256": "d37f88292d2f87cb07dcd23aafb6f7c1cd13f5d8cda6900f66783fa8143f0fd0",
+  "installerUrl": "https://github.com/christiandmelo/apps/releases/download/2.0.2/apps-cm-setup.exe"
 }
